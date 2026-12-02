@@ -33,10 +33,12 @@ use Polkurier\Webservice\Enum\Order\PackTypeEnum;
 use Polkurier\Webservice\Enum\Order\ShipmentTypeEnum;
 use Polkurier\Webservice\Enum\Payment\PaymentModeEnum;
 use Polkurier\Webservice\Enum\Validator\ValidationErrorCodeEnum;
+use Polkurier\Webservice\Exception\InvalidArgumentException;
 use Polkurier\Webservice\Exception\ValidationException;
 use Polkurier\Webservice\Test\Support\Arguments;
 use Polkurier\Webservice\Validator\AttributeValidator;
 use Polkurier\Webservice\Validator\DefaultValidatorRegistryFactory;
+use Polkurier\Webservice\Validator\Message\OrderValidator;
 use Polkurier\Webservice\Validator\Rule\Iban;
 use Polkurier\Webservice\Validator\ValidatorRegistry;
 use Polkurier\Webservice\Validator\Violation;
@@ -743,6 +745,20 @@ final class ValidationTest extends TestCase
 
         self::assertContains('sender.person', $paths);
         self::assertContains('recipient.person', $paths);
+    }
+
+    /**
+     * A validator names the message it was written for, so one pointed at another message is
+     * refused instead of calling a method that message does not have.
+     *
+     * @return void
+     */
+    public function testAValidatorRefusesAMessageItWasNotWrittenFor(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage(OrderValidator::class);
+
+        (new OrderValidator())->validate(new CancelOrderMessage('123'));
     }
 
     /**

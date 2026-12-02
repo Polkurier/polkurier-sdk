@@ -292,6 +292,11 @@ use Polkurier\Webservice\Validator\ViolationPool;
 /** @extends AbstractMessageValidator<Order> */
 final class MyOrderPolicy extends AbstractMessageValidator
 {
+    public static function readMessageClass(): string
+    {
+        return Order::class;
+    }
+
     protected function collect(MessageInterface $data, ViolationPool $violations): void
     {
         $fields = new MessageFieldReader($data);
@@ -302,6 +307,12 @@ final class MyOrderPolicy extends AbstractMessageValidator
     }
 }
 ```
+
+[`AbstractMessageValidator::readMessageClass()`](../src/Validator/AbstractMessageValidator.php) names the message the validator was written for, so
+`collect()` can call that class's own methods. Anything else is refused with an
+[`InvalidArgumentException`](../src/Exception/InvalidArgumentException.php) naming both classes, instead of reaching a method the message does not
+have. Leaving it out accepts every message, which is how a validator written before this existed
+still behaves.
 
 [`ViolationPool`](../src/Validator/ViolationPool.php) has [`ViolationPool::add()`](../src/Validator/ViolationPool.php), [`ViolationPool::check()`](../src/Validator/ViolationPool.php) (run value validators against a value), [`ViolationPool::checkWhen()`](../src/Validator/ViolationPool.php) (run
 them only if a condition holds) and [`ViolationPool::mergeUnder()`](../src/Validator/ViolationPool.php) (add a nested report under a prefix).

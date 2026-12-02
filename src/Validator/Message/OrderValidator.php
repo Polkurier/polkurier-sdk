@@ -32,6 +32,14 @@ use Polkurier\Webservice\Validator\ViolationPool;
 class OrderValidator extends AbstractMessageValidator
 {
     /**
+     * @return class-string<MessageInterface>
+     */
+    public static function readMessageClass(): string
+    {
+        return Order::class;
+    }
+
+    /**
      * @param Order $data
      * @param ViolationPool $violations
      *
