@@ -25,7 +25,6 @@ use Polkurier\Webservice\Exception\MalformedResponseException;
 use Polkurier\Webservice\Exception\TransientException;
 use Polkurier\Webservice\Exception\ValidationException;
 use Polkurier\Webservice\Exception\WebserviceException;
-use Polkurier\Webservice\Http\Request\RequestFactory;
 use Polkurier\Webservice\Http\Request\RequestFactoryInterface;
 use Polkurier\Webservice\Http\Request\RequestMessage;
 use Polkurier\Webservice\Http\Response\LastResponseHolder;
@@ -163,7 +162,7 @@ abstract class AbstractService
             }
             // The credentials are a message with rules of its own, and they are what every
             // authenticated call sends, so blank ones are caught here rather than by the API.
-            $credentials = RequestFactory::resolveAuthorization($authorization, $this->getConfig());
+            $credentials = $this->requestFactory->resolveAuthorization($authorization);
             if ($credentials !== null) {
                 $this->validator->validate($credentials);
             }

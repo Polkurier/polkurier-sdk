@@ -29,4 +29,18 @@ interface RequestFactoryInterface
         ?MessageInterface $payload = null,
         AuthorizationMessage|bool|null $authorization = null
     ): RequestInterface;
+
+    /**
+     * The credentials {@see self::create()} sends for this argument.
+     *
+     * `null` means the configured credentials and `false` means none, which this turns into the
+     * message the request carries, or null for a call that sends none. A caller that checks the
+     * credentials before the call asks here, so it checks the ones that go on the wire rather
+     * than a copy of the rule.
+     *
+     * @param AuthorizationMessage|bool|null $authorization
+     *
+     * @return AuthorizationMessage|null
+     */
+    public function resolveAuthorization(AuthorizationMessage|bool|null $authorization): ?AuthorizationMessage;
 }

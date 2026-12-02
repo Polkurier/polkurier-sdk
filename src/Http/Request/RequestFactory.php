@@ -62,7 +62,7 @@ readonly class RequestFactory implements RequestFactoryInterface
         $config = $this->configProvider->getConfig();
         $requestMessage = new RequestMessage(
             $apiMethod,
-            static::resolveAuthorization($authorization, $config),
+            $this->resolveAuthorization($authorization),
             $payload,
         );
 
@@ -112,25 +112,19 @@ readonly class RequestFactory implements RequestFactoryInterface
 
     /**
      * Converts the authorization argument into what
-     * {@see \Polkurier\Webservice\Http\Request\RequestMessage} accepts.
-     *
-     * `null` means "use the configured credentials" and `false` means "send none". The request
-     * message takes no bool, so `false` becomes null here. Static, so a caller that validates the
-     * credentials before a call resolves them by the same rule rather than a copy of it.
+     * {@see \Polkurier\Webservice\Http\Request\RequestMessage} accepts: the request message
+     * takes no bool, so `false` becomes null here.
      *
      * @param AuthorizationMessage|bool|null $authorization
-     * @param ConfigInterface $config
      *
      * @return AuthorizationMessage|null
      */
-    public static function resolveAuthorization(
-        AuthorizationMessage|bool|null $authorization,
-        ConfigInterface $config,
-    ): ?AuthorizationMessage {
+    public function resolveAuthorization(AuthorizationMessage|bool|null $authorization): ?AuthorizationMessage
+    {
         return match (true) {
             $authorization instanceof AuthorizationMessage => $authorization,
             $authorization === false => null,
-            default => $config->getAuthorization(),
+            default => $this->configProvider->getConfig()->getAuthorization(),
         };
     }
 }
