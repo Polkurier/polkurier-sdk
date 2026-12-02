@@ -66,6 +66,12 @@ enum ValidationErrorCodeEnum: string
     case PhoneNumberTooShort = 'phone_number_too_short';
 
     /**
+     * More digits than E.164 allows a number, its country code counted and the prefix for
+     * dialling out not. Parameter: `maximum`.
+     */
+    case PhoneNumberTooLong = 'phone_number_too_long';
+
+    /**
      * Not a bank account number at all. No parameters.
      */
     case NotABankAccount = 'not_a_bank_account';

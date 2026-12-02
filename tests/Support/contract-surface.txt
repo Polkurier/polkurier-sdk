@@ -2596,6 +2596,7 @@ Polkurier\Webservice\Enum\Validator\ValidationErrorCodeEnum::NotAnOrderNumber = 
 Polkurier\Webservice\Enum\Validator\ValidationErrorCodeEnum::Other = 'other'
 Polkurier\Webservice\Enum\Validator\ValidationErrorCodeEnum::OutOfOrder = 'out_of_order'
 Polkurier\Webservice\Enum\Validator\ValidationErrorCodeEnum::OutOfRange = 'out_of_range'
+Polkurier\Webservice\Enum\Validator\ValidationErrorCodeEnum::PhoneNumberTooLong = 'phone_number_too_long'
 Polkurier\Webservice\Enum\Validator\ValidationErrorCodeEnum::PhoneNumberTooShort = 'phone_number_too_short'
 Polkurier\Webservice\Enum\Validator\ValidationErrorCodeEnum::WrongType = 'wrong_type'
 Polkurier\Webservice\Enum\Webhook\OrderEventTypeEnum: enum implements BackedEnum, UnitEnum
