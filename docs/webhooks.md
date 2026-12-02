@@ -97,6 +97,31 @@ Checking the hash
 event's fields without `hash`, and compares it in constant time. It returns false for a body with
 no hash, or for an empty secret.
 
+**A valid hash does not mean a new event.** It is computed from the body and nothing else, and an
+event carries no timestamp and no delivery identifier, so the same body posted again is
+indistinguishable from the first time and passes just as well. Anywhere the body has been written
+down — a proxy log, a backup, a misconfigured intermediary — is somewhere it can be replayed from.
+
+Make the handler safe to run twice. Either keep the digest of each body you accept and ignore a
+repeat within a window:
+
+```php
+$digest = hash('sha256', $body);
+
+// $seen is your own PSR-16 cache; any store that expires entries will do.
+if (!$seen->has($digest)) {
+    $seen->set($digest, true, 86400);
+    refreshOrder($event->order->getNumber());
+}
+
+http_response_code(200);
+echo OrderReader::ACKNOWLEDGEMENT;
+```
+
+A repeat is still answered with `OK`, because it did arrive and refusing it only makes Polkurier
+send it again. The alternative is work that can be repeated without harm: setting an order's
+status to what the event says is repeatable, sending the customer a message is not.
+
 Handling events
 ---------------
 
