@@ -26,12 +26,13 @@ $secret = (string)\getenv('POLKURIER_WEBHOOK_SECRET');
 
 $reader = new OrderReader();
 
-if (!$reader->isAuthentic($body, $secret)) {
-    \fwrite(STDERR, "The event isn't signed with the webhook's secret. Set POLKURIER_WEBHOOK_SECRET.\n");
-    exit(1);
-}
-
+// Both calls take the body apart, so both refuse one too large to be an event.
 try {
+    if (!$reader->isAuthentic($body, $secret)) {
+        \fwrite(STDERR, "The event isn't signed with the webhook's secret. Set POLKURIER_WEBHOOK_SECRET.\n");
+        exit(1);
+    }
+
     $event = $reader->read($body)->event;
 } catch (InvalidArgumentException $e) {
     \fwrite(STDERR, $e->getMessage() . "\n");

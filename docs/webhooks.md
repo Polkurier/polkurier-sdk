@@ -14,17 +14,25 @@ Receiving an event
 ------------------
 
 ```php
+use Polkurier\Webservice\Exception\InvalidArgumentException;
 use Polkurier\Webservice\Webhook\OrderReader;
 
 $body = file_get_contents('php://input');
 $reader = new OrderReader();
 
-if (!$reader->isAuthentic($body, $webhookSecret)) {
-    http_response_code(403);
+try {
+    if (!$reader->isAuthentic($body, $webhookSecret)) {
+        http_response_code(403);
+        exit;
+    }
+
+    $read  = $reader->read($body);
+} catch (InvalidArgumentException $e) {
+    // Not an event: the wrong shape, or past the limits below. Both calls take the body apart.
+    http_response_code(400);
     exit;
 }
 
-$read  = $reader->read($body);
 $event = $read->event;
 
 // $event->type  OrderEventTypeEnum::Created, Updated or Cancelled, or null if unknown
@@ -72,6 +80,15 @@ is a string, and values that are null or empty lists aren't sent at all.
 The reader takes the request body, not `$_POST`. PHP fills `$_POST` only up to its
 `max_input_vars` setting, 1000 fields by default, and an order with many items has more. The reader
 decodes the body itself, without that limit.
+
+Decoding the body itself means PHP's limit does not apply, so the reader brings two of its own:
+[`OrderReader::MAX_FIELDS`](../src/Webhook/OrderReader.php) fields and
+[`OrderReader::MAX_DEPTH`](../src/Webhook/OrderReader.php) levels of nesting within one field name. A fully populated order
+event uses under 200 fields and five levels, so both leave room for an order far larger than the
+API accepts; a body past either is refused with an
+[`InvalidArgumentException`](../src/Exception/InvalidArgumentException.php), as any other body that is not an event is. The limits matter
+because the address is public and both methods take the body apart before the hash has been
+checked, so the work is done for whoever posts to it.
 
 Checking the hash
 -----------------

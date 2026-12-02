@@ -2686,6 +2686,8 @@ Polkurier\Webservice\Validator\Violation::$parameters: readonly array
 Polkurier\Webservice\Validator\Violation::$path: readonly string
 Polkurier\Webservice\Validator\Violation::__construct(path: string, code: Polkurier\Webservice\Enum\Validator\ValidationErrorCodeEnum, message: string, parameters: array = [])
 Polkurier\Webservice\Webhook\OrderReader: readonly class implements Polkurier\Webservice\Api\Webhook\OrderReaderInterface
+Polkurier\Webservice\Webhook\OrderReader::MAX_DEPTH = 32
+Polkurier\Webservice\Webhook\OrderReader::MAX_FIELDS = 20000
 Polkurier\Webservice\Webhook\OrderReader::__construct(serializerConfig: ?Polkurier\Webservice\Api\SerializerConfigInterface = null)
 Polkurier\Webservice\Webhook\OrderReader::isAuthentic(body: string, secret: string): bool
 Polkurier\Webservice\Webhook\OrderReader::read(body: string): Polkurier\Webservice\Webhook\ReadEvent

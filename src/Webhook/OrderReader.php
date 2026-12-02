@@ -27,6 +27,24 @@ use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 readonly class OrderReader implements OrderReaderInterface
 {
     /**
+     * The most key-value pairs a body may hold.
+     *
+     * A fully populated order event is under 200, and the count grows with the order's packs and
+     * their items, so this leaves room for an order far larger than any the API accepts while
+     * still bounding what an unsigned request can ask the reader to build.
+     */
+    public const int MAX_FIELDS = 20000;
+
+    /**
+     * The most levels a key may nest.
+     *
+     * An order event's deepest key uses five brackets. Nesting past this describes no event, and
+     * without the limit a key of a few thousand brackets builds an array of that depth and ends
+     * the process rather than the request.
+     */
+    public const int MAX_DEPTH = 32;
+
+    /**
      * @var SerializerProvider
      */
     protected SerializerProvider $serializerProvider;
@@ -54,6 +72,8 @@ readonly class OrderReader implements OrderReaderInterface
      * @param string $secret the secret the Polkurier panel gives for the webhook
      *
      * @return bool false also when the body has no hash, or the secret is empty
+     * @throws InvalidArgumentException when the body is past {@see self::MAX_FIELDS} or
+     *         {@see self::MAX_DEPTH}, which {@see self::decode()} refuses
      */
     public function isAuthentic(string $body, string $secret): bool
     {
@@ -140,12 +160,22 @@ readonly class OrderReader implements OrderReaderInterface
      * @param string $body
      *
      * @return array<array-key, mixed>
+     * @throws InvalidArgumentException when the body holds more than {@see self::MAX_FIELDS}
+     *         pairs, or a field name nests deeper than {@see self::MAX_DEPTH}
      */
     protected function decode(string $body): array
     {
+        $pairs = \explode('&', $body);
+        if (\count($pairs) > static::MAX_FIELDS) {
+            throw new InvalidArgumentException(\sprintf(
+                'The body holds more than %d fields, which no order event does.',
+                static::MAX_FIELDS,
+            ));
+        }
+
         $fields = [];
 
-        foreach (\explode('&', $body) as $pair) {
+        foreach ($pairs as $pair) {
             if ($pair === '') {
                 continue;
             }
@@ -162,42 +192,59 @@ readonly class OrderReader implements OrderReaderInterface
                 $path = [\substr($name, 0, $open), ...$matches[1]];
             }
 
-            $fields = self::placeValue($fields, $path, $value);
+            if (\count($path) > static::MAX_DEPTH) {
+                throw new InvalidArgumentException(\sprintf(
+                    'A field name nests more than %d levels deep, which no order event does.',
+                    static::MAX_DEPTH,
+                ));
+            }
+
+            self::placeValue($fields, $path, $value);
         }
 
         return $fields;
     }
 
     /**
+     * Puts one value where its key's path says, making the levels above it that are missing.
+     *
+     * Walked with a reference along a loop rather than by rebuilding each level and returning
+     * it: returning copied the whole array once per pair, so the parse cost grew with the square
+     * of the number of pairs, and the descent spent a stack frame per bracket.
+     *
+     * An empty bracket appends, so each one makes its own entry. A level holding something other
+     * than an array is replaced, since a key cannot be both a value and a level.
+     *
      * @param array<array-key, mixed> $fields
      * @param list<string> $path
      * @param string $value
      *
-     * @return array<array-key, mixed>
+     * @return void
      */
-    private static function placeValue(array $fields, array $path, string $value): array
+    private static function placeValue(array &$fields, array $path, string $value): void
     {
-        $key = \array_shift($path);
+        $cursor = &$fields;
+        $last = \count($path) - 1;
 
-        if ($path === []) {
-            if ($key === '') {
-                $fields[] = $value;
-            } else {
-                $fields[$key] = $value;
+        foreach ($path as $index => $key) {
+            if ($index === $last) {
+                if ($key === '') {
+                    $cursor[] = $value;
+                } else {
+                    $cursor[$key] = $value;
+                }
+
+                return;
             }
 
-            return $fields;
+            if ($key === '') {
+                $cursor[] = [];
+                $key = \array_key_last($cursor);
+            } elseif (!isset($cursor[$key]) || !\is_array($cursor[$key])) {
+                $cursor[$key] = [];
+            }
+
+            $cursor = &$cursor[$key];
         }
-
-        if ($key === '') {
-            $fields[] = self::placeValue([], $path, $value);
-
-            return $fields;
-        }
-
-        $inner = $fields[$key] ?? [];
-        $fields[$key] = self::placeValue(\is_array($inner) ? $inner : [], $path, $value);
-
-        return $fields;
     }
 }
