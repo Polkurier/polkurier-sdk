@@ -19,7 +19,7 @@ use Psr\Cache\CacheItemPoolInterface;
  * application, and that often differ between a long-running worker and a CLI script, or between
  * CI and production. Construct this with the arguments you want, or implement
  * {@see SerializerConfigInterface} to read them from wherever your application keeps them, and
- * pass the result to {@see \Polkurier\Webservice\PolkurierWebservice}.
+ * pass the result to the client.
  *
  * It is the whole of what an application sets about serialization: the serializer it configures is
  * the SDK's own, see {@see \Polkurier\Webservice\Api\SerializerInterface}.

@@ -40,8 +40,8 @@ readonly class Config implements ConfigInterface
      * @param ApiMethodInterface[] $methodsToLog
      * @param bool $validatePayloads
      * @param bool $logSensitiveData log secrets as they are instead of hiding them. Off by
-     *        default, and while it is off every field
-     *        {@see \Polkurier\Webservice\Log\SensitiveDataRedactor} names is hidden wherever it
+     *        default, and while it is off every field marked
+     *        {@see \Polkurier\Webservice\Log\Attribute\Sensitive} is hidden wherever it
      *        appears in a logged body
      * @param bool $logPersonalData log personal data as it is instead of hiding it. Off by default
      * @param bool $logFiles save files from requests and responses, and point to them from the log.

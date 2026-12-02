@@ -29,8 +29,7 @@ use Symfony\Component\Serializer\Attribute as Serializer;
  *
  * An order's cover address is a sender address the carrier prints, not a shape of its own, so it
  * is this record again. The API reads that block under its own keys: the flat number goes under
- * {@see self::FIELD_COVER_FLAT_NUMBER} and the fields it doesn't read are dropped, see
- * {@see \Polkurier\Webservice\Serializer\RequestQuirksNormalizer}.
+ * {@see self::FIELD_COVER_FLAT_NUMBER}, and the fields it doesn't read are dropped.
  *
  * @api
  */
@@ -44,7 +43,7 @@ class Address extends AbstractAddress
     public const string FIELD_STREET_NAME = 'streetname';
     /**
      * The flat number's key inside an order's `cover_address`, spelled with an underscore unlike
-     * everywhere else. {@see \Polkurier\Webservice\Serializer\RequestQuirksNormalizer} writes it.
+     * everywhere else.
      */
     public const string FIELD_COVER_FLAT_NUMBER = 'flat_number';
     /**-@#*/

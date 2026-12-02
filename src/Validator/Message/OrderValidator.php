@@ -56,8 +56,7 @@ class OrderValidator extends AbstractMessageValidator
             $violations,
         );
         // The API reads the cover address as a second sender address and prints it, so it needs
-        // what a sender needs. A block with anything in it is charged for, see
-        // {@see \Polkurier\Webservice\Serializer\RequestQuirksNormalizer}.
+        // what a sender needs. A block with anything in it is charged for.
         $this->collectAddress(
             $data->getCoverAddress(),
             Order::FIELD_COVER_ADDRESS,

@@ -72,8 +72,7 @@ enum ApiErrorCodeEnum: string
     /**
      * Whether this condition means the credentials were rejected.
      *
-     * Retrying does not help; the credentials have to change. The SDK raises
-     * {@see \Polkurier\Webservice\Exception\AuthorizationException} for exactly these.
+     * Retrying does not help; the credentials have to change.
      *
      * @return bool
      */

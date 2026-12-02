@@ -21,10 +21,9 @@ use Symfony\Component\Serializer\SerializerInterface;
  * written.
  *
  * They are dropped as members, before a field has a wire name, so a wire name two members share is
- * written by the one that sends it: an order's services are written as a flag map by
- * {@see \Polkurier\Webservice\Entity\Order::getCourierServiceMap()} and read back as their names
- * under that same key. Dropping the field from the finished payload instead would take the written
- * value with it.
+ * written by the one that sends it rather than by the response-only member that reads the same
+ * key back. Dropping the field from the finished payload instead would take the written value
+ * with it.
  *
  * A member is named as {@see ClassMemberReader::readName()} names it, which is what
  * {@see AbstractNormalizer::IGNORED_ATTRIBUTES} is matched against. A list a caller passes under
