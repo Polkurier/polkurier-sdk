@@ -9,6 +9,7 @@ namespace Polkurier\Webservice\Dto\Response\Order;
 
 use Polkurier\Webservice\Dto\Response\PagedListMessage;
 use Polkurier\Webservice\Entity\Order;
+use Polkurier\Webservice\Serializer\Attribute\PagingField;
 use Symfony\Component\Serializer\Attribute as Serializer;
 
 /**
@@ -38,6 +39,7 @@ final readonly class OrderListMessage extends PagedListMessage
         /**
          * @var int 0 when the API sends none
          */
+        #[PagingField]
         #[Serializer\SerializedName(self::FIELD_TOTAL_PAGES)]
         public int $totalPages = 0,
 
