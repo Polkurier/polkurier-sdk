@@ -267,10 +267,18 @@ the SDK is written whole, so this never touches a payload the SDK doesn't own.
 [`#[InlineFields]`](../src/Serializer/Attribute/InlineFields.php) writes a field's own entries into the object that holds it, instead of under its
 key. [`CreateOrderMessage`](../src/Dto/Request/Order/CreateOrderMessage.php) uses it for the [`Order`](../src/Entity/Order.php) it carries, so the order's fields and the
 request-only `coupon_code` land side by side in `data`. The same attribute carries a map whose
-keys aren't known in advance, such as the answers to a contact form. An inlined entry never
-replaces a key the enclosing object already writes.
+keys aren't known in advance, such as the answers to a contact form.
 [`SerializerInterface::decode()`](../src/Api/SerializerInterface.php) puts both back: a record takes the keys it writes, however many
 levels of inlining they came from, and a map takes the rest.
+
+An inlined entry never replaces a key already in the payload: not one the enclosing object writes
+itself, and not one an earlier inlined field wrote. The entry is dropped, and nothing reports it —
+no exception, no log line, and drift covers reading rather than writing. For a field holding a
+record this is settled by the two classes and is visible in the SDK's own tests; no SDK message
+has such a clash. It is live only where the keys come from data:
+[`SaveContactFormMessage`](../src/Dto/Request/Contact/SaveContactFormMessage.php) writes `category`, `form_id` and `nonce` itself, so a form definition
+naming a field one of those three would have that answer left out of the request. Read the
+definition's field names before filling `fields` if you need certainty.
 
 ### Dates on the way out
 
