@@ -22,6 +22,7 @@ use Polkurier\Webservice\Exception\AuthorizationException;
 use Polkurier\Webservice\Exception\ConnectionException;
 use Polkurier\Webservice\Exception\InvalidArgumentException;
 use Polkurier\Webservice\Exception\MalformedResponseException;
+use Polkurier\Webservice\Exception\TransientException;
 use Polkurier\Webservice\Exception\ValidationException;
 use Polkurier\Webservice\Exception\WebserviceException;
 use Polkurier\Webservice\Http\Request\RequestFactory;
@@ -143,6 +144,7 @@ abstract class AbstractService
      * @throws AuthorizationException
      * @throws ConnectionException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException when the payload is rejected before anything is sent
      * @throws WebserviceException
      * @throws InvalidArgumentException
@@ -218,6 +220,7 @@ abstract class AbstractService
      * @throws AuthorizationException
      * @throws ConnectionException
      * @throws MalformedResponseException when the API returns something else
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      * @throws InvalidArgumentException
@@ -259,6 +262,7 @@ abstract class AbstractService
      * @throws AuthorizationException
      * @throws ConnectionException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      * @throws InvalidArgumentException
@@ -298,6 +302,7 @@ abstract class AbstractService
      * @throws AuthorizationException
      * @throws ConnectionException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      * @throws InvalidArgumentException
@@ -354,6 +359,7 @@ abstract class AbstractService
      * @throws AuthorizationException
      * @throws ConnectionException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      * @throws InvalidArgumentException
@@ -408,6 +414,7 @@ abstract class AbstractService
      * @throws AuthorizationException
      * @throws ConnectionException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      * @throws InvalidArgumentException
@@ -447,6 +454,7 @@ abstract class AbstractService
      * @throws AuthorizationException
      * @throws ConnectionException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      * @throws InvalidArgumentException
@@ -508,10 +516,18 @@ abstract class AbstractService
         $isAuthorizationError =
             ($statusCode !== null && AuthorizationException::isAuthorizationErrorStatus($statusCode))
             || ($errorCode !== null && AuthorizationException::isAuthorizationErrorCode($errorCode));
+        $isTransient =
+            ($statusCode !== null && TransientException::isTransientStatus($statusCode))
+            || ($errorCode !== null && TransientException::isTransientCode($errorCode));
 
-        return $isAuthorizationError
-            ? new AuthorizationException($errorMessage, $request, $response)
-            : new WebserviceException($errorMessage, $request, $response);
+        // An envelope whose two codes disagree, a transient status with a code that rejects the
+        // credentials, is reported as the authorization failure: retrying those would not get
+        // past it however long the caller waits.
+        return match (true) {
+            $isAuthorizationError => new AuthorizationException($errorMessage, $request, $response),
+            $isTransient => new TransientException($errorMessage, $request, $response),
+            default => new WebserviceException($errorMessage, $request, $response),
+        };
     }
 
     /**

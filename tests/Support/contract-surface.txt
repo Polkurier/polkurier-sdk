@@ -2326,6 +2326,7 @@ Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::UnsupportedMediaType = 'UNSUPPO
 Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::UserDoesNotExist = 'USER_DOES_NOT_EXIST'
 Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::ValidationError = 'VALIDATION_ERROR'
 Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::getStatusCode(): int
+Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::isTransient(): bool
 Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::rejectsCredentials(): bool
 Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::static findByStatusCode(statusCode: int): ?Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum
 Polkurier\Webservice\Enum\Http\ApiMethodEnum: enum implements BackedEnum, Polkurier\Webservice\Api\Http\ApiMethodInterface, UnitEnum
@@ -2602,6 +2603,9 @@ Polkurier\Webservice\Exception\MalformedResponseException::__construct(message: 
 Polkurier\Webservice\Exception\MalformedResponseException::getResponse(): Psr\Http\Message\ResponseInterface
 Polkurier\Webservice\Exception\MalformedResponseException::static makeForUnexpectedPayload(response: Psr\Http\Message\ResponseInterface, apiMethod: string, expected: string, actual: mixed): Polkurier\Webservice\Exception\MalformedResponseException
 Polkurier\Webservice\Exception\MalformedResponseException::static makeForUnreadableBody(response: Psr\Http\Message\ResponseInterface, cause: Polkurier\Webservice\Exception\InvalidArgumentException): Polkurier\Webservice\Exception\MalformedResponseException
+Polkurier\Webservice\Exception\TransientException: class extends Polkurier\Webservice\Exception\WebserviceException implements Stringable, Throwable
+Polkurier\Webservice\Exception\TransientException::static isTransientCode(code: string): bool
+Polkurier\Webservice\Exception\TransientException::static isTransientStatus(status: int): bool
 Polkurier\Webservice\Exception\ValidationException: class extends Polkurier\Webservice\Exception\InvalidArgumentException implements Stringable, Throwable
 Polkurier\Webservice\Exception\ValidationException::__construct(validationErrors: array, message: string = '', violations: array = [])
 Polkurier\Webservice\Exception\ValidationException::getFieldErrors(field: string): array

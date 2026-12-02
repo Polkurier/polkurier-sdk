@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum;
 use Polkurier\Webservice\Exception\AuthorizationException;
+use Polkurier\Webservice\Exception\TransientException;
 
 /**
  * The enum backing values are the literal strings and numbers the API emits. A typo in one of them
@@ -19,6 +20,7 @@ use Polkurier\Webservice\Exception\AuthorizationException;
  */
 #[CoversClass(ApiErrorCodeEnum::class)]
 #[CoversClass(AuthorizationException::class)]
+#[CoversClass(TransientException::class)]
 final class ApiCodeEnumTest extends TestCase
 {
     public function testRecognisesTheErrorCodeTheApiSendsForAnInactiveToken(): void
@@ -61,6 +63,57 @@ final class ApiCodeEnumTest extends TestCase
             ApiErrorCodeEnum::cases(),
             static fn(ApiErrorCodeEnum $case): bool => $case->rejectsCredentials(),
         ));
+    }
+
+    /**
+     * {@see ApiErrorCodeEnum::isTransient()} decides which conditions the next attempt can get
+     * past. A case added to it changes which failures the SDK reports as
+     * {@see TransientException}, and so what a caller retries, so the set is named here.
+     *
+     * @return void
+     */
+    public function testOnlyTheRateLimitMaintenanceAndAServerFailureClearOnTheirOwn(): void
+    {
+        $transient = \array_values(\array_filter(
+            ApiErrorCodeEnum::cases(),
+            static fn(ApiErrorCodeEnum $case): bool => $case->isTransient(),
+        ));
+
+        self::assertEqualsCanonicalizing(
+            [
+                ApiErrorCodeEnum::MaintenanceMode,
+                ApiErrorCodeEnum::TooManyRequests,
+                ApiErrorCodeEnum::InternalServerError,
+            ],
+            $transient,
+        );
+    }
+
+    public function testClassifiesEveryTransientFaultFromEitherCode(): void
+    {
+        foreach (ApiErrorCodeEnum::cases() as $case) {
+            if (!$case->isTransient()) {
+                continue;
+            }
+            self::assertTrue(
+                TransientException::isTransientCode($case->value),
+                \sprintf('%s should be a fault that clears on its own.', $case->value),
+            );
+            self::assertTrue(
+                TransientException::isTransientStatus($case->getStatusCode()),
+                \sprintf('Status %d should be a fault that clears on its own.', $case->getStatusCode()),
+            );
+        }
+    }
+
+    public function testCredentialsRefusedIsNeverAFaultThatClearsOnItsOwn(): void
+    {
+        foreach (self::rejectingCases() as $case) {
+            self::assertFalse(
+                $case->isTransient(),
+                \sprintf('%s needs the credentials to change, so repeating the call cannot help.', $case->value),
+            );
+        }
     }
 
     public function testDoesNotClassifyUnrelatedStatusCodesAsAuthorizationErrors(): void

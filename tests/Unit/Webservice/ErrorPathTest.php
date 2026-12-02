@@ -17,6 +17,7 @@ use Polkurier\Webservice\Dto\Request\Courier\GetCountriesMessage;
 use Polkurier\Webservice\Exception\AuthorizationException;
 use Polkurier\Webservice\Exception\ConnectionException;
 use Polkurier\Webservice\Exception\MalformedResponseException;
+use Polkurier\Webservice\Exception\TransientException;
 use Polkurier\Webservice\Exception\WebserviceException;
 use Polkurier\Webservice\PolkurierWebservice;
 use Polkurier\Webservice\Testing\RecordingClient;
@@ -170,5 +171,67 @@ final class ErrorPathTest extends TestCase
         $this->expectException(AuthorizationException::class);
 
         $this->sdk->addresses()->getAddresses();
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function transientErrors(): array
+    {
+        return [
+            'the rate limit by status code only' => [
+                '{"status":"error","status_code":429,"response":"Zbyt wiele \u017c\u0105da\u0144"}',
+            ],
+            'the rate limit by error code only' => [
+                '{"status":"error","error_code":"TOO_MANY_REQUESTS","response":"Zbyt wiele \u017c\u0105da\u0144"}',
+            ],
+            'a maintenance window' => [
+                '{"status":"error","status_code":22,"error_code":"MAINTENANCE_MODE","response":"Przerwa techniczna"}',
+            ],
+            'a server-side failure' => [
+                '{"status":"error","status_code":500,"error_code":"INTERNAL_SERVER_ERROR","response":"B\u0142\u0105d"}',
+            ],
+        ];
+    }
+
+    #[DataProvider('transientErrors')]
+    public function testAFaultThatClearsOnItsOwnIsRecognisedFromEitherCode(string $envelope): void
+    {
+        $this->client->willAnswerWith($envelope);
+
+        $this->expectException(TransientException::class);
+
+        $this->sdk->addresses()->getAddresses();
+    }
+
+    /**
+     * The two codes can disagree. Credentials that are refused stay refused however long the
+     * caller waits, so that reading wins over the one saying to try again.
+     *
+     * @return void
+     */
+    public function testCredentialsRefusedWinsOverATransientStatus(): void
+    {
+        $this->client->willAnswerWith('{"status":"error","status_code":429,"error_code":"EMPTY_LOGIN",'
+            . '"response":"Brak loginu"}');
+
+        $this->expectException(AuthorizationException::class);
+
+        $this->sdk->addresses()->getAddresses();
+    }
+
+    public function testAnErrorThatNeedsAChangeIsNotTransient(): void
+    {
+        $this->client->willAnswerWith('{"status":"error","status_code":24,"error_code":"PARAMETER_INVALID",'
+            . '"response":"Numer konta jest niepoprawny [number]"}');
+
+        try {
+            $this->sdk->addresses()->getAddresses();
+            self::fail('Expected a WebserviceException.');
+        } catch (TransientException) {
+            self::fail('An invalid parameter does not clear on its own.');
+        } catch (WebserviceException $e) {
+            self::assertSame('PARAMETER_INVALID', $e->getErrorMessage()->errorCode);
+        }
     }
 }

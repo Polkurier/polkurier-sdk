@@ -21,7 +21,8 @@ Polkurier\Webservice\Exception\Exception            (extends \Exception)
 ├── InvalidArgumentException
 │   └── ValidationException
 └── WebserviceException
-    └── AuthorizationException
+    ├── AuthorizationException
+    └── TransientException
 ```
 
 Catch [`Exception`](../src/Exception/Exception.php) to handle any SDK failure in one place, or catch a subclass to tell them apart.
@@ -33,16 +34,18 @@ Catch [`Exception`](../src/Exception/Exception.php) to handle any SDK failure in
 | [`ConnectionException`](../src/Exception/ConnectionException.php) | The request never completed | **Unknown** | Maybe, see below |
 | [`MalformedResponseException`](../src/Exception/MalformedResponseException.php) | The reply was not an API envelope, or not the promised shape | Yes | Rarely helps |
 | [`AuthorizationException`](../src/Exception/AuthorizationException.php) | Credentials missing, wrong, or inactive | Yes | No |
-| [`WebserviceException`](../src/Exception/WebserviceException.php) | Any other error the API reported | Yes | Depends on the error |
+| [`TransientException`](../src/Exception/TransientException.php) | Rate limit, maintenance window, or a server-side failure | Yes | Yes on a read, see below for a write |
+| [`WebserviceException`](../src/Exception/WebserviceException.php) | Any other error the API reported | Yes | No: the request, the account or the data has to change |
 
 PHP uses the first catch block that matches, so a subclass gets its own handling only when its block
-comes first: [`AuthorizationException`](../src/Exception/AuthorizationException.php) before [`WebserviceException`](../src/Exception/WebserviceException.php), and [`ValidationException`](../src/Exception/ValidationException.php) before
+comes first: [`AuthorizationException`](../src/Exception/AuthorizationException.php) and [`TransientException`](../src/Exception/TransientException.php) before [`WebserviceException`](../src/Exception/WebserviceException.php), and [`ValidationException`](../src/Exception/ValidationException.php) before
 [`InvalidArgumentException`](../src/Exception/InvalidArgumentException.php).
 
 ```php
 use Polkurier\Webservice\Exception\AuthorizationException;
 use Polkurier\Webservice\Exception\ConnectionException;
 use Polkurier\Webservice\Exception\MalformedResponseException;
+use Polkurier\Webservice\Exception\TransientException;
 use Polkurier\Webservice\Exception\ValidationException;
 use Polkurier\Webservice\Exception\WebserviceException;
 
@@ -52,6 +55,8 @@ try {
     // Nothing was sent. Fix the payload.
 } catch (AuthorizationException $e) {
     // Bad credentials. Retrying as-is won't help.
+} catch (TransientException $e) {
+    // The fault clears on its own. A write still needs the check below before it is sent again.
 } catch (WebserviceException $e) {
     // The API refused the request and said why.
 } catch (ConnectionException $e) {
@@ -205,6 +210,34 @@ AuthorizationException::isAuthorizationErrorCode($code);
 Retrying won't help until the credentials change. It is a configuration problem, not a transient
 fault.
 
+[`TransientException`](../src/Exception/TransientException.php)
+--------------------
+
+A [`WebserviceException`](../src/Exception/WebserviceException.php) whose error code or status code says the fault clears on its own.
+Three conditions raise it:
+
+| `error_code` | `status_code` | Means |
+|--------------|---------------|-------|
+| `TOO_MANY_REQUESTS` | 429 | The account sent more requests than the limit allows |
+| `MAINTENANCE_MODE` | 22 | The API is in a maintenance window |
+| `INTERNAL_SERVER_ERROR` | 500 | The API failed while handling the request |
+
+The API sends no header saying how long to wait, so the interval is the caller's own choice. It is
+classified from whichever of the two codes the response has, since either can be missing:
+
+```php
+TransientException::isTransientStatus($status);
+TransientException::isTransientCode($code);
+ApiErrorCodeEnum::TooManyRequests->isTransient();
+```
+
+Every other [`WebserviceException`](../src/Exception/WebserviceException.php) reports something the next attempt will hit again: the
+request, the account or the data has to change first.
+
+The fault clearing is not the same as the call being safe to repeat. A read can go again after a
+wait. A write has no idempotency key, so one that failed this way may still have gone through, and
+the next section says how to find out.
+
 ---
 
 Retrying safely
@@ -217,13 +250,17 @@ ValidationException, InvalidArgumentException ... no: the payload is wrong
 AuthorizationException .......................... no: raise an alert instead
 MalformedResponseException ...................... rarely: maybe after a proxy glitch, never for
                                                   an unexpected payload
-WebserviceException ............................. depends on the error code
+WebserviceException ............................. no: the request, the account or the data has
+                                                  to change first
+TransientException
+├── on a read ................................... yes, after a wait
+└── on a write .................................. only after checking it didn't go through
 ConnectionException
 ├── on a read ................................... yes
 └── on a write .................................. only after checking it didn't go through
 ```
 
-The risky case is a [`ConnectionException`](../src/Exception/ConnectionException.php) on a write. A write such as
+The risky case is a [`ConnectionException`](../src/Exception/ConnectionException.php) or a [`TransientException`](../src/Exception/TransientException.php) on a write. A write such as
 [`OrdersServiceInterface::createOrder()`](../src/Api/Service/OrdersServiceInterface.php), [`MoneyBoxServiceInterface::createPayout()`](../src/Api/Service/MoneyBoxServiceInterface.php) or [`AddressesServiceInterface::saveAddress()`](../src/Api/Service/AddressesServiceInterface.php) without an id may already have gone through,
 and the SDK can't tell you whether it did.
 
