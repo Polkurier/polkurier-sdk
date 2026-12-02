@@ -12,6 +12,7 @@ use PHPUnit\Framework\TestCase;
 use Polkurier\Webservice\Entity\Address;
 use Polkurier\Webservice\Entity\Order\Pickup;
 use Polkurier\Webservice\Enum\Address\AddressTypeEnum;
+use Polkurier\Webservice\Serializer\LenientObjectDenormalizer;
 use Polkurier\Webservice\Serializer\SerializerConfig;
 use Polkurier\Webservice\Serializer\SerializerProvider;
 use Symfony\Component\Serializer\Exception\ExtraAttributesException;
@@ -21,6 +22,7 @@ use Symfony\Component\Serializer\Exception\ExtraAttributesException;
  */
 #[CoversClass(SerializerConfig::class)]
 #[CoversClass(SerializerProvider::class)]
+#[CoversClass(LenientObjectDenormalizer::class)]
 final class SerializerConfigTest extends TestCase
 {
     public function testUtf8IsSentAsItselfRatherThanEscaped(): void
@@ -76,6 +78,61 @@ final class SerializerConfigTest extends TestCase
         );
 
         self::assertSame('UTC', $pickup->getPickupDate()?->getTimezone()->getName());
+    }
+
+    /**
+     * Each field entry holds the wire name and ignored flag that denormalizer's own metadata
+     * factory gave, and the item type its own extractor gave, so two serializers built in one
+     * process must not share them: whichever read a class first would decide for the other.
+     *
+     * @return void
+     */
+    public function testTwoSerializersDoNotShareWhatTheyReadAboutAClass(): void
+    {
+        $first = self::fieldReaderOf(new SerializerProvider());
+        $second = self::fieldReaderOf(new SerializerProvider());
+
+        self::assertNotSame($first, $second);
+
+        $read = new \ReflectionMethod($first, 'readFields');
+        $cache = new \ReflectionProperty($first, 'fields');
+        $read->invoke($first, Address::class);
+
+        self::assertArrayHasKey(Address::class, $cache->getValue($first));
+        self::assertSame([], $cache->getValue($second), 'The second serializer inherited the first\'s reading.');
+    }
+
+    /**
+     * The denormalizer holding that cache, reached through the decorators wrapping it.
+     *
+     * @param SerializerProvider $provider
+     *
+     * @return LenientObjectDenormalizer
+     */
+    private static function fieldReaderOf(SerializerProvider $provider): LenientObjectDenormalizer
+    {
+        $serializer = (new \ReflectionProperty($provider, 'serializer'))->getValue($provider);
+        $normalizers = (new \ReflectionProperty($serializer, 'normalizers'))->getValue($serializer);
+
+        foreach ((array)$normalizers as $normalizer) {
+            $pending = [$normalizer];
+            while ($pending !== []) {
+                $current = \array_pop($pending);
+                if ($current instanceof LenientObjectDenormalizer) {
+                    return $current;
+                }
+                if (!\is_object($current)) {
+                    continue;
+                }
+                foreach ((new \ReflectionClass($current))->getProperties() as $property) {
+                    if ($property->getName() === 'inner') {
+                        $pending[] = $property->getValue($current);
+                    }
+                }
+            }
+        }
+
+        self::fail('The serializer has no ' . LenientObjectDenormalizer::class . '.');
     }
 
     /**
