@@ -7,7 +7,6 @@ declare(strict_types=1);
 
 namespace Polkurier\Webservice\Entity;
 
-use Polkurier\Webservice\Api\MessageInterface;
 use Polkurier\Webservice\Api\ParsedResponseInterface;
 use Polkurier\Webservice\Dto\Response\CourierPoint;
 use Polkurier\Webservice\Dto\Response\KeepsRawResponseTrait;
@@ -51,35 +50,24 @@ use Symfony\Component\Serializer\Attribute as Serializer;
     equals: AddressTypeEnum::Sender,
     reason: 'is required for a sender entry',
 )]
-class Address implements MessageInterface, ParsedResponseInterface
+class Address extends AbstractAddress implements ParsedResponseInterface
 {
     use KeepsRawResponseTrait;
 
     /**+@#
-     * JSON parameter keys
+     * JSON parameter keys, beside the ones {@see AbstractAddress} declares
      */
     public const string FIELD_ID = 'id';
     public const string FIELD_NAME = 'name';
     public const string FIELD_TYPE = 'type';
-    public const string FIELD_PERSON = 'person';
-    public const string FIELD_COMPANY = 'company';
-    public const string FIELD_STREET = 'street';
-    public const string FIELD_HOUSE_NUMBER = 'housenumber';
-    public const string FIELD_FLAT_NUMBER = 'flatnumber';
-    public const string FIELD_POSTCODE = 'postcode';
-    public const string FIELD_CITY = 'city';
-    public const string FIELD_PROVINCE = 'province';
-    public const string FIELD_COUNTRY = 'country';
-    public const string FIELD_EMAIL = 'email';
-    public const string FIELD_PHONE = 'phone';
-    public const string FIELD_POINT_ID = 'point_id';
     public const string FIELD_DEFAULT = 'default';
     public const string FIELD_COVER_ADDRESS = 'is_cover_address';
     public const string FIELD_SHARED = 'shared';
-    public const string FIELD_POINT = 'point';
     /**-@#*/
 
-    public const string DEFAULT_COUNTRY = 'PL';
+    /**
+     * The role an entry is saved under when it names none.
+     */
     public const AddressTypeEnum DEFAULT_TYPE = AddressTypeEnum::Sender;
 
     /**

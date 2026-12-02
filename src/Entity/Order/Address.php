@@ -7,8 +7,8 @@ declare(strict_types=1);
 
 namespace Polkurier\Webservice\Entity\Order;
 
-use Polkurier\Webservice\Api\MessageInterface;
 use Polkurier\Webservice\Dto\Response\CourierPoint;
+use Polkurier\Webservice\Entity\AbstractAddress;
 use Polkurier\Webservice\Log\Attribute\PersonalData;
 use Polkurier\Webservice\Serializer\Attribute\OmitWhenEmpty;
 use Polkurier\Webservice\Serializer\Attribute\ResponseOnly;
@@ -35,34 +35,19 @@ use Symfony\Component\Serializer\Attribute as Serializer;
  * @api
  */
 #[Validate\PostcodeForCountry(postcode: 'postcode', country: 'country', whenEmpty: self::DEFAULT_COUNTRY)]
-class Address implements MessageInterface
+class Address extends AbstractAddress
 {
     /**+@#
-     * JSON parameter keys
+     * JSON parameter keys, beside the ones {@see AbstractAddress} declares
      */
-    public const string FIELD_PERSON = 'person';
-    public const string FIELD_COMPANY = 'company';
-    public const string FIELD_STREET = 'street';
-    public const string FIELD_HOUSE_NUMBER = 'housenumber';
-    public const string FIELD_FLAT_NUMBER = 'flatnumber';
-    public const string FIELD_CITY = 'city';
-    public const string FIELD_POSTCODE = 'postcode';
-    public const string FIELD_COUNTRY = 'country';
-    public const string FIELD_EMAIL = 'email';
-    public const string FIELD_PHONE = 'phone';
-    public const string FIELD_POINT_ID = 'point_id';
     public const string FIELD_MACHINE_NAME = 'machinename';
-    public const string FIELD_PROVINCE = 'province';
     public const string FIELD_STREET_NAME = 'streetname';
-    public const string FIELD_POINT = 'point';
     /**
      * The flat number's key inside an order's `cover_address`, spelled with an underscore unlike
      * everywhere else. {@see \Polkurier\Webservice\Serializer\RequestQuirksNormalizer} writes it.
      */
     public const string FIELD_COVER_FLAT_NUMBER = 'flat_number';
     /**-@#*/
-
-    public const string DEFAULT_COUNTRY = 'PL';
 
     /**
      * @param string $person contact name

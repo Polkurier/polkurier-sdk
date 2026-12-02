@@ -1893,27 +1893,28 @@ Polkurier\Webservice\Dto\Response\Webhook\OrderEventMessage::FIELD_DATA = 'data'
 Polkurier\Webservice\Dto\Response\Webhook\OrderEventMessage::FIELD_HASH = 'hash'
 Polkurier\Webservice\Dto\Response\Webhook\OrderEventMessage::FIELD_TYPE = 'type'
 Polkurier\Webservice\Dto\Response\Webhook\OrderEventMessage::__construct(type: ?Polkurier\Webservice\Enum\Webhook\OrderEventTypeEnum, order: Polkurier\Webservice\Entity\Order, hash: string = '')
-Polkurier\Webservice\Entity\Address: class implements Polkurier\Webservice\Api\MessageInterface, Polkurier\Webservice\Api\ParsedResponseInterface
-Polkurier\Webservice\Entity\Address::DEFAULT_COUNTRY = 'PL'
+Polkurier\Webservice\Entity\AbstractAddress: abstract class implements Polkurier\Webservice\Api\MessageInterface
+Polkurier\Webservice\Entity\AbstractAddress::DEFAULT_COUNTRY = 'PL'
+Polkurier\Webservice\Entity\AbstractAddress::FIELD_CITY = 'city'
+Polkurier\Webservice\Entity\AbstractAddress::FIELD_COMPANY = 'company'
+Polkurier\Webservice\Entity\AbstractAddress::FIELD_COUNTRY = 'country'
+Polkurier\Webservice\Entity\AbstractAddress::FIELD_EMAIL = 'email'
+Polkurier\Webservice\Entity\AbstractAddress::FIELD_FLAT_NUMBER = 'flatnumber'
+Polkurier\Webservice\Entity\AbstractAddress::FIELD_HOUSE_NUMBER = 'housenumber'
+Polkurier\Webservice\Entity\AbstractAddress::FIELD_PERSON = 'person'
+Polkurier\Webservice\Entity\AbstractAddress::FIELD_PHONE = 'phone'
+Polkurier\Webservice\Entity\AbstractAddress::FIELD_POINT = 'point'
+Polkurier\Webservice\Entity\AbstractAddress::FIELD_POINT_ID = 'point_id'
+Polkurier\Webservice\Entity\AbstractAddress::FIELD_POSTCODE = 'postcode'
+Polkurier\Webservice\Entity\AbstractAddress::FIELD_PROVINCE = 'province'
+Polkurier\Webservice\Entity\AbstractAddress::FIELD_STREET = 'street'
+Polkurier\Webservice\Entity\Address: class extends Polkurier\Webservice\Entity\AbstractAddress implements Polkurier\Webservice\Api\MessageInterface, Polkurier\Webservice\Api\ParsedResponseInterface
 Polkurier\Webservice\Entity\Address::DEFAULT_TYPE = Polkurier\Webservice\Enum\Address\AddressTypeEnum::Sender
-Polkurier\Webservice\Entity\Address::FIELD_CITY = 'city'
-Polkurier\Webservice\Entity\Address::FIELD_COMPANY = 'company'
-Polkurier\Webservice\Entity\Address::FIELD_COUNTRY = 'country'
 Polkurier\Webservice\Entity\Address::FIELD_COVER_ADDRESS = 'is_cover_address'
 Polkurier\Webservice\Entity\Address::FIELD_DEFAULT = 'default'
-Polkurier\Webservice\Entity\Address::FIELD_EMAIL = 'email'
-Polkurier\Webservice\Entity\Address::FIELD_FLAT_NUMBER = 'flatnumber'
-Polkurier\Webservice\Entity\Address::FIELD_HOUSE_NUMBER = 'housenumber'
 Polkurier\Webservice\Entity\Address::FIELD_ID = 'id'
 Polkurier\Webservice\Entity\Address::FIELD_NAME = 'name'
-Polkurier\Webservice\Entity\Address::FIELD_PERSON = 'person'
-Polkurier\Webservice\Entity\Address::FIELD_PHONE = 'phone'
-Polkurier\Webservice\Entity\Address::FIELD_POINT = 'point'
-Polkurier\Webservice\Entity\Address::FIELD_POINT_ID = 'point_id'
-Polkurier\Webservice\Entity\Address::FIELD_POSTCODE = 'postcode'
-Polkurier\Webservice\Entity\Address::FIELD_PROVINCE = 'province'
 Polkurier\Webservice\Entity\Address::FIELD_SHARED = 'shared'
-Polkurier\Webservice\Entity\Address::FIELD_STREET = 'street'
 Polkurier\Webservice\Entity\Address::FIELD_TYPE = 'type'
 Polkurier\Webservice\Entity\Address::__construct(name: string, person: string, street: string, houseNumber: string, postcode: string, city: string, email: ?string, phone: string, id: ?string = null, type: ?Polkurier\Webservice\Enum\Address\AddressTypeEnum = self::DEFAULT_TYPE, company: ?string = null, flatNumber: ?string = null, province: ?string = null, country: string = self::DEFAULT_COUNTRY, pointId: ?string = null, default: bool = false, coverAddress: bool = false, shared: bool = false, point: ?Polkurier\Webservice\Dto\Response\CourierPoint = null, rawResponse: ?string = null)
 Polkurier\Webservice\Entity\Address::getCity(): string
@@ -2062,23 +2063,9 @@ Polkurier\Webservice\Entity\Order::setPickup(pickup: ?Polkurier\Webservice\Entit
 Polkurier\Webservice\Entity\Order::setRecipient(recipient: ?Polkurier\Webservice\Entity\Order\Address): static
 Polkurier\Webservice\Entity\Order::setSender(sender: ?Polkurier\Webservice\Entity\Order\Address): static
 Polkurier\Webservice\Entity\Order::setShipmentType(shipmentType: ?Polkurier\Webservice\Enum\Order\ShipmentTypeEnum): static
-Polkurier\Webservice\Entity\Order\Address: class implements Polkurier\Webservice\Api\MessageInterface
-Polkurier\Webservice\Entity\Order\Address::DEFAULT_COUNTRY = 'PL'
-Polkurier\Webservice\Entity\Order\Address::FIELD_CITY = 'city'
-Polkurier\Webservice\Entity\Order\Address::FIELD_COMPANY = 'company'
-Polkurier\Webservice\Entity\Order\Address::FIELD_COUNTRY = 'country'
+Polkurier\Webservice\Entity\Order\Address: class extends Polkurier\Webservice\Entity\AbstractAddress implements Polkurier\Webservice\Api\MessageInterface
 Polkurier\Webservice\Entity\Order\Address::FIELD_COVER_FLAT_NUMBER = 'flat_number'
-Polkurier\Webservice\Entity\Order\Address::FIELD_EMAIL = 'email'
-Polkurier\Webservice\Entity\Order\Address::FIELD_FLAT_NUMBER = 'flatnumber'
-Polkurier\Webservice\Entity\Order\Address::FIELD_HOUSE_NUMBER = 'housenumber'
 Polkurier\Webservice\Entity\Order\Address::FIELD_MACHINE_NAME = 'machinename'
-Polkurier\Webservice\Entity\Order\Address::FIELD_PERSON = 'person'
-Polkurier\Webservice\Entity\Order\Address::FIELD_PHONE = 'phone'
-Polkurier\Webservice\Entity\Order\Address::FIELD_POINT = 'point'
-Polkurier\Webservice\Entity\Order\Address::FIELD_POINT_ID = 'point_id'
-Polkurier\Webservice\Entity\Order\Address::FIELD_POSTCODE = 'postcode'
-Polkurier\Webservice\Entity\Order\Address::FIELD_PROVINCE = 'province'
-Polkurier\Webservice\Entity\Order\Address::FIELD_STREET = 'street'
 Polkurier\Webservice\Entity\Order\Address::FIELD_STREET_NAME = 'streetname'
 Polkurier\Webservice\Entity\Order\Address::__construct(person: string, street: string, city: string, postcode: string, email: ?string = null, phone: ?string = null, company: ?string = null, houseNumber: ?string = null, flatNumber: ?string = null, country: string = self::DEFAULT_COUNTRY, pointId: ?string = null, machineName: ?string = null, province: ?string = null, streetName: ?string = null, point: ?Polkurier\Webservice\Dto\Response\CourierPoint = null)
 Polkurier\Webservice\Entity\Order\Address::getCity(): string
