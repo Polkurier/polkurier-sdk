@@ -709,6 +709,43 @@ final class ValidationTest extends TestCase
     }
 
     /**
+     * The application builds the object graph and a list of packs is a plain array, so an order
+     * can be put among its own packs. Walking that without a guard ends the process rather than
+     * the request, so it is reported like any other payload instead.
+     *
+     * @return void
+     */
+    public function testAnOrderInsideItsOwnPacksIsReportedRatherThanWalkedForever(): void
+    {
+        $order = new Order(courier: 'UPS');
+        $packs = new \ReflectionProperty($order, 'packs');
+        $packs->setValue($order, [$order]);
+
+        $violations = new ViolationPool();
+        (new AttributeValidator())->collect($order, $violations);
+
+        self::assertFalse($violations->isEmpty());
+    }
+
+    /**
+     * The guard covers the path back to the start, not everything seen, so one address given as
+     * both sender and recipient is checked under each of them.
+     *
+     * @return void
+     */
+    public function testOneAddressUsedTwiceIsReportedUnderBothFields(): void
+    {
+        $shared = new Address(person: '', street: 'Długa', city: 'Poznań', postcode: '61-001');
+        $paths = \array_map(
+            static fn(Violation $violation): string => $violation->path,
+            $this->violationsOf(self::order(sender: $shared, recipient: $shared)),
+        );
+
+        self::assertContains('sender.person', $paths);
+        self::assertContains('recipient.person', $paths);
+    }
+
+    /**
      * The violations the default validator reports for a payload, which it has to reject.
      *
      * @param MessageInterface $payload
