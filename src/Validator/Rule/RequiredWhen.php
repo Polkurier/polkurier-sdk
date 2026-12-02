@@ -111,6 +111,12 @@ class RequiredWhen implements MessageRuleInterface
      * The wording above is built from this, so a report and a translation of it describe the same
      * condition.
      *
+     * The names group the tests this rule performs; each is strict equality against $equals, so
+     * `set` is `=== true` rather than any non-blank value, and `empty` is identity with the one
+     * empty value given. {@see RequiredWith} reports `set` for a test of its own, any non-blank
+     * value, which the violation does not distinguish from this one; `docs/validation.md` lists
+     * both.
+     *
      * @return string one of `set`, `not_set`, `empty` or `equals`
      */
     protected function getCondition(): string

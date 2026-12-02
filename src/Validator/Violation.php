@@ -25,7 +25,12 @@ final readonly class Violation
      * @param string $path the wire field path, e.g. `sender.postcode` or `packs[1].weight`
      * @param ValidationErrorCodeEnum $code why the field was rejected
      * @param string $message the reason in English, worded to follow the field name
-     * @param array<string, scalar> $parameters the values the message spells out, by name
+     * @param array<string, scalar> $parameters the values the message spells out, by name. A
+     *        field made mandatory by another reports `field`, the other field's wire name, and
+     *        `condition`, which of `set`, `not_set`, `empty`, `equals` or `any_set` made it
+     *        mandatory; `equals` also carries the value compared against. The conditions are
+     *        listed in `docs/validation.md`, including the two tests `set` covers and the
+     *        `field` that `any_set` leaves out
      */
     public function __construct(
         public string $path,
