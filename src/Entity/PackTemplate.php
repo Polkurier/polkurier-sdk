@@ -103,7 +103,7 @@ class PackTemplate extends Pack implements ParsedResponseInterface
         #[Validate\Each(Validate\OfType::class, AdditionalServiceEnum::class)]
         private array $services = [],
         #[Serializer\Ignore]
-        private ?string $rawResponse = null,
+        private readonly ?string $rawResponse = null,
     ) {
         parent::__construct($length, $width, $height, $weight, $type);
     }

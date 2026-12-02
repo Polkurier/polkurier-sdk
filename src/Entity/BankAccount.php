@@ -63,7 +63,7 @@ class BankAccount implements MessageInterface, ParsedResponseInterface
         private bool $default = false,
 
         #[Serializer\Ignore]
-        private ?string $rawResponse = null,
+        private readonly ?string $rawResponse = null,
     ) {}
 
     /**

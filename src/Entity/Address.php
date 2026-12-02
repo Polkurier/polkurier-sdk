@@ -179,7 +179,7 @@ class Address extends AbstractAddress implements ParsedResponseInterface
         private ?CourierPoint $point = null,
 
         #[Serializer\Ignore]
-        private ?string $rawResponse = null,
+        private readonly ?string $rawResponse = null,
     ) {}
 
     /**

@@ -69,7 +69,7 @@ class PhoneNumber implements MessageInterface, ParsedResponseInterface
         private string $id = '',
 
         #[Serializer\Ignore]
-        private ?string $rawResponse = null,
+        private readonly ?string $rawResponse = null,
     ) {}
 
     /**
