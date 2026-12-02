@@ -46,8 +46,10 @@ readonly class Config implements ConfigInterface
      * @param bool $logPersonalData log personal data as it is instead of hiding it. Off by default
      * @param bool $logFiles save files from requests and responses, and point to them from the log.
      *        Off by default
-     * @param string|null $logFilesDirectory where to save them. Defaults to a directory in the
-     *        system's temporary directory
+     * @param string|null $logFilesDirectory where to save them, which the application names.
+     *        Defaults to `polkurier-log-files` in the system's temporary directory, shared with
+     *        every other user of the machine, see
+     *        {@see \Polkurier\Webservice\Api\ConfigInterface::getLogFilesDirectory()}
      */
     public function __construct(
         /**

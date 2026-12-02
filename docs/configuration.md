@@ -50,7 +50,7 @@ Three arguments are required. The others have defaults.
 | `logSensitiveData` | `bool` | `false` | Log secrets as they are instead of hiding them |
 | `logPersonalData` | `bool` | `false` | Log personal data as it is instead of hiding it |
 | `logFiles` | `bool` | `false` | Save files from requests and responses, and point to them from the log |
-| `logFilesDirectory` | `?string` | `null` | Where to save them. Defaults to a directory in the system's temporary directory |
+| `logFilesDirectory` | `?string` | `null` | Where to save them. Defaults to a directory in the system's temporary directory, which is shared on a multi-user machine |
 
 [`Config`](../src/Config.php) is `readonly` and implements [`Api\ConfigInterface`](../src/Api/ConfigInterface.php). If the configuration needs to change
 at runtime, implement the interface or use a different provider.
@@ -187,8 +187,17 @@ new Config(
 With `logFiles` on, each file is saved in `logFilesDirectory` under a name made of the time, the
 method, a random part and the file's own name, e.g. `20261005T101500-get_label-1a2b3c4d-file.pdf`.
 The log entry says where: `[file saved to /var/log/my-shop/polkurier-files/20261005T101500-get_label-1a2b3c4d-file.pdf: 48213 bytes]`.
-The directory is created if it doesn't exist. If a file can't be saved, the note says so and the
-entry is logged anyway. The SDK never deletes saved files.
+The directory is created if it doesn't exist, with permissions 0700, and each saved file is set to
+0600 after it is written. One that already exists is used as it is found: the SDK does not change
+its permissions, check who owns it, or refuse a symbolic link. If a file can't be saved, the note
+says so and the entry is logged anyway. The SDK never deletes saved files.
+
+**Name a directory only your application can reach.** A saved file is a customer's document: a
+label carries the recipient's name and address, an invoice the payer's. Left to the default, they
+go to `polkurier-log-files` in the system's temporary directory, under a name this repository
+states, which on a machine shared with other users is somewhere any of them can read, replace, or
+create ahead of time as a link to a directory of their own. Choosing where the files land is the
+application's call, so `logFilesDirectory` is where to make it.
 Every saved file's name matches [`LoggedFileWriter::FILE_NAME_PATTERN`](../src/Log/LoggedFileWriter.php), so a cleanup job can recognise them
 without touching anything else in the directory:
 

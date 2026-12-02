@@ -114,6 +114,12 @@ interface ConfigInterface
     /**
      * Where files are saved when {@see self::isFileLoggingEnabled()} is on.
      *
+     * Naming one is the application's job. Without it the files go to `polkurier-log-files` in
+     * the system's temporary directory, under a name this repository states; a directory already
+     * there is written to as it is found, whoever owns it and wherever a link points. A saved
+     * file is a customer's document, so on a machine shared with other users this needs to be
+     * somewhere only the application reaches.
+     *
      * @return string
      */
     public function getLogFilesDirectory(): string;
