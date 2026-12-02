@@ -242,6 +242,7 @@ final class PublicContractTest extends TestCase
         $words[] = match (true) {
             $reflection->isInterface() => 'interface',
             $reflection->isEnum() => 'enum',
+            $reflection->isTrait() => 'trait',
             default => 'class',
         };
 

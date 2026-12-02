@@ -24,6 +24,7 @@ use Polkurier\Webservice\Dto\Response\System\CourierMessage;
 use Polkurier\Webservice\Dto\Response\Ticket\TicketMessage;
 use Polkurier\Webservice\Dto\Response\TwoFactorToken;
 use Polkurier\Webservice\Entity\Address;
+use Polkurier\Webservice\Serializer\WireNameReader;
 use Polkurier\Webservice\Test\Support\Accessors;
 use Polkurier\Webservice\Test\Support\MessageClasses;
 use Polkurier\Webservice\Test\Support\Responses;
@@ -172,6 +173,28 @@ final class ResponseShapeTest extends TestCase
         );
 
         return \array_map(static fn(string $class): array => [$class], $lists);
+    }
+
+    /**
+     * A page reports as paging numbers exactly the fields it declares beside its rows, so the set
+     * the serializer drops nulls from and fills for a one-row page cannot drift from the class:
+     * a page-count property left unmarked, or a mark on a key the class does not write, fails
+     * here.
+     *
+     * @param class-string<PagedListMessage> $class
+     */
+    #[DataProvider('pagedLists')]
+    public function testAPageReportsThePagingFieldsItDeclares(string $class): void
+    {
+        $declared = \array_values(\array_diff(
+            WireNameReader::readNames($class),
+            [PagedListMessage::FIELD_RESULT, 'rawResponse'],
+        ));
+        $reported = $class::readPagingFields();
+        \sort($declared);
+        \sort($reported);
+
+        self::assertSame($declared, $reported);
     }
 
     /**

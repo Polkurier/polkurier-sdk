@@ -17,8 +17,8 @@ use Attribute;
  * {@see \Polkurier\Webservice\Api\ConfigInterface::isSensitiveDataLoggingEnabled()}.
  *
  * The mark sits on the field, so what a key means is decided by the class that declares it: `id`
- * is the two-factor token on {@see \Polkurier\Webservice\Dto\Response\TwoFactorToken} and an
- * ordinary record id everywhere else. A field that carries no mark is logged.
+ * is a two-factor token on one class and an ordinary record id on another. A field that carries
+ * no mark is logged.
  *
  * Applied by {@see \Polkurier\Webservice\Log\SensitiveDataRedactor}.
  */

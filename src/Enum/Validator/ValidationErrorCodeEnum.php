@@ -12,8 +12,7 @@ namespace Polkurier\Webservice\Enum\Validator;
  *
  * The English sentence a violation carries is not contract: it is worded to follow the field name
  * and it names values inside itself, so it cannot be matched on. This is what an integration keys
- * a translation by, with {@see \Polkurier\Webservice\Validator\Violation::$parameters} supplying
- * the numbers and names the sentence spells out.
+ * a translation by.
  *
  * A rule that rejects a value for several different reasons reports a different code for each, so
  * one field can carry more than one code and a code does not identify which rule ran.
@@ -64,6 +63,12 @@ enum ValidationErrorCodeEnum: string
      * Fewer digits than any phone number has. Parameter: `minimum`.
      */
     case PhoneNumberTooShort = 'phone_number_too_short';
+
+    /**
+     * More digits than E.164 allows a number, its country code counted and the prefix for
+     * dialling out not. Parameter: `maximum`.
+     */
+    case PhoneNumberTooLong = 'phone_number_too_long';
 
     /**
      * Not a bank account number at all. No parameters.

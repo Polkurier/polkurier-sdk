@@ -14,10 +14,9 @@ use Polkurier\Webservice\Serializer\ReadResponse;
  * Writes what the client sends and reads what it receives.
  *
  * The request and response factories build every body and read every response through this, so
- * what it writes is what a call sends and what it reads is what a call returns.
- * {@see \Polkurier\Webservice\PolkurierWebservice::serializer()} hands out the instance they use:
- * keep a record of a call before making it, show it, read a stored payload back into its objects,
- * or read a response body the SDK didn't fetch.
+ * what it writes is what a call sends and what it reads is what a call returns. With the same
+ * instance you can keep a record of a call before making it, show it, read a stored payload back
+ * into its objects, or read a response body the SDK didn't fetch.
  *
  * The SDK hands this out and never takes one: its own serializer is not replaceable, because the
  * quirks it applies are part of what the SDK promises. An implementation of your own serves your
@@ -62,11 +61,12 @@ interface SerializerInterface
     /**
      * A payload read back into the class it was written from.
      *
-     * Fields the given class doesn't declare are ignored, as in a response, so a payload stored by
-     * an older version still reads. A field written by a method rather than a property is one of
-     * them: an order's additional services are sent as the flag map
-     * {@see \Polkurier\Webservice\Entity\Order::getCourierServiceMap()} writes, and a payload
-     * read back carries none of them, so a stored payload is re-sent rather than rebuilt.
+     * Fields the given class doesn't declare are ignored, so a payload stored by an older version
+     * still reads. Nothing beyond that is tolerated: this reads without the drift collector
+     * {@see self::readResponse()} puts in the context, so a value of another type, or an enum
+     * value the SDK doesn't know, fails here where a response would be read and recorded. A field
+     * written by a method rather than a property is ignored as well, so a stored payload is
+     * re-sent rather than rebuilt.
      *
      * @template T of MessageInterface
      *
@@ -75,6 +75,8 @@ interface SerializerInterface
      *
      * @return T
      * @throws InvalidArgumentException when the payload cannot be read as that class
+     * @throws \ArgumentCountError when the class cannot be built from any payload, which is a
+     *         defect in the class rather than in the payload
      */
     public function decode(string $payload, string $type): MessageInterface;
 
@@ -91,6 +93,8 @@ interface SerializerInterface
      * @return ReadResponse
      * @throws InvalidArgumentException when the body is not an API response, or its payload cannot
      *         be read as that class
+     * @throws \ArgumentCountError when the class the payload maps onto cannot be built from any
+     *         payload, which is a defect in that class rather than in what arrived
      */
     public function readResponse(string $body, string $responseFormat): ReadResponse;
 }

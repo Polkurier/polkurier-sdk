@@ -28,6 +28,14 @@ use Polkurier\Webservice\Validator\ViolationPool;
 class ValidateCouponMessageValidator extends AbstractMessageValidator
 {
     /**
+     * @return class-string<MessageInterface>
+     */
+    public static function readMessageClass(): string
+    {
+        return ValidateCouponMessage::class;
+    }
+
+    /**
      * @param ValidateCouponMessage $data
      * @param ViolationPool $violations
      *

@@ -9,12 +9,12 @@ namespace Polkurier\Webservice\Dto\Response\MoneyBox;
 
 use Polkurier\Webservice\Api\MessageInterface;
 use Polkurier\Webservice\Api\ParsedResponseInterface;
+use Polkurier\Webservice\Dto\Response\KeepsRawResponseTrait;
 use Polkurier\Webservice\Enum\MoneyBox\MoneyBoxFeePaymentStatusEnum;
 use Polkurier\Webservice\Enum\MoneyBox\MoneyBoxFeePaymentTypeEnum;
 use Polkurier\Webservice\Enum\MoneyBox\MoneyBoxPayoutRequestTypeEnum;
 use Polkurier\Webservice\Enum\MoneyBox\MoneyBoxPayoutStatusEnum;
 use Polkurier\Webservice\Enum\MoneyBox\MoneyBoxPayoutTypeEnum;
-use Polkurier\Webservice\Http\Response\KeepsRawResponseTrait;
 use Polkurier\Webservice\Log\Attribute\PersonalData;
 use Symfony\Component\Serializer\Attribute as Serializer;
 use Symfony\Component\Serializer\Normalizer\DateTimeNormalizer;

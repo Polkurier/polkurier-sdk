@@ -42,6 +42,11 @@ class WireFormatDenormalizer implements NormalizerInterface, DenormalizerInterfa
     /**
      * The declared formats of each class read so far, by wire name.
      *
+     * Held per process: an entry is read from the class's own attributes and nothing this
+     * instance holds, so the class name says all of it. A cache whose entries depend on the
+     * instance belongs on the instance instead, as in
+     * {@see LenientObjectDenormalizer::$fields}.
+     *
      * @var array<string, array<string, Base64|Base64DataUrl|NamedValues>>
      */
     protected static array $formats = [];

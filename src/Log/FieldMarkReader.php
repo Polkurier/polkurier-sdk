@@ -26,9 +26,9 @@ use Polkurier\Webservice\Serializer\WireNameReader;
  *
  * Both answers are keyed by wire name, which is how a logged body is keyed, and both are read off
  * the class that declares the field, so a key means what the class around it says it means:
- * {@see Sensitive} on {@see \Polkurier\Webservice\Dto\Response\TwoFactorToken::$id} marks that
- * `id` and no other. Every declaration of a field is read, so a mark on a private property governs
- * a field its getter also writes, and a mark a subclass does not repeat still governs.
+ * {@see Sensitive} on one class's `$id` marks that `id` and no other. Every declaration of a
+ * field is read, so a mark on a private property governs a field its getter also writes, and a
+ * mark a subclass does not repeat still governs.
  *
  * A key a class writes under a second spelling is answered for the spelling its
  * `#[SerializedName]` gives and no other.

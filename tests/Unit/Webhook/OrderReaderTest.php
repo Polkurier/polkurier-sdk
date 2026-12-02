@@ -111,6 +111,69 @@ final class OrderReaderTest extends TestCase
         self::assertTrue((new OrderReader())->isAuthentic($inCapitals, self::SECRET));
     }
 
+    /**
+     * The address is public and nothing is checked before the body is taken apart, so a body
+     * nobody signed decides how much work the reader does. Both limits refuse it the way any
+     * other body that is not an event is refused, rather than ending the process.
+     *
+     * @return void
+     */
+    public function testABodyWithMoreFieldsThanAnEventHasIsRefused(): void
+    {
+        $body = \implode('&', \array_map(
+            static fn(int $i): string => \sprintf('f%d=1', $i),
+            \range(0, OrderReader::MAX_FIELDS),
+        ));
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage((string)OrderReader::MAX_FIELDS);
+
+        (new OrderReader())->read($body);
+    }
+
+    public function testAFieldNameNestedDeeperThanAnEventIsRefused(): void
+    {
+        $body = 'a' . \str_repeat('[0]', OrderReader::MAX_DEPTH + 1) . '=x';
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage((string)OrderReader::MAX_DEPTH);
+
+        (new OrderReader())->read($body);
+    }
+
+    /**
+     * Checking the hash takes the body apart as reading it does, so the limits hold there too.
+     * It is the first of the two a handler calls, and the one called before anything about the
+     * body is known.
+     *
+     * @return void
+     */
+    public function testCheckingTheHashOfAnOversizedBodyIsRefusedToo(): void
+    {
+        $body = 'a' . \str_repeat('[0]', OrderReader::MAX_DEPTH + 1) . '=x';
+
+        $this->expectException(InvalidArgumentException::class);
+
+        (new OrderReader())->isAuthentic($body, self::SECRET);
+    }
+
+    /**
+     * The hash is computed by encoding the decoded fields again, so the body has to survive the
+     * round trip byte for byte.
+     *
+     * @return void
+     */
+    public function testAFullyPopulatedEventSurvivesTheRoundTripUnchanged(): void
+    {
+        $fields = ['type' => 'UPDATED', 'data' => self::order()];
+        $encoded = \http_build_query($fields);
+
+        $reader = new OrderReader();
+        $decode = new \ReflectionMethod($reader, 'decode');
+
+        self::assertSame($encoded, \http_build_query($decode->invoke($reader, $encoded)));
+    }
+
     public function testABodyThatIsNotAnOrderEventMessageIsRefused(): void
     {
         $this->expectException(InvalidArgumentException::class);

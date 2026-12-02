@@ -9,7 +9,7 @@ namespace Polkurier\Webservice\Entity;
 
 use Polkurier\Webservice\Api\MessageInterface;
 use Polkurier\Webservice\Api\ParsedResponseInterface;
-use Polkurier\Webservice\Http\Response\KeepsRawResponseTrait;
+use Polkurier\Webservice\Dto\Response\KeepsRawResponseTrait;
 use Polkurier\Webservice\Log\Attribute\PersonalData;
 use Polkurier\Webservice\Serializer\Attribute\ResponseOnly;
 use Polkurier\Webservice\Validator\Rule as Validate;
@@ -38,6 +38,13 @@ class PhoneNumber implements MessageInterface, ParsedResponseInterface
     /**-@#*/
 
     /**
+     * The fewest digits a number on the account may hold. The account's own numbers are Polish,
+     * and a Polish mobile has 9, so the shorter numbers a recipient abroad may have are refused
+     * here.
+     */
+    private const int MIN_DIGITS = 9;
+
+    /**
      * @param string $number read back as digits only
      * @param string $name the customer's own label for the number, empty if none
      * @param bool $default whether this is the account's primary number
@@ -47,7 +54,7 @@ class PhoneNumber implements MessageInterface, ParsedResponseInterface
     public function __construct(
         #[Serializer\SerializedName(self::FIELD_NUMBER)]
         #[Validate\NotBlank]
-        #[Validate\PhoneNumber]
+        #[Validate\PhoneNumber(minDigits: self::MIN_DIGITS)]
         #[PersonalData]
         private string $number = '',
 
@@ -62,7 +69,7 @@ class PhoneNumber implements MessageInterface, ParsedResponseInterface
         private string $id = '',
 
         #[Serializer\Ignore]
-        private ?string $rawResponse = null,
+        private readonly ?string $rawResponse = null,
     ) {}
 
     /**

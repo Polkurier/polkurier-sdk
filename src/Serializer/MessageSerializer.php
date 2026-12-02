@@ -22,12 +22,9 @@ use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 /**
  * Writes every request body the SDK sends and reads every response body it receives.
  *
- * {@see \Polkurier\Webservice\Http\Request\RequestFactory} builds every body through
- * {@see self::encode()} and {@see \Polkurier\Webservice\Http\Response\ResponseFactory} reads
- * every response through {@see self::readResponse()}, so a caller handed this object through
- * {@see \Polkurier\Webservice\PolkurierWebservice::serializer()} gets the same rules the client
- * itself follows: the quirks of each method, the wire formats, and the record of how a response
- * differed from what the SDK expects.
+ * Bodies are written by {@see self::encode()} and read by {@see self::readResponse()}, so a
+ * caller handed this object gets the same rules the client itself follows: the quirks of each
+ * method, the wire formats, and the record of how a response differed from what the SDK expects.
  *
  * It holds nothing of what it read, so one instance serves every caller. The serializer behind it
  * is the SDK's own, see {@see \Polkurier\Webservice\Api\SerializerInterface} and

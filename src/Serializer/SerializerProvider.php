@@ -44,10 +44,9 @@ use Symfony\Component\Serializer\SerializerInterface;
  * {@see SerializerConfig::strictResponses()} on, fails. Each date property declares its
  * own format, since the API uses several.
  *
- * Building the serializer is slow, so share one instance across the factories.
- * {@see \Polkurier\Webservice\PolkurierWebservice} does this. Metadata caching, JSON flags, the
- * timezone for dates and whether a response that differs is an error are set through
- * {@see SerializerConfig}. Everything else is fixed by the API.
+ * Building the serializer is slow, so share one instance across every factory that needs one.
+ * Metadata caching, JSON flags, the timezone for dates and whether a response that differs is an
+ * error are set through {@see SerializerConfig}. Everything else is fixed by the API.
  */
 readonly class SerializerProvider
 {

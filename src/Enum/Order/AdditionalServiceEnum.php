@@ -10,12 +10,9 @@ namespace Polkurier\Webservice\Enum\Order;
 /**
  * Optional services that can be bought alongside carriage.
  *
- * Which services you can order depends on the carrier and sometimes on the account. Asking for one
- * the carrier doesn't offer is an error. Services are sent as a map of code to `true`.
- * {@see \Polkurier\Webservice\Entity\Order::getCourierServiceMap()} builds the map from a plain list.
- *
- * {@see \Polkurier\Webservice\Dto\Response\Carrier\AdditionalData\CourierService} lists the services
- * `available_carriers` reports for a carrier.
+ * Which services you can order depends on the carrier and sometimes on the account, as
+ * `available_carriers` reports. Asking for one the carrier doesn't offer is an error. Services are
+ * sent as a map of code to `true`.
  *
  * The recipient SMS notifications come in 2 independent kinds: one when the parcel is dispatched
  * and one when it goes out for delivery. You can order either or both. Each has a variant sent

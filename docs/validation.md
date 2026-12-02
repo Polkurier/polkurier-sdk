@@ -96,6 +96,41 @@ failed check digits. A rule written for one message and described by no general 
 [`ValidationErrorCodeEnum::Other`](../src/Enum/Validator/ValidationErrorCodeEnum.php), where
 the English is all there is; fall back to `$violation->message` for it.
 
+### The `condition` parameter
+
+A field required because of another field reports
+[`ValidationErrorCodeEnum::Blank`](../src/Enum/Validator/ValidationErrorCodeEnum.php), the same
+code as a field required on its own, so `condition` is what tells those apart. It says which test
+made the field mandatory, and `field` names the other field it was applied to:
+
+| `condition` | Reported by | The field is required because the other field | Other parameters |
+|-------------|-------------|-----------------------------------------------|------------------|
+| `set` | [`RequiredWhen`](../src/Validator/Rule/RequiredWhen.php) with `equals: true` | is identically `true` | `field` |
+| `set` | [`RequiredWith`](../src/Validator/Rule/RequiredWith.php) | is not blank | `field` |
+| `not_set` | [`RequiredWhen`](../src/Validator/Rule/RequiredWhen.php) with `equals: false` | is identically `false` | `field` |
+| `empty` | [`RequiredWhen`](../src/Validator/Rule/RequiredWhen.php) with `equals: null`, `[]` or `''` | is identical to that one value | `field` |
+| `equals` | [`RequiredWhen`](../src/Validator/Rule/RequiredWhen.php) with any other value | is identical to it | `field`, `equals` |
+| `equals` | [`RegisterPaymentMessageValidator`](../src/Validator/Message/RegisterPaymentMessageValidator.php) | is `PREPAID`, and no amount was given | `field`, `equals` |
+| `any_set` | [`ValidateCouponMessageValidator`](../src/Validator/Message/ValidateCouponMessageValidator.php) | one of the group was given and this one was not | none |
+
+Two of these need care in a catalogue entry.
+
+`set` covers two different tests. From [`RequiredWhen`](../src/Validator/Rule/RequiredWhen.php) it
+means the other field holds exactly `true`, which is how a flag such as an address becoming the
+default is written. From [`RequiredWith`](../src/Validator/Rule/RequiredWith.php) it means the
+other field holds any non-blank value. Nothing in the violation distinguishes them, so an entry
+wording `set` says "given" for both.
+
+`any_set` carries no `field`, because the three fields it covers are required together and naming
+one of the other two would claim it was the cause. An entry that interpolates `{field}` leaves the
+placeholder unfilled on it.
+
+`equals` carries the value as a scalar: a backed enum arrives as its backing value, `"SENDER"` or
+`"PREPAID"`, which is what the payload carries.
+
+A rule of your own, added through [`ValidatorRegistry`](../src/Validator/ValidatorRegistry.php),
+reports whatever parameters it records; these are the SDK's own.
+
 How the rules are attached
 --------------------------
 
@@ -292,6 +327,11 @@ use Polkurier\Webservice\Validator\ViolationPool;
 /** @extends AbstractMessageValidator<Order> */
 final class MyOrderPolicy extends AbstractMessageValidator
 {
+    public static function readMessageClass(): string
+    {
+        return Order::class;
+    }
+
     protected function collect(MessageInterface $data, ViolationPool $violations): void
     {
         $fields = new MessageFieldReader($data);
@@ -302,6 +342,12 @@ final class MyOrderPolicy extends AbstractMessageValidator
     }
 }
 ```
+
+[`AbstractMessageValidator::readMessageClass()`](../src/Validator/AbstractMessageValidator.php) names the message the validator was written for, so
+`collect()` can call that class's own methods. Anything else is refused with an
+[`InvalidArgumentException`](../src/Exception/InvalidArgumentException.php) naming both classes, instead of reaching a method the message does not
+have. Leaving it out accepts every message, which is how a validator written before this existed
+still behaves.
 
 [`ViolationPool`](../src/Validator/ViolationPool.php) has [`ViolationPool::add()`](../src/Validator/ViolationPool.php), [`ViolationPool::check()`](../src/Validator/ViolationPool.php) (run value validators against a value), [`ViolationPool::checkWhen()`](../src/Validator/ViolationPool.php) (run
 them only if a condition holds) and [`ViolationPool::mergeUnder()`](../src/Validator/ViolationPool.php) (add a nested report under a prefix).

@@ -19,9 +19,8 @@ namespace Polkurier\Webservice\Validator\Rule;
  * reads text. {@see NotBlank} is what makes a field required, so rejecting the unfilled value here
  * would make every optional field of that kind mandatory. A rule that departs from this says so.
  *
- * It returns what it found, as {@see \Polkurier\Webservice\Validator\RuleFailure}, and the
- * caller decides which field that belongs to.
- * {@see \Polkurier\Webservice\Validator\ViolationPool::check()} handles the usual case.
+ * It returns what it found, as {@see \Polkurier\Webservice\Validator\RuleFailure}, and the caller
+ * decides which field that belongs to.
  *
  * Rules that depend on more than one value go in a
  * {@see \Polkurier\Webservice\Api\Validation\ValidatorInterface} for the whole message.

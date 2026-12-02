@@ -33,10 +33,12 @@ use Polkurier\Webservice\Enum\Order\PackTypeEnum;
 use Polkurier\Webservice\Enum\Order\ShipmentTypeEnum;
 use Polkurier\Webservice\Enum\Payment\PaymentModeEnum;
 use Polkurier\Webservice\Enum\Validator\ValidationErrorCodeEnum;
+use Polkurier\Webservice\Exception\InvalidArgumentException;
 use Polkurier\Webservice\Exception\ValidationException;
 use Polkurier\Webservice\Test\Support\Arguments;
 use Polkurier\Webservice\Validator\AttributeValidator;
 use Polkurier\Webservice\Validator\DefaultValidatorRegistryFactory;
+use Polkurier\Webservice\Validator\Message\OrderValidator;
 use Polkurier\Webservice\Validator\Rule\Iban;
 use Polkurier\Webservice\Validator\ValidatorRegistry;
 use Polkurier\Webservice\Validator\Violation;
@@ -706,6 +708,57 @@ final class ValidationTest extends TestCase
         (new ValidatorRegistry())->validate(new CancelOrderMessage('anything at all'));
 
         $this->expectNotToPerformAssertions();
+    }
+
+    /**
+     * The application builds the object graph and a list of packs is a plain array, so an order
+     * can be put among its own packs. Walking that without a guard ends the process rather than
+     * the request, so it is reported like any other payload instead.
+     *
+     * @return void
+     */
+    public function testAnOrderInsideItsOwnPacksIsReportedRatherThanWalkedForever(): void
+    {
+        $order = new Order(courier: 'UPS');
+        $packs = new \ReflectionProperty($order, 'packs');
+        $packs->setValue($order, [$order]);
+
+        $violations = new ViolationPool();
+        (new AttributeValidator())->collect($order, $violations);
+
+        self::assertFalse($violations->isEmpty());
+    }
+
+    /**
+     * The guard covers the path back to the start, not everything seen, so one address given as
+     * both sender and recipient is checked under each of them.
+     *
+     * @return void
+     */
+    public function testOneAddressUsedTwiceIsReportedUnderBothFields(): void
+    {
+        $shared = new Address(person: '', street: 'Długa', city: 'Poznań', postcode: '61-001');
+        $paths = \array_map(
+            static fn(Violation $violation): string => $violation->path,
+            $this->violationsOf(self::order(sender: $shared, recipient: $shared)),
+        );
+
+        self::assertContains('sender.person', $paths);
+        self::assertContains('recipient.person', $paths);
+    }
+
+    /**
+     * A validator names the message it was written for, so one pointed at another message is
+     * refused instead of calling a method that message does not have.
+     *
+     * @return void
+     */
+    public function testAValidatorRefusesAMessageItWasNotWrittenFor(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage(OrderValidator::class);
+
+        (new OrderValidator())->validate(new CancelOrderMessage('123'));
     }
 
     /**

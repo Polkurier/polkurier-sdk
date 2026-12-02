@@ -14,6 +14,7 @@ use Polkurier\Webservice\Exception\AuthorizationException;
 use Polkurier\Webservice\Exception\ConnectionException;
 use Polkurier\Webservice\Exception\InvalidArgumentException;
 use Polkurier\Webservice\Exception\MalformedResponseException;
+use Polkurier\Webservice\Exception\TransientException;
 use Polkurier\Webservice\Exception\ValidationException;
 use Polkurier\Webservice\Exception\WebserviceException;
 
@@ -73,6 +74,7 @@ interface BankAccountsServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -94,7 +96,10 @@ interface BankAccountsServiceInterface
      * its check digits before sending.
      *
      * An id that names none of the account's bank accounts gets an empty response, which the SDK
-     * throws as MalformedResponseException.
+     * throws as {@see \Polkurier\Webservice\Exception\MalformedResponseException}. Here that
+     * exception means the id, not a reply the SDK could not read: the API checks the number first
+     * and answers PARAMETER_INVALID for a bad one, then the confirmation and answers
+     * TWO_FACTOR_CODE_REQUIRED without it, so a wrong id surfaces this way only once both pass.
      *
      * Endpoint: `save_bank_account`
      *
@@ -155,6 +160,7 @@ interface BankAccountsServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -197,6 +203,7 @@ interface BankAccountsServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */

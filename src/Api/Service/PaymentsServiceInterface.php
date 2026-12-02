@@ -17,6 +17,7 @@ use Polkurier\Webservice\Exception\AuthorizationException;
 use Polkurier\Webservice\Exception\ConnectionException;
 use Polkurier\Webservice\Exception\InvalidArgumentException;
 use Polkurier\Webservice\Exception\MalformedResponseException;
+use Polkurier\Webservice\Exception\TransientException;
 use Polkurier\Webservice\Exception\ValidationException;
 use Polkurier\Webservice\Exception\WebserviceException;
 
@@ -50,8 +51,8 @@ interface PaymentsServiceInterface
      * once (state DONE) and there is nothing left to pay online. Other modes move no money when
      * registering.
      *
-     * The verification mode fails with UNKNOWN_ERROR; use {@see
-     * \Polkurier\Webservice\Api\Service\AccountVerificationServiceInterface::register()}.
+     * The verification mode fails with UNKNOWN_ERROR; use
+     * {@see \Polkurier\Webservice\Api\Service\AccountVerificationServiceInterface::register()}.
      *
      * The transaction id looks the payment up later with getPaymentInfo().
      *
@@ -122,6 +123,7 @@ interface PaymentsServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -177,6 +179,7 @@ interface PaymentsServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -233,6 +236,7 @@ interface PaymentsServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
