@@ -62,11 +62,12 @@ interface SerializerInterface
     /**
      * A payload read back into the class it was written from.
      *
-     * Fields the given class doesn't declare are ignored, as in a response, so a payload stored by
-     * an older version still reads. A field written by a method rather than a property is one of
-     * them: an order's additional services are sent as the flag map
-     * {@see \Polkurier\Webservice\Entity\Order::getCourierServiceMap()} writes, and a payload
-     * read back carries none of them, so a stored payload is re-sent rather than rebuilt.
+     * Fields the given class doesn't declare are ignored, so a payload stored by an older version
+     * still reads. Nothing beyond that is tolerated: this reads without the drift collector
+     * {@see self::readResponse()} puts in the context, so a value of another type, or an enum
+     * value the SDK doesn't know, fails here where a response would be read and recorded. A field
+     * written by a method rather than a property is ignored as well, so a stored payload is
+     * re-sent rather than rebuilt.
      *
      * @template T of MessageInterface
      *
@@ -75,6 +76,8 @@ interface SerializerInterface
      *
      * @return T
      * @throws InvalidArgumentException when the payload cannot be read as that class
+     * @throws \ArgumentCountError when the class cannot be built from any payload, which is a
+     *         defect in the class rather than in the payload
      */
     public function decode(string $payload, string $type): MessageInterface;
 
@@ -91,6 +94,8 @@ interface SerializerInterface
      * @return ReadResponse
      * @throws InvalidArgumentException when the body is not an API response, or its payload cannot
      *         be read as that class
+     * @throws \ArgumentCountError when the class the payload maps onto cannot be built from any
+     *         payload, which is a defect in that class rather than in what arrived
      */
     public function readResponse(string $body, string $responseFormat): ReadResponse;
 }

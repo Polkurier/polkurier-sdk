@@ -77,9 +77,12 @@ interface ConfigInterface
      * Whether secrets are logged as they are.
      *
      * Off by default: every field {@see \Polkurier\Webservice\Log\SensitiveDataRedactor} names is
-     * replaced with `***` in logged bodies, and objects that could hold one are left out of the log
-     * context. On, it logs the full payloads, and the logs are then as sensitive as the credentials
-     * in them.
+     * replaced with `***` in logged bodies. On, it logs the full payloads, and the logs are then as
+     * sensitive as the credentials in them.
+     *
+     * Objects that could hold a secret, such as the payload and the parsed response, are left out
+     * of the log context until this and {@see self::isPersonalDataLoggingEnabled()} are both on:
+     * they cannot be prepared field by field, so either flag left off keeps them out.
      *
      * @return bool
      */
@@ -89,7 +92,9 @@ interface ConfigInterface
      * Whether personal data is logged as it is.
      *
      * Off by default: every field {@see \Polkurier\Webservice\Log\PersonalDataRedactor} names is
-     * replaced with `***` in logged bodies.
+     * replaced with `***` in logged bodies. It also gates the log context together with
+     * {@see self::isSensitiveDataLoggingEnabled()}: objects that could hold personal data stay out
+     * until both are on.
      *
      * @return bool
      */
