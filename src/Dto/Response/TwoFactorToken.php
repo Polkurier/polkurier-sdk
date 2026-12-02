@@ -10,7 +10,6 @@ namespace Polkurier\Webservice\Dto\Response;
 use Polkurier\Webservice\Api\MessageInterface;
 use Polkurier\Webservice\Api\ParsedResponseInterface;
 use Polkurier\Webservice\Dto\Response\TwoFactorToken\TransportMethodMessage;
-use Polkurier\Webservice\Http\Response\KeepsRawResponseTrait;
 use Polkurier\Webservice\Log\Attribute\PersonalData;
 use Polkurier\Webservice\Log\Attribute\Sensitive;
 use Symfony\Component\Serializer\Attribute as Serializer;

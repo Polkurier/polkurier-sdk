@@ -9,7 +9,7 @@ namespace Polkurier\Webservice\Dto\Response\Invoice;
 
 use Polkurier\Webservice\Api\MessageInterface;
 use Polkurier\Webservice\Api\ParsedResponseInterface;
-use Polkurier\Webservice\Http\Response\KeepsRawResponseTrait;
+use Polkurier\Webservice\Dto\Response\KeepsRawResponseTrait;
 use Polkurier\Webservice\Serializer\Attribute\Base64;
 use Symfony\Component\Serializer\Attribute as Serializer;
 

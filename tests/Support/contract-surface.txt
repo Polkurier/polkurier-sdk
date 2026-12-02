@@ -1304,6 +1304,8 @@ Polkurier\Webservice\Dto\Response\Invoice\InvoiceSummaryListMessage::FIELD_FILEN
 Polkurier\Webservice\Dto\Response\Invoice\InvoiceSummaryListMessage::FIELD_FILE_TYPE = 'type'
 Polkurier\Webservice\Dto\Response\Invoice\InvoiceSummaryListMessage::__construct(file: string = '', filename: string = '', fileType: string = '', rawResponse: ?string = null)
 Polkurier\Webservice\Dto\Response\Invoice\InvoiceSummaryListMessage::getRawResponse(): ?string
+Polkurier\Webservice\Dto\Response\KeepsRawResponseTrait: trait
+Polkurier\Webservice\Dto\Response\KeepsRawResponseTrait::getRawResponse(): ?string
 Polkurier\Webservice\Dto\Response\KnowledgeBase\KnowledgeBaseArticleMessage: final readonly class implements Polkurier\Webservice\Api\MessageInterface, Polkurier\Webservice\Api\ParsedResponseInterface
 Polkurier\Webservice\Dto\Response\KnowledgeBase\KnowledgeBaseArticleMessage::$content: readonly string
 Polkurier\Webservice\Dto\Response\KnowledgeBase\KnowledgeBaseArticleMessage::$files: readonly array
