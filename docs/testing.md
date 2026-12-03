@@ -1,15 +1,15 @@
 Testing
 =======
 
-Testing your integration
-------------------------
+Testing an integration
+----------------------
 
 None of this needs a network. Every collaborator is behind an interface, and the most useful one
 to replace is the HTTP client.
 
 ### 1. Substitute the transport
 
-If you replace [`ClientFactoryInterface`](../src/Api/Http/ClientFactoryInterface.php), everything above it runs as normal: request building,
+With [`ClientFactoryInterface`](../src/Api/Http/ClientFactoryInterface.php) replaced, everything above it runs as normal: request building,
 serialization, envelope parsing, response mapping and exception handling. Only the network call is
 fake.
 
@@ -25,7 +25,7 @@ $http->readLastPayload();                 // the decoded body of the most recent
 $http->countRequests();                // how many requests it has seen
 ```
 
-It is also its own factory, so you can pass it straight to the client:
+It is also its own factory, so it goes straight into the client:
 
 ```php
 $http = new RecordingClient('{"status":"success","response":[{"servicecode":"UPS","name":"UPS Standard","foreign_shipments":false}]}');
@@ -55,7 +55,7 @@ $client->utils()->testAuthApi($auth);
 
 ### 2. Substitute a service
 
-A test of your own code that doesn't involve how the SDK talks to the API can pass in a service
+A test of calling code that doesn't involve how the SDK talks to the API can pass in a service
 instead. Nothing is built or serialized:
 
 ```php
@@ -74,7 +74,7 @@ $client = new PolkurierWebservice(
 The key is the concrete class the accessor would have built. The value only has to implement the
 interface that the accessor returns.
 
-This is faster than replacing the transport, but it tests less: it covers *your* order flow, not
+This is faster than replacing the transport, but it tests less: it covers *the integration's* order flow, not
 whether the API is called correctly.
 
 ### 3. Mock the service interface
@@ -95,7 +95,7 @@ The [framework integrations](integrations/README.md) set code up this way.
 
 ### 4. Test the validator on its own
 
-A validator is a plain object with one public method, so you can check a payload without a client:
+A validator is a plain object with one public method, so a payload is checked without a client:
 
 ```php
 use Polkurier\Webservice\Exception\ValidationException;
@@ -132,9 +132,9 @@ drift of a body recorded from the real API catches a response that has changed, 
 
 ### 6. Test against the real API
 
-None of the above catches a mapping bug, because a fixture only contains what you expected. Only a
+None of the above catches a mapping bug, because a fixture only contains what was expected. Only a
 real response shows which optional values are really optional, which nested objects can be absent
-and which fields your account receives.
+and which fields the account receives.
 
 With a staging account, tests can run against the real API on a schedule, with
 `strictResponses` turned on:
@@ -152,9 +152,9 @@ A changed response then fails the build instead of being read with the change re
 
 | Seam | Replace | Use when |
 |------|---------|----------|
-| Transport | [`ClientFactoryInterface`](../src/Api/Http/ClientFactoryInterface.php) | Testing that you talk to the API correctly |
-| Service | `services: [Foo::class => $mock]` | Testing your flow, not the SDK |
-| Interface | Inject `Api\Service\*Interface` | Most unit tests, if your design allows |
+| Transport | [`ClientFactoryInterface`](../src/Api/Http/ClientFactoryInterface.php) | Testing that the API is called correctly |
+| Service | `services: [Foo::class => $mock]` | Testing the integration's flow, not the SDK |
+| Interface | Inject `Api\Service\*Interface` | Most unit tests, where the design allows |
 | Serializer | [`SerializerConfig`](../src/Serializer/SerializerConfig.php) | Reading strictly, so a changed response fails the test |
 | Validator | [`ValidatorInterface`](../src/Api/Validation/ValidatorInterface.php) | Testing rules, or turning them off in a fixture |
 | Config | [`ConfigProviderInterface`](../src/Api/ConfigProviderInterface.php) | Testing per-tenant resolution |

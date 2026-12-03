@@ -15,12 +15,12 @@ use Polkurier\Webservice\Serializer\ReadResponse;
  *
  * The request and response factories build every body and read every response through this, so
  * what it writes is what a call sends and what it reads is what a call returns. With the same
- * instance you can keep a record of a call before making it, show it, read a stored payload back
- * into its objects, or read a response body the SDK didn't fetch.
+ * instance records a call before it is made, shows it, reads a stored payload back into its
+ * objects, or reads a response body the SDK didn't fetch.
  *
  * The SDK hands this out and never takes one: its own serializer is not replaceable, because the
- * quirks it applies are part of what the SDK promises. An implementation of your own serves your
- * code; it changes nothing the SDK sends.
+ * quirks it applies are part of what the SDK promises. A separate implementation serves the
+ * calling code only; it changes nothing the SDK sends.
  *
  * @api
  */

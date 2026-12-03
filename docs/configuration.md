@@ -3,19 +3,19 @@ Configuration
 
 The SDK has two configuration objects.
 
-[`Config`](../src/Config.php) covers the API: the endpoint, your credentials, the timeout and logging.
-[`SerializerConfig`](../src/Serializer/SerializerConfig.php) covers your application: caching, the timezone for dates without an offset, and whether
-unknown response fields are an error. The two are independent. If your application runs two
+[`Config`](../src/Config.php) covers the API: the endpoint, the credentials, the timeout and logging.
+[`SerializerConfig`](../src/Serializer/SerializerConfig.php) covers the application: caching, the timezone for dates without an offset, and whether
+unknown response fields are an error. The two are independent. If the application runs two
 clients against two accounts, they will usually share one serializer.
 
-You can supply the configuration in three ways, depending on when the values are known:
+The configuration can be supplied in three ways, depending on when the values are known:
 
 1. A [`Config`](../src/Config.php) object, built once and passed to the client. This is the usual case, described
    below.
-2. Your own [`ConfigInterface`](../src/Api/ConfigInterface.php) implementation, when the values come from somewhere else, e.g. a
-   settings table, a framework's parameter bag or a feature flag. You can also extend [`Config`](../src/Config.php) and
-   override the getters you need.
-3. Your own [`ConfigProviderInterface`](../src/Api/ConfigProviderInterface.php), when the configuration isn't known until it is used, e.g.
+2. A separate [`ConfigInterface`](../src/Api/ConfigInterface.php) implementation, when the values come from somewhere else, e.g. a
+   settings table, a framework's parameter bag or a feature flag. Extending [`Config`](../src/Config.php) and overriding
+   single getters works too.
+3. A separate [`ConfigProviderInterface`](../src/Api/ConfigProviderInterface.php), when the configuration isn't known until it is used, e.g.
    per tenant, per shop or per job. See [per-tenant credentials](#per-tenant-credentials).
 
 These can be combined. A provider returns a [`ConfigInterface`](../src/Api/ConfigInterface.php), which can be a plain [`Config`](../src/Config.php).
@@ -39,7 +39,7 @@ Three arguments are required. The others have defaults.
 | Argument | Type | Default | Meaning |
 |----------|------|---------|---------|
 | `authorization` | [`AuthorizationMessage`](../src/Dto/Request/AuthorizationMessage.php) | required | Customer id and API token |
-| `platform` | `string` | required | Name identifying your integration |
+| `platform` | `string` | required | Name identifying the integration |
 | `platformVersion` | `string` | required | Its version |
 | `apiUrl` | `?string` | `null` | Overrides the endpoint entirely |
 | `apiTimeout` | `int` | `30` | Request timeout, in seconds |
@@ -57,7 +57,7 @@ at runtime, implement the interface or use a different provider.
 
 ### Choosing an endpoint
 
-If you set `apiUrl`, it is used. Otherwise `sandbox` picks one of the two constants on [`Config`](../src/Config.php):
+With `apiUrl` set, it is used. Otherwise `sandbox` picks one of the two constants on [`Config`](../src/Config.php):
 
 ```php
 Config::API_URL         // https://api.polkurier.pl
@@ -92,7 +92,7 @@ tell whether the order was placed before the timeout, only that no answer arrive
 
 ### Logging
 
-Nothing is logged unless you pass a PSR-3 logger:
+Nothing is logged without a PSR-3 logger:
 
 ```php
 $client = new PolkurierWebservice($config, $logger);
@@ -102,9 +102,9 @@ Error logging is controlled by `loggingEnabled`. It logs API errors and transpor
 failed request, its body, and the response, if any. It also logs a warning for each way a response
 differed from what the SDK expects: an unknown field, a missing one, a value of another type, and
 an enum value the SDK doesn't know (see [enums](messages.md#enums)). It is on by default, which has
-no effect until you attach a logger.
+no effect until a logger is attached.
 
-Extended logging also logs successful calls, with the full request and response. You turn it on
+Extended logging also logs successful calls, with the full request and response. It is turned on
 per method:
 
 ```php
@@ -150,9 +150,9 @@ reach the log as they arrived. [`Entity\Order::$additionalFields`](../src/Entity
 unmarked on purpose, so a carrier's additional fields are logged, keys and values. So is the login,
 which identifies the account without giving access to it.
 
-A field a subclass of yours adds ([Serialization](serialization.md#fields-a-subclass-of-yours-adds))
+A field a subclass adds ([Serialization](serialization.md#fields-a-subclass-adds))
 is logged with the rest of the body. A mark on it is read where the SDK is told the payload is that
-class, which is the message you pass to a service method; a record nested inside one is read as the
+class, which is the message passed to a service method; a record nested inside one is read as the
 type the SDK declares, so a mark a subclass of [`Entity\Order`](../src/Entity/Order.php) or
 [`Entity\Order\Address`](../src/Entity/Order/Address.php) adds is not read.
 
@@ -172,7 +172,7 @@ SDK doesn't know, or under one whose type it didn't match, so it cannot be hidde
 Without both options the context leaves the value out and no message quotes it; with both, the
 context carries the value and the message quotes it when it is a string.
 
-Each of these can be turned off separately when you need it, e.g. to reproduce a call exactly:
+Each of these can be turned off separately, e.g. to reproduce a call exactly:
 
 ```php
 new Config(
@@ -192,7 +192,7 @@ The directory is created if it doesn't exist, with permissions 0700, and each sa
 its permissions, check who owns it, or refuse a symbolic link. If a file can't be saved, the note
 says so and the entry is logged anyway. The SDK never deletes saved files.
 
-**Name a directory only your application can reach.** A saved file is a customer's document: a
+**Name a directory only the application can reach.** A saved file is a customer's document: a
 label carries the recipient's name and address, an invoice the payer's. Left to the default, they
 go to `polkurier-log-files` in the system's temporary directory, under a name this repository
 states, which on a machine shared with other users is somewhere any of them can read, replace, or
@@ -281,7 +281,7 @@ The default is [`SerializerConfig::DEFAULT_JSON_OPTIONS`](../src/Serializer/Seri
 \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES | \JSON_PRESERVE_ZERO_FRACTION
 ```
 
-> **Your options replace the default. They are not merged with it.** The first two flags only make
+> **The options given replace the default. They are not merged with it.** The first two flags only make
 > logged payloads easier to read. The third one matters: without `JSON_PRESERVE_ZERO_FRACTION`, a
 > cash-on-delivery amount of `250.0` is written as `250`. Flags are added by ORing them onto the
 > constant:
@@ -306,7 +306,7 @@ new SerializerConfig(timezone: new DateTimeZone('Europe/Warsaw'));
 Nothing is converted. To show a date in another zone, call its
 [`DateTimeImmutable::setTimezone()`](https://www.php.net/manual/en/datetimeimmutable.settimezone.php).
 
-It only affects dates you read. Dates you send use the format declared on each message property,
+It only affects dates read. Dates sent use the format declared on each message property,
 which is fixed by the protocol.
 
 ### strictResponses
@@ -330,7 +330,7 @@ The services, the client factory and the request factory get their configuration
 [`ConfigProviderInterface`](../src/Api/ConfigProviderInterface.php) instead of holding a [`Config`](../src/Config.php) directly. The default implementation,
 [`ConfigProvider`](../src/ConfigProvider.php), just returns a configuration that is already known.
 
-With your own provider, you can look up credentials when they are needed, e.g. from a container, a
+A provider of another kind looks up credentials when they are needed, e.g. from a container, a
 database row or a tenant context:
 
 ```php
@@ -362,13 +362,13 @@ $client = new PolkurierWebservice(
 );
 ```
 
-If you pass a provider, the `config` argument is ignored.
+With a provider passed, the `config` argument is ignored.
 
 The SDK calls [`ConfigProviderInterface::getConfig()`](../src/Api/ConfigProviderInterface.php) each time it makes a request, and doesn't keep the
 result. One client can serve every tenant, as long as the provider can tell which
 tenant the current call is for. Where it can't (e.g. in a queue worker with no current request),
 build a client per tenant instead. Clients are inexpensive to create. The serializer is the costly
-part, and you can share it between clients.
+part, and it can be shared between clients.
 
 Sharing a serializer across clients
 -----------------------------------
@@ -399,7 +399,7 @@ new PolkurierWebservice(
     logger: $logger,                       // ?LoggerInterface, defaults to NullLogger
     serializerConfig: $serializerConfig,   // ?SerializerConfigInterface, reading and writing bodies
     configProvider: $provider,             // ?ConfigProviderInterface, overrides $config
-    clientFactory: $clientFactory,         // ?ClientFactoryInterface, for your own PSR-18 client
+    clientFactory: $clientFactory,         // ?ClientFactoryInterface, for a different PSR-18 client
     validator: $validator,                 // ?ValidatorInterface
     services: [],                          // array<class-string, object>: ready-made services
 );

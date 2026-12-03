@@ -106,7 +106,7 @@ interface InvoicesServiceInterface
      *
      * Pass the number from getInvoices() as returned, slashes included.
      *
-     * The response includes a suggested filename, which you can use in a download header as is.
+     * The response includes a suggested filename, usable in a download header as is.
      *
      * Endpoint: `get_invoice_pdf`
      *
@@ -169,7 +169,7 @@ interface InvoicesServiceInterface
      * against individual orders.
      *
      * Pass the invoice number, as for getInvoicePdf(), and the format: PDF to read or print, CSV to
-     * import. The SDK sends PDF unless you choose otherwise.
+     * import. The SDK sends PDF unless another format is chosen.
      *
      * Endpoint: `get_invoice_summary_list`
      *

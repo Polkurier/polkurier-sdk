@@ -49,8 +49,8 @@ final readonly class CourierMessage implements MessageInterface
         public string $courier = '',
 
         /**
-         * The notice as HTML, with tags such as `<p>`, `<strong>` and `<a>`. Sanitise it before you
-         * display it, or strip the tags for plain text.
+         * The notice as HTML, with tags such as `<p>`, `<strong>` and `<a>`. Sanitise it before
+         * display, or strip the tags for plain text.
          */
         #[Serializer\SerializedName(self::FIELD_MESSAGE)]
         public string $message = '',

@@ -9,15 +9,15 @@ Autoloading, and the dependency problem
 ---------------------------------------
 
 WordPress loads all active plugins into one process that shares one global class table. If two
-plugins ship different versions of `symfony/serializer`, the site hits a fatal error, and you can't
-control what else the merchant has installed.
+plugins ship different versions of `symfony/serializer`, the site hits a fatal error, and what
+else the merchant has installed is outside a plugin's control.
 
 At build time, [PHP-Scoper](https://github.com/humbug/php-scoper) or [Mozart](https://github.com/coenjacobs/mozart)
-can move the SDK and its dependencies into your own namespace:
+can move the SDK and its dependencies into a private namespace:
 
 ```json
 {
-    "name": "your-vendor/woo-polkurier",
+    "name": "vendor/woo-polkurier",
     "require": {
         "php": "~8.3.0||~8.4.0||~8.5.0",
         "polkurier/polkurier-sdk": "^2.0"
@@ -54,7 +54,7 @@ return [
 ];
 ```
 
-Without it, a distributed plugin works on your machine and breaks on any site that also runs a
+Without it, a distributed plugin works on the developer's machine and breaks on any site that also runs a
 plugin with an older Symfony.
 
 Plugin bootstrap
@@ -94,7 +94,7 @@ Settings
 --------
 
 [`WC_Integration`](https://woocommerce.github.io/code-reference/classes/WC-Integration.html) adds a settings tab under WooCommerce > Settings > Integration. WooCommerce
-renders and saves the fields for you:
+renders and saves the fields:
 
 ```php
 <?php
@@ -317,7 +317,7 @@ final class ShipmentDispatcher
 }
 ```
 
-The two catch blocks handle different cases. If you retry a rejected payload 5 times, you get 5
+The two catch blocks handle different cases. Retrying a rejected payload 5 times gives 5
 identical failures and a confused merchant. After a lost connection, retrying is correct, and it's
 safe only because of the meta check at the top.
 

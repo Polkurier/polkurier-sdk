@@ -119,7 +119,8 @@ final class BuilderBehaviourTest extends TestCase
     }
 
     /**
-     * Setting a field twice is the last value, not an error — a builder is for changing your mind.
+     * Setting a field twice is the last value, not an error — a builder allows a value to be
+     * reconsidered.
      */
     public function testTheLastValueGivenWins(): void
     {

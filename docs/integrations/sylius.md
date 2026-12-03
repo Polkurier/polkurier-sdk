@@ -390,8 +390,8 @@ accepts a list, so 50 selected shipments take one API call and produce one PDF.
 Testing
 -------
 
-The Sylius Behat suite runs against the test container, so you can use the transport override from
-[Symfony](symfony.md#testing):
+The Sylius Behat suite runs against the test container, so the transport override from
+[Symfony](symfony.md#testing) works here too:
 
 ```yaml
 # config/services_test.yaml
@@ -400,4 +400,4 @@ services:
 ```
 
 A Behat scenario can then check what the SDK *sent*, such as the carrier code or the postcode, in
-addition to what your code did. See [Testing](../testing.md).
+addition to what the calling code did. See [Testing](../testing.md).

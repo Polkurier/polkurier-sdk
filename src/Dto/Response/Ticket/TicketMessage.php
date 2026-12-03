@@ -22,7 +22,7 @@ use Symfony\Component\Serializer\Normalizer\DateTimeNormalizer;
  *
  * `is_read` describes the customer's side of the conversation. It is true once Polkurier has replied
  * at least once and nothing on the ticket is still unseen. A ticket with no replies yet is reported
- * as unread. Treat the flag as "awaiting your attention", not as a read receipt.
+ * as unread. Treat the flag as "awaiting attention", not as a read receipt.
  *
  * @api
  */

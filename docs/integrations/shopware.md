@@ -22,7 +22,7 @@ custom/plugins/PolkurierShipping/
 
 ```json
 {
-    "name": "your-vendor/polkurier-shipping",
+    "name": "vendor/polkurier-shipping",
     "type": "shopware-platform-plugin",
     "require": {
         "shopware/core": "~6.5.8 || ~6.6.10.12 || ~6.7.7",
@@ -124,7 +124,7 @@ class SalesChannelConfigProvider implements ConfigProviderInterface
 ```
 
 A message handler has no current sales channel to fall back on. `SalesChannelConfigProvider::forSalesChannel()` returns a copy
-bound to a given channel, so you can use the provider there too. See
+bound to a given channel, so the provider works there too. See
 [below](#sales-channel-scoping).
 
 Services

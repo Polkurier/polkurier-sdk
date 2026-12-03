@@ -27,8 +27,8 @@ use Symfony\Component\Serializer\Attribute as Serializer;
  * - `require_agreement_verification`: the account has to complete identity verification.
  * - PIN locks: which operations take the security PIN instead of a two-factor code.
  *
- * Balances are in PLN. The money box has 3 of them: the total held, the part you can withdraw now,
- * and the part already committed to a payout.
+ * Balances are in PLN. The money box has 3 of them: the total held, the part available to withdraw
+ * now, and the part already committed to a payout.
  *
  * @api
  */

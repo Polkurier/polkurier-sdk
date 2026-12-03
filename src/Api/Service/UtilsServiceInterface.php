@@ -42,8 +42,8 @@ interface UtilsServiceInterface
      * It needs no credentials, so it checks connectivity, or a configured API URL before there are
      * credentials. The SDK leaves out the authorization block entirely.
      *
-     * The returned time is the server's. Compare it with your own clock to catch clock skew, which
-     * matters when you schedule a collection.
+     * The returned time is the server's. Compare it with the local clock to catch clock skew, which
+     * matters when scheduling a collection.
      *
      * Endpoint: `heartbeat`
      *

@@ -63,8 +63,8 @@ $order = new Order(
     insurance: 500.0,
     courierService: [AdditionalServiceEnum::SmsOnDispatch],
     description: 'Books',
-    externalApplicationId: $myApplicationId,   // your application's UUID
-    externalOrderId: 'SHOP-1001',              // your own id for this order
+    externalApplicationId: $myApplicationId,   // the integration's UUID
+    externalOrderId: 'SHOP-1001',              // the caller's own id for this order
 );
 
 // The order travels inside the message, which also carries the request-only coupon code.
@@ -81,14 +81,14 @@ printf(
 );
 ```
 
-The SDK cannot check these for you:
+The SDK cannot check these:
 
 - `pickup` depends on the carrier. Some carriers need a collection date, some also need a time
   window. Check what a carrier requires with [`CourierServiceInterface::getAvailableCarriers(additionalData: true)`](../src/Api/Service/CourierServiceInterface.php).
 - `description` is required to place an order, and the API cuts it to fit its length limit:
   [`Order::DESCRIPTION_MAX_LENGTH`](../src/Entity/Order.php) bytes, unless the account or the carrier has another.
-- `externalApplicationId` and `externalOrderId` are optional. They let you find the
-  order again by your own id, e.g. after a timeout (see [retrying safely](#retrying-safely)). The
+- `externalApplicationId` and `externalOrderId` are optional. They allow finding the
+  order again by a caller's own id, e.g. after a timeout (see [retrying safely](#retrying-safely)). The
   SDK refuses one without the other.
 - Not every carrier offers every additional service, and some services have prerequisites.
   [`CourierServiceInterface::getAvailableCarriers(additionalData: true)`](../src/Api/Service/CourierServiceInterface.php) lists the services each carrier offers. The ones it
@@ -96,7 +96,7 @@ The SDK cannot check these for you:
   [`AdditionalServiceEnum`](../src/Enum/Order/AdditionalServiceEnum.php).
 
 > [`OrdersServiceInterface::orderValuation()`](../src/Api/Service/OrdersServiceInterface.php) only returns a price. It is not a dry run of [`OrdersServiceInterface::createOrder()`](../src/Api/Service/OrdersServiceInterface.php). Both take the
-> same payload, but a payload that gets a price can still be rejected when you create the order.
+> same payload, but a payload that gets a price can still be rejected when the order is created.
 
 ### The same thing with builders
 
@@ -490,7 +490,7 @@ printf("Code sent to %s, valid until %s\n",
     $token->expiresAt?->format('H:i'),
 );
 
-// 2. The customer reads the code off their phone and gives it to you.
+// 2. The customer reads the code off their phone and enters it.
 
 // 3. Either verify it here …
 $validity = $client->twoFactorToken()->verify(
@@ -500,8 +500,7 @@ $validity = $client->twoFactorToken()->verify(
 // … or pass the token and code into the guarded call itself.
 ```
 
-If the code does not arrive, you can resend it, or switch to another delivery method the token
-lists:
+If the code does not arrive, resend it, or switch to another delivery method the token lists:
 
 ```php
 use Polkurier\Webservice\Dto\Request\TwoFactorToken\ChangeTransportMethodMessage;
@@ -510,7 +509,7 @@ use Polkurier\Webservice\Dto\Request\TwoFactorToken\ResendMessage;
 $client->twoFactorToken()->resend(new ResendMessage($token->id));
 
 foreach ($token->availableMethods as $method) {   // TransportMethodMessage[]
-    // Offer $method->name. Its type is a TwoFactorTransportTypeEnum for your own labels.
+    // Offer $method->name. Its type is a TwoFactorTransportTypeEnum for custom labels.
 }
 
 $token = $client->twoFactorToken()->changeTransportMethod(
@@ -565,10 +564,10 @@ Retrying safely
 reconcile-then-retry pattern for [`OrdersServiceInterface::createOrder()`](../src/Api/Service/OrdersServiceInterface.php). In short, reads can be repeated, and a
 [`ValidationException`](../src/Exception/ValidationException.php), [`InvalidArgumentException`](../src/Exception/InvalidArgumentException.php) or [`AuthorizationException`](../src/Exception/AuthorizationException.php) comes back the same way
 on a retry. A write that ended in a [`ConnectionException`](../src/Exception/ConnectionException.php) may have gone through. There is no idempotency
-key, but an order placed with your own external ids can be looked up by them.
+key, but an order placed with external ids can be looked up by them.
 
 A retry policy can also sit at the transport level, in a
-[custom `ClientFactory`](architecture.md#clientfactoryinterface-your-own-http-client). It then
+[custom `ClientFactory`](architecture.md#clientfactoryinterface-a-different-http-client). It then
 applies to writes as well as reads.
 
 ---
@@ -587,7 +586,7 @@ Several responses stay the same for hours or days and are slow to fetch:
 | [`SystemServiceInterface::getSystemInfo()`](../src/Api/Service/SystemServiceInterface.php) | Hours |
 | [`CourierServiceInterface::getAvailableCarriers()`](../src/Api/Service/CourierServiceInterface.php) | Minutes to hours. Account-specific |
 
-You can cache around a single call, which is the simplest option:
+Caching around a single call is the simplest option:
 
 ```php
 $lockers = $cache->get('polkurier.inpost.lockers', function (ItemInterface $item) use ($client) {
@@ -597,7 +596,7 @@ $lockers = $cache->get('polkurier.inpost.lockers', function (ItemInterface $item
 });
 ```
 
-Or around a whole service, which keeps caching out of your call sites. See
+Or around a whole service, which keeps caching out of the call sites. See
 [Architecture: substituting a service](architecture.md#substituting-a-service).
 
 `metadataCache` on [`SerializerConfig`](../src/Serializer/SerializerConfig.php) is a different cache. It holds the serializer's reflection data, not
@@ -609,8 +608,8 @@ API responses, and saves the SDK's biggest start-up cost in a long-running proce
 Health checks
 -------------
 
-[`UtilsServiceInterface::heartbeat()`](../src/Api/Service/UtilsServiceInterface.php) sends no credentials, so it tells you whether the API is reachable regardless of
-your token, which makes it a fit for a health probe.
+[`UtilsServiceInterface::heartbeat()`](../src/Api/Service/UtilsServiceInterface.php) sends no credentials, so it says whether the API is reachable regardless of
+the token, which makes it a fit for a health probe.
 
 ```php
 try {
@@ -637,5 +636,5 @@ try {
 }
 ```
 
-[`UtilsServiceInterface::testAuthApi()`](../src/Api/Service/UtilsServiceInterface.php) takes credentials as an argument instead of using the configured ones, so you can
-check what the user just typed before you save it.
+[`UtilsServiceInterface::testAuthApi()`](../src/Api/Service/UtilsServiceInterface.php) takes credentials as an argument instead of using the configured ones, so the
+credentials a user just typed can be checked before they are saved.

@@ -13,7 +13,7 @@ that module instead of the wiring.
 | [Plain PHP, no container](psr-11.md#no-container-at-all) | [Sylius](sylius.md) |
 
 Apart from the Magento page, none of these pages ships a package. Each page shows the wiring in the
-host's own style, for you to copy into your project or module.
+host's own style, ready to copy into a project or module.
 
 ---
 
@@ -28,8 +28,8 @@ variables, a settings table, an admin screen).
 [Configuration](../configuration.md) describes three levels:
 
 - a [`Config`](../../src/Config.php) built from values read at boot
-- your own [`ConfigInterface`](../../src/Api/ConfigInterface.php), when the values don't come from a constructor call
-- your own [`ConfigProviderInterface`](../../src/Api/ConfigProviderInterface.php), when the values are only known at call time (per shop, per
+- a separate [`ConfigInterface`](../../src/Api/ConfigInterface.php), when the values don't come from a constructor call
+- a separate [`ConfigProviderInterface`](../../src/Api/ConfigProviderInterface.php), when the values are only known at call time (per shop, per
   tenant or per sales channel)
 
 Multi-store platforms (Shopware, PrestaShop multistore, Sylius channels) usually need the
@@ -48,16 +48,16 @@ The pool carries the mapping metadata to every client built from that configurat
 restarts. This matters most in long-running workers. Under classic PHP-FPM it still saves a
 reflection pass on each class the request uses.
 
-### 3. Register the services you use
+### 3. Register the services in use
 
 Register the facade. That's one service with 16 accessors, built lazily. It needs the least wiring,
-and your code depends on [`PolkurierWebservice`](../../src/PolkurierWebservice.php).
+and the calling code depends on [`PolkurierWebservice`](../../src/PolkurierWebservice.php).
 
 ```php
 $client->orders()->createOrder($message);
 ```
 
-Or register the services one by one. Your code then depends only on
+Or register the services one by one. The calling code then depends only on
 [`Api\Service\OrdersServiceInterface`](../../src/Api/Service/OrdersServiceInterface.php), which is easier to test. With autowiring in Symfony, Laravel
 and Sylius this takes very little extra setup.
 
@@ -76,7 +76,7 @@ that uses 9 services is simpler with the facade.
 ### 4. Give it the host's logger
 
 All the frameworks here provide a PSR-3 logger, which the SDK takes as its logger. It hides secrets
-and personal data in what it logs, and leaves files out, unless you allow them. See
+and personal data in what it logs, and leaves files out, unless that is allowed. See
 [Configuration: logging](../configuration.md#logging).
 
 ```php

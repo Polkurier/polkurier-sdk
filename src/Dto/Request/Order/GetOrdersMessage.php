@@ -17,8 +17,8 @@ use Symfony\Component\Serializer\Normalizer\DateTimeNormalizer;
 /**
  * Filters and paging for the order list.
  *
- * Every field is optional. With none set, you get the first page, unfiltered. The parcel, item and
- * file flags each make the response much larger, so leave them off unless you need them.
+ * Every field is optional. With none set, the answer is the first page, unfiltered. The parcel,
+ * item and file flags each make the response much larger, so leave them off unless they are needed.
  *
  * @api
  */
@@ -61,13 +61,13 @@ final readonly class GetOrdersMessage extends PagedMessage
      * @param float|null $codMax largest cash-on-delivery amount, in PLN
      * @param \DateTimeInterface|null $dateFrom earliest creation date
      * @param \DateTimeInterface|null $dateTo latest creation date
-     * @param string|null $searchPhrase free text, matched against order numbers, waybills, your
+     * @param string|null $searchPhrase free text, matched against order numbers, waybills,
      *        external order ids and the recipient's name, company, address, phone, email and point
      * @param int|null $pageSize 1 to {@see self::MAX_PAGE_SIZE}
      * @param int|null $page starts at 1
      * @param string|null $externalApplicationId lists only orders placed with this application id,
      *        exact match
-     * @param string|null $externalOrderId lists only the order with this id of yours, exact match.
+     * @param string|null $externalOrderId lists only the order with this external id, exact match.
      *        Needs $externalApplicationId as well, and the SDK refuses it without one
      * @param bool|null $packs include each order's parcels
      * @param bool|null $items include each order's priced items

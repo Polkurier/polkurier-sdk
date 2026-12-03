@@ -16,7 +16,7 @@ use Polkurier\Webservice\Exception\InvalidArgumentException;
  * fields the message requires and refuses to build until they are all set.
  *
  * Values are stored by field name and passed to the message constructor as named arguments. A field
- * you never set is not passed at all, so the message's own constructor default applies. The builders
+ * never set is not passed at all, so the message's own constructor default applies. The builders
  * do not keep copies of those defaults.
  *
  * @phpstan-consistent-constructor
@@ -42,9 +42,13 @@ abstract class AbstractBuilder
     protected array $values = [];
 
     /**
-     * Use create() to start a builder, or let a DI container create it. The constructor takes no
-     * arguments, so create() can instantiate any subclass. A subclass that declares its own must
-     * keep it parameterless and call this one.
+     * Use create() to start a builder, or let a DI container create it.
+     *
+     * A subclass that declares a constructor keeps it parameterless: {@see self::create()} builds
+     * it with `new static()`, which a required parameter turns into an `ArgumentCountError`, and
+     * the class is marked `@phpstan-consistent-constructor` so static analysis reports one. Such a
+     * subclass also calls this constructor, so that state a later release sets up here is not
+     * silently skipped.
      */
     public function __construct() {}
 

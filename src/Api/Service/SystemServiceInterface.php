@@ -49,7 +49,7 @@ interface SystemServiceInterface
      *
      * `features` holds feature flags keyed by name.
      *
-     * The response has no account data, so you can cache it and share it across a process.
+     * The response has no account data, so it can be cached and shared across a process.
      *
      * Endpoint: `get_system_info`
      *
@@ -159,11 +159,11 @@ interface SystemServiceInterface
     /**
      * Checks a discount coupon, optionally against a specific order.
      *
-     * The returned `code` may differ from what you sent. Use the returned form when you place the
+     * The returned `code` may differ from the one sent. Use the returned form when placing the
      * order.
      *
      * The response has 2 separate verdicts. `valid` means the coupon exists and this account may use
-     * it. `valid_for_order` also checks it against the carrier, shipment type and parcels you pass.
+     * it. `valid_for_order` also checks it against the carrier, shipment type and parcels passed.
      * Without them it is always false, meaning "not checked".
      *
      * Send the carrier, shipment type and parcels together or not at all. With payload validation

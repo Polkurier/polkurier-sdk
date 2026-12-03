@@ -7,7 +7,7 @@
  * get_regulations — read the current terms or privacy policy.
  *
  * Carries the text and the id that accept_regulations expects. get_account_info reports whether
- * the account has accepted the current version, which is what tells you to show this.
+ * the account has accepted the current version, which is what calls for showing this.
  */
 declare(strict_types=1);
 

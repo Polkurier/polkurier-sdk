@@ -18,7 +18,7 @@ use Symfony\Component\Serializer\Attribute as Serializer;
  * The shipment to ask about when checking whether a collective pickup can be booked.
  *
  * Availability is decided per shipment: by the carrier and the parcels, not by the account alone.
- * Describe the shipment the way you would on `create_order`.
+ * Describe the shipment as `create_order` does.
  *
  * Unlike `create_order`, the sender postcode and the shipment type are sent in camelCase.
  *

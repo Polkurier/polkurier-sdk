@@ -19,8 +19,8 @@ use Psr\Http\Message\MessageInterface;
  * Secrets and personal data are hidden unless the configuration allows logging them.
  *
  * A body that is not an API envelope — a gateway's error page, a redirect body, a truncated
- * response — has no keys to hide anything by, and it is the body you most need to read when a
- * call fails, so it is logged as it arrived, shortened to {@see self::EXCERPT_LENGTH}. In an
+ * response — has no keys to hide anything by, and it is the body most worth reading when a call
+ * fails, so it is logged as it arrived, shortened to {@see self::EXCERPT_LENGTH}. In an
  * envelope, only a field whose class marks it is hidden; a value under a key no class the walk
  * knows declares is logged.
  *

@@ -14,7 +14,7 @@ use Polkurier\Webservice\Api\ConfigProviderInterface;
  * Returns the same {@see ConfigInterface} to every part of the SDK that asks for it.
  *
  * The services, the HTTP client factory and the request factory ask a provider for their
- * configuration on every call. With your own provider you can load it lazily, e.g. from a
+ * configuration on every call. A provider of another kind can load it lazily, e.g. from a
  * container, a database row or a per-tenant context. This class covers the simple case where the
  * configuration is already known.
  *

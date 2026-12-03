@@ -22,7 +22,8 @@ use Psr\Http\Message\RequestInterface;
  *
  * Every call is a POST to the path `/` with `apimethod` in the body, plus `authorization` and
  * `data` when the call has them, sent as `Content-Type: application/json`. The `User-Agent` header
- * names your platform and version, followed by the SDK's. The base URI is left to the HTTP client,
+ * names the configured platform and version, followed by the SDK's. The base URI is left to the
+ * HTTP client,
  * which {@see \Polkurier\Webservice\Http\ClientFactory} sets up.
  */
 readonly class RequestFactory implements RequestFactoryInterface

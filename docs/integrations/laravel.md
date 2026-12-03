@@ -1,7 +1,7 @@
 Laravel
 =======
 
-For Laravel 10, 11 and 12. You need a service provider and a config file.
+For Laravel 10, 11 and 12. It takes a service provider and a config file.
 
 Configuration
 -------------
@@ -138,7 +138,7 @@ final class PolkurierServiceProvider extends ServiceProvider
             static fn() => DefaultValidatorRegistryFactory::create(),
         );
 
-        // The services. Register the ones you use. They all take the same arguments.
+        // The services. Register the ones in use. They all take the same arguments.
         foreach ([
             OrdersServiceInterface::class  => OrdersService::class,
             CourierServiceInterface::class => CourierService::class,
@@ -196,7 +196,7 @@ final readonly class ShipmentDispatcher
 }
 ```
 
-Or use the facade, if you registered it:
+Or use the facade, where it is registered:
 
 ```php
 app(PolkurierWebservice::class)->orders()->createOrder($message);
@@ -325,7 +325,7 @@ try {
 }
 ```
 
-`$fieldMap` maps the API's wire names (`sender.postcode`) to your form's field names
+`$fieldMap` maps the API's wire names (`sender.postcode`) to a form's field names
 (`shipping.postal_code`). The same code works for a rejection from the API, because
 [`WebserviceException::getErrorMessage()->validationErrors`](../../src/Exception/WebserviceException.php) returns the same shape.
 
@@ -420,7 +420,7 @@ $fake = new RecordingClient('{"status":"success","response":true}');
 $this->app->instance(ClientFactoryInterface::class, $fake);
 ```
 
-If you only want to test your own code, mock the service instead:
+To test only the calling code, mock the service instead:
 
 ```php
 $this->mock(OrdersServiceInterface::class)

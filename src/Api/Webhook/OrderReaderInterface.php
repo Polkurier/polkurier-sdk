@@ -27,10 +27,10 @@ use Polkurier\Webservice\Webhook\ReadEvent;
  * Both methods take the body apart before anything about it has been checked, so this applies to
  * a request from anyone who knows the address.
  *
- * {@see self::isAuthentic()} says the event came from Polkurier, not that it is one you have not
- * already handled. The hash is of the body alone, and the event carries no timestamp and no
+ * {@see self::isAuthentic()} says the event came from Polkurier, not that it has not been handled
+ * already. The hash is of the body alone, and the event carries no timestamp and no
  * delivery identifier, so a body captured once passes every time it is sent again. Make the
- * handler safe to run twice: keep the digest of each body you accept for a day and ignore a
+ * handler safe to run twice: keep the digest of each accepted body for a day and ignore a
  * repeat, or make the work itself repeatable.
  *
  * @api

@@ -13,11 +13,11 @@ Start here
 | [Builders](builders.md) | Building a payload step by step instead of in one constructor call |
 | [Validation](validation.md) | What is checked before a request is sent, reading a rejection, changing the rules |
 | [Errors](errors.md) | Every exception the SDK throws, when, and how to handle it |
-| [Serialization](serialization.md) | How PHP objects are converted to the API's JSON and back, and writing or reading a body yourself |
-| [Architecture](architecture.md) | The request lifecycle, the collaborators, and which classes you can replace |
-| [Webhooks](webhooks.md) | Checking and reading the order events Polkurier posts to your system |
+| [Serialization](serialization.md) | How PHP objects are converted to the API's JSON and back, and writing or reading a body directly |
+| [Architecture](architecture.md) | The request lifecycle, the collaborators, and which classes are replaceable |
+| [Webhooks](webhooks.md) | Checking and reading the order events Polkurier posts |
 | [Recipes](recipes.md) | Worked examples: placing an order, paging, labels, two-factor, payouts, retries |
-| [Testing](testing.md) | Testing your integration against the SDK |
+| [Testing](testing.md) | Testing an integration against the SDK |
 | [API method index](api-methods.md) | Every `apimethod` the SDK supports and the method that sends it |
 | [Postman collection](postman/README.md) | Every API method as raw requests with example responses, to try the API from Postman |
 | [More than one way](alternatives.md) | Where the SDK offers several ways to do the same thing, and which to use |
@@ -33,7 +33,7 @@ use Polkurier\Webservice\Dto\Request\AuthorizationMessage;
 use Polkurier\Webservice\PolkurierWebservice;
 
 $client = new PolkurierWebservice(new Config(
-    authorization: new AuthorizationMessage(token: 'your-api-token', login: '12345'),
+    authorization: new AuthorizationMessage(token: 'api-token', login: '12345'),
     platform: 'my-shop',
     platformVersion: '1.0.0',
 ));
@@ -65,8 +65,8 @@ required: it means the wire names can change without a breaking release. See
 Messages and examples
 ---------------------
 
-- "Message" means a payload you send: a class under `Dto\Request`, or an entity class whose name
-  ends in `Message`, implementing [`Api\MessageInterface`](../src/Api/MessageInterface.php). Many classes you read are also named
+- "Message" means a payload that is sent: a class under `Dto\Request`, or an entity class whose
+  name ends in `Message`, implementing [`Api\MessageInterface`](../src/Api/MessageInterface.php). Many classes that are read are also named
   `…Message`; the namespace tells them apart. [Messages and models](messages.md) explains why.
 - [`examples/`](../examples) has runnable versions of most of this, one file per API method. They
   are safe to run, because scripts that write do nothing without `--confirm`.

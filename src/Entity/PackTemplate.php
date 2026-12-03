@@ -267,5 +267,4 @@ class PackTemplate extends Pack implements ParsedResponseInterface
 
         return $this;
     }
-
 }

@@ -38,8 +38,8 @@ use Symfony\Component\Serializer\SerializerInterface;
  * constructor parameters and it is the extractor that reads their docblocks. Anything the
  * docblock doesn't describe arrives as a plain array.
  *
- * Objects are built through their constructors, so you never get a half-built object that throws on
- * the first getter. A response that differs from what the SDK expects is filled in, see
+ * Objects are built through their constructors, so a half-built object that throws on the first
+ * getter never reaches the caller. A response that differs from what the SDK expects is filled in, see
  * {@see \Polkurier\Webservice\Enum\Serializer\ResponseDriftTypeEnum}, or with
  * {@see SerializerConfig::strictResponses()} on, fails. Each date property declares its
  * own format, since the API uses several.

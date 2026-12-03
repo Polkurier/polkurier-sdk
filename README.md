@@ -29,7 +29,7 @@ use Polkurier\Webservice\Dto\Request\AuthorizationMessage;
 use Polkurier\Webservice\PolkurierWebservice;
 
 $client = new PolkurierWebservice(new Config(
-    authorization: new AuthorizationMessage(token: 'your-api-token', login: '12345'),
+    authorization: new AuthorizationMessage(token: 'api-token', login: '12345'),
     platform: 'my-shop',
     platformVersion: '1.0.0',
 ));
@@ -54,15 +54,15 @@ POLKURIER_API_LOGIN=12345 POLKURIER_API_TOKEN=… php examples/available_carrier
 ```
 
 Scripts that write anything (placing an order, deleting an address, requesting a payout) do
-nothing until you add `--confirm`. You can safely run through the directory to see what each
-method returns. Scripts that need an identifier take it as the first argument.
+nothing without `--confirm`, so the whole directory can be run through to see what each method
+returns. Scripts that need an identifier take it as the first argument.
 
 Services
 --------
 
 The client has one service per functional area. Methods return typed values such as [`Carrier[]`](src/Dto/Response/Carrier.php),
-an [`Order`](src/Entity/Order.php), or a `bool` for calls that only acknowledge, so you don't need to unwrap or cast
-anything.
+an [`Order`](src/Entity/Order.php), or a `bool` for calls that only acknowledge, so nothing needs unwrapping or
+casting.
 
 | Accessor                        | Covers                                                        |
 |---------------------------------|---------------------------------------------------------------|
@@ -90,13 +90,13 @@ reference.
 Builders
 --------
 
-Payloads take named arguments. That works well when you have every value up front:
+Payloads take named arguments. That works well with every value up front:
 
 ```php
 new GetPointMessage(couriers: ['INPOST_PACZKOMAT'], searchQuery: 'Poznań', limit: 5);
 ```
 
-If you don't (e.g. optional filters, or a payload put together over several steps), the larger
+Otherwise (e.g. optional filters, or a payload put together over several steps), the larger
 payloads each have a builder under `Polkurier\Webservice\Builder`:
 
 ```php
@@ -113,9 +113,9 @@ $points = $client->courier()->findCourierPoints($search->build());
 
 Setters have the same types as the constructor parameters. `build()` throws if a required field
 was never set, and the exception names the field. Builders don't validate anything themselves. The
-payload's rules run when it is sent, so you get the same checks either way.
+payload's rules run when it is sent, so the checks are the same either way.
 
-A builder class contains only its setters. The shared logic is in [`AbstractBuilder`](src/Builder/AbstractBuilder.php). Fields you
+A builder class contains only its setters. The shared logic is in [`AbstractBuilder`](src/Builder/AbstractBuilder.php). Fields
 never set are not passed to the constructor, so they keep the class's own defaults.
 
 Only payloads with 4 or more fields have a builder.
@@ -123,7 +123,7 @@ Only payloads with 4 or more fields have a builder.
 Configuration
 -------------
 
-[`Config`](src/Config.php) takes the authorization message plus a platform name and version that identify your
+[`Config`](src/Config.php) takes the authorization message plus a platform name and version that identify the
 integration. The rest is optional:
 
 | Option                     | Default          | Meaning                                              |
@@ -139,12 +139,12 @@ integration. The rest is optional:
 | `logFiles`                 | `false`          | Save files such as labels, and point to them         |
 | `logFilesDirectory`        | temp directory   | Where `logFiles` saves them                          |
 
-Nothing is logged unless you pass a PSR-3 logger as the second constructor argument. Before
+Nothing is logged without a PSR-3 logger as the second constructor argument. Before
 anything is logged, secrets and personal data are hidden and files are left out, unless the options
 above allow them. See [Configuration: logging](docs/configuration.md#logging).
 
 The serializer has its own configuration. Pass a [`SerializerConfig`](src/Serializer/SerializerConfig.php), or any
-[`Api\SerializerConfigInterface`](src/Api/SerializerConfigInterface.php) of your own, as the third constructor argument,
+[`Api\SerializerConfigInterface`](src/Api/SerializerConfigInterface.php) implementation, as the third constructor argument,
 `serializerConfig`:
 
 | Option                | Default              | Meaning                                              |
@@ -161,7 +161,7 @@ the first.
 A response the API has changed still reads: an unknown field is ignored, a missing field gets an
 empty value, a value of another type is converted. Each difference is logged as a warning and
 listed by `PolkurierWebservice::getLastResponseDrift()`. With `strictResponses` on, such a
-response fails to map instead. Against a staging API in CI, that tells you about changes. In
+response fails to map instead. Against a staging API in CI, that reports changes. In
 production, it would turn each change into a failed call, which is why it is off by default.
 
 An object a service method returns keeps the body as the API sent it, from
@@ -170,7 +170,7 @@ An object a service method returns keeps the body as the API sent it, from
 `PolkurierWebservice::serializer()` hands out what the client writes and reads bodies with, as an
 [`Api\SerializerInterface`](src/Api/SerializerInterface.php). Use it to record a payload before the call that carries it, or to
 read a stored body. See
-[Serialization: using the serializer yourself](docs/serialization.md#using-the-serializer-yourself).
+[Serialization: using the serializer directly](docs/serialization.md#using-the-serializer-directly).
 
 Error handling
 --------------
@@ -213,7 +213,7 @@ Validation
 
 Payloads are checked before they are sent. The rules follow what the API documentation requires
 (required fields, formats, ranges). There are also a few checks for payloads that are well-formed
-but can't do what you meant, such as a date range that runs backwards or a page size above the
+but can't do what was meant, such as a date range that runs backwards or a page size above the
 documented maximum.
 
 Errors are keyed by the field names used on the wire, in the same shape the API uses for its own
@@ -242,16 +242,16 @@ itself.
 Rejecting a payload the API would accept is a bug in the SDK. `validatePayloads: false` turns off
 all checks.
 
-To add your own rules or replace the validator, see
+To add further rules or replace the validator, see
 [Validation: changing the rules](docs/validation.md#changing-the-rules).
 
 Architecture
 ------------
 
 [`PolkurierWebservice`](src/PolkurierWebservice.php) wires up a serializer, request and response factories, an HTTP client
-factory and the services. Its optional constructor arguments replace what it would build: your own
-PSR-18 client factory, serializer settings, a validator, a configuration provider that looks up
-credentials per tenant at call time, or a service of your own:
+factory and the services. Its optional constructor arguments replace what it would build: a
+separate PSR-18 client factory, serializer settings, a validator, a configuration provider that
+looks up credentials per tenant at call time, or a separate service:
 
 ```php
 new PolkurierWebservice(
