@@ -27,6 +27,18 @@ use Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum;
 class TransientException extends WebserviceException
 {
     /**
+     * The codes this exception is raised for.
+     *
+     * {@see ApiErrorCodeEnum::isTransient()} decides; this lists the same cases for a caller that
+     * wants them as strings.
+     */
+    public const array ERROR_CODES = [
+        ApiErrorCodeEnum::TooManyRequests->value,
+        ApiErrorCodeEnum::MaintenanceMode->value,
+        ApiErrorCodeEnum::InternalServerError->value,
+    ];
+
+    /**
      * @param int $status
      *
      * @return bool

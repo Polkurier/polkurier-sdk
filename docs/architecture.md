@@ -110,55 +110,18 @@ instead. The result is `true` unless the payload explicitly says `false`.
 What a release can change
 -------------------------
 
-Every type the SDK promises carries `@api`, and nothing else does. A minor or patch release doesn't
-break code that relies only on:
+The directories `Api`, `Builder`, `Dto`, `Entity`, `Enum`, `Exception`, `Testing` and `Webhook`
+belong to the public contract by convention. Outside them, `@api` marks what does.
 
-- the facade [`PolkurierWebservice`](../src/PolkurierWebservice.php), [`Config`](../src/Config.php) and [`ConfigProvider`](../src/ConfigProvider.php);
-- the interfaces under [`Api`](../src/Api/): the services, the configuration, validation, the HTTP
-  client factory and the webhook reader;
-- the records under [`Entity`](../src/Entity/), which you both send and read back, with their constructors,
-  their `FIELD_*` constants and their setters;
-- the request and response classes under [`Dto`](../src/Dto/) and the enums under [`Enum`](../src/Enum/), including the
-  envelope ([`ResponseMessage`](../src/Dto/Response/ResponseMessage.php), [`ErrorMessage`](../src/Dto/Response/ErrorMessage.php)) and [`ResponseDrift`](../src/Serializer/ResponseDrift.php);
-- the builders under [`Builder`](../src/Builder/), the exceptions, [`RecordingClient`](../src/Testing/RecordingClient.php), and [`OrderReader`](../src/Webhook/OrderReader.php) with the
-  [`ReadEvent`](../src/Webhook/ReadEvent.php) it answers with;
-- how responses are read and payloads written: [`Api\SerializerConfigInterface`](../src/Api/SerializerConfigInterface.php) and
-  [`SerializerConfig`](../src/Serializer/SerializerConfig.php), and [`Api\SerializerInterface`](../src/Api/SerializerInterface.php), which
-  [`PolkurierWebservice::serializer()`](../src/PolkurierWebservice.php) returns, with the [`ReadResponse`](../src/Serializer/ReadResponse.php) it answers a body with;
-- what you replace validation with: [`ValidatorRegistry`](../src/Validator/ValidatorRegistry.php), [`DefaultValidatorRegistryFactory`](../src/Validator/DefaultValidatorRegistryFactory.php),
-  [`AttributeValidator`](../src/Validator/AttributeValidator.php) and [`NullValidator`](../src/Validator/NullValidator.php);
-- the shape of everything above: the parameter names, because a named argument is how you call a
-  constructor with many optional parameters and some frameworks pass every argument by name, and
-  with them the return types, the methods themselves, the public properties and the constants and
-  their values. They are recorded in `tests/Support/contract-surface.txt`, and any change to one
-  fails the test suite;
-- the keys of [`ValidationException::getValidationErrors()`](../src/Exception/ValidationException.php): the API's wire names, a field of a
-  nested record under its parent (`sender.postcode`), a list entry with its index
-  (`packs[1].weight`), and a record the payload inlines reporting at the top level;
-- that a logged body hides secrets unless `logSensitiveData` is on: the API token, passwords,
-  PINs, two-factor codes and tokens, access tokens, and a contact form's nonce, a set that only
-  grows. Which class does it, and how, is not promised.
+The promise covers a protected member where the type is not `final`, and the parameter names. A
+constant is promised, its value is not. So are the keys of
+[`ValidationException::getValidationErrors()`](../src/Exception/ValidationException.php) and the set of fields a logged body hides
+([Configuration](configuration.md#secrets-personal-data-and-files)), which only grows.
+[`tests/Support/contract-surface.txt`](../tests/Support/contract-surface.txt) records the shapes, and
+any change fails the test suite.
 
-Anything else can change in any release: the concrete factories, services and serializer setup, the
-normalizers and their attributes, the validation rules and the machinery behind them, the log
-preparation, and the `protected` members of every class not listed above. That includes the
-envelope's own classes ([`RequestMessage`](../src/Http/Request/RequestMessage.php), [`ResponseWrapper`](../src/Http/Response/ResponseWrapper.php)), the request and response factories the facade
-builds itself ([`RequestFactoryInterface`](../src/Http/Request/RequestFactoryInterface.php), [`ResponseFactoryInterface`](../src/Http/Response/ResponseFactoryInterface.php)), and the classes behind
-[`Api\SerializerInterface`](../src/Api/SerializerInterface.php): [`MessageSerializer`](../src/Serializer/MessageSerializer.php), and [`SerializerProvider`](../src/Serializer/SerializerProvider.php), which
-has no interface and is wired only inside the SDK.
-
-Most classes aren't `final`, so you can subclass one to change a single step, but such a subclass
-may need changes after an update. A `readonly` class can only be extended by a `readonly` one, so a
-subclass of [`Config`](../src/Config.php), [`ConfigProvider`](../src/ConfigProvider.php), [`RequestFactory`](../src/Http/Request/RequestFactory.php), [`ResponseFactory`](../src/Http/Response/ResponseFactory.php), [`SerializerProvider`](../src/Serializer/SerializerProvider.php),
-[`SerializerConfig`](../src/Serializer/SerializerConfig.php), [`MessageSerializer`](../src/Serializer/MessageSerializer.php), [`AuthorizationMessage`](../src/Dto/Request/AuthorizationMessage.php), [`ResponseDrift`](../src/Serializer/ResponseDrift.php) or [`OrderReader`](../src/Webhook/OrderReader.php) can
-override a method but cannot add state of its own; to hold state, implement the interface instead.
-A record is the exception: subclassing it is how you add columns of your own, and the SDK sends
-only the fields it declares itself.
-
-Under [`Dto`](../src/Dto/) every class is `final` apart from [`AuthorizationMessage`](../src/Dto/Request/AuthorizationMessage.php), which a
-subclass extends to carry credentials of another kind, and the abstract bases the SDK's own
-messages extend. [`tests/Support/contract-surface.txt`](../tests/Support/contract-surface.txt) carries the declaration of every
-promised class, `final` and `readonly` included.
+[`AuthorizationMessage`](../src/Dto/Request/AuthorizationMessage.php) is the one class under `Dto` a
+subclass extends, to carry credentials of another kind.
 
 Extension points
 ----------------

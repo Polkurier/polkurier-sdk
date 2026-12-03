@@ -22,6 +22,8 @@ use Symfony\Component\Serializer\Normalizer\AbstractNormalizer;
 /**
  * Reads order events as {@see OrderReaderInterface} describes.
  *
+ * @todo 3.0.0 drop @api, see docs/changelog/planned.md
+ *
  * @api
  */
 readonly class OrderReader implements OrderReaderInterface
@@ -33,7 +35,7 @@ readonly class OrderReader implements OrderReaderInterface
      * their items, so this leaves room for an order far larger than any the API accepts while
      * still bounding what an unsigned request can ask the reader to build.
      */
-    public const int MAX_FIELDS = 20000;
+    private const int MAX_FIELDS = 20000;
 
     /**
      * The most levels a key may nest.
@@ -42,7 +44,7 @@ readonly class OrderReader implements OrderReaderInterface
      * without the limit a key of a few thousand brackets builds an array of that depth and ends
      * the process rather than the request.
      */
-    public const int MAX_DEPTH = 32;
+    private const int MAX_DEPTH = 32;
 
     /**
      * @var SerializerProvider
@@ -166,10 +168,10 @@ readonly class OrderReader implements OrderReaderInterface
     protected function decode(string $body): array
     {
         $pairs = \explode('&', $body);
-        if (\count($pairs) > static::MAX_FIELDS) {
+        if (\count($pairs) > self::MAX_FIELDS) {
             throw new InvalidArgumentException(\sprintf(
                 'The body holds more than %d fields, which no order event does.',
-                static::MAX_FIELDS,
+                self::MAX_FIELDS,
             ));
         }
 
@@ -192,10 +194,10 @@ readonly class OrderReader implements OrderReaderInterface
                 $path = [\substr($name, 0, $open), ...$matches[1]];
             }
 
-            if (\count($path) > static::MAX_DEPTH) {
+            if (\count($path) > self::MAX_DEPTH) {
                 throw new InvalidArgumentException(\sprintf(
                     'A field name nests more than %d levels deep, which no order event does.',
-                    static::MAX_DEPTH,
+                    self::MAX_DEPTH,
                 ));
             }
 

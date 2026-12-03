@@ -27,6 +27,12 @@ final class OrderReaderTest extends TestCase
 {
     private const string SECRET = 'webhook-secret';
 
+    /**
+     * The limits the reader enforces on a body it is given.
+     */
+    private const int MAX_FIELDS = 20000;
+    private const int MAX_DEPTH = 32;
+
     public function testItReadsTheTypeAndTheOrderAsGetOrdersWouldHaveGivenIt(): void
     {
         $order = self::order();
@@ -122,21 +128,21 @@ final class OrderReaderTest extends TestCase
     {
         $body = \implode('&', \array_map(
             static fn(int $i): string => \sprintf('f%d=1', $i),
-            \range(0, OrderReader::MAX_FIELDS),
+            \range(0, self::MAX_FIELDS),
         ));
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage((string)OrderReader::MAX_FIELDS);
+        $this->expectExceptionMessage((string)self::MAX_FIELDS);
 
         (new OrderReader())->read($body);
     }
 
     public function testAFieldNameNestedDeeperThanAnEventIsRefused(): void
     {
-        $body = 'a' . \str_repeat('[0]', OrderReader::MAX_DEPTH + 1) . '=x';
+        $body = 'a' . \str_repeat('[0]', self::MAX_DEPTH + 1) . '=x';
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage((string)OrderReader::MAX_DEPTH);
+        $this->expectExceptionMessage((string)self::MAX_DEPTH);
 
         (new OrderReader())->read($body);
     }
@@ -150,7 +156,7 @@ final class OrderReaderTest extends TestCase
      */
     public function testCheckingTheHashOfAnOversizedBodyIsRefusedToo(): void
     {
-        $body = 'a' . \str_repeat('[0]', OrderReader::MAX_DEPTH + 1) . '=x';
+        $body = 'a' . \str_repeat('[0]', self::MAX_DEPTH + 1) . '=x';
 
         $this->expectException(InvalidArgumentException::class);
 

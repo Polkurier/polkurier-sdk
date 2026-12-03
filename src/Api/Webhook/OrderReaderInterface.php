@@ -21,12 +21,11 @@ use Polkurier\Webservice\Webhook\ReadEvent;
  * Both methods take the request body as it came, e.g. `file_get_contents('php://input')`, rather
  * than `$_POST`. A large order has more fields than PHP's `max_input_vars` lets `$_POST` hold.
  * Reading the body itself means `max_input_vars` does not bound it either, so the reader applies
- * its own two limits, sized for an order far larger than the API accepts: at most
- * {@see \Polkurier\Webservice\Webhook\OrderReader::MAX_FIELDS} fields and at most
- * {@see \Polkurier\Webservice\Webhook\OrderReader::MAX_DEPTH} levels of nesting in one field
- * name. A body past either is refused the way any other body that is not an event is. Both
- * methods take the body apart before anything about it has been checked, so this applies to a
- * request from anyone who knows the address.
+ * two limits of its own, on how many fields a body may hold and on how deep one field name may
+ * nest, both sized for an order far larger than the API accepts. A body past either is refused
+ * the way any other body that is not an event is, and the exception names the limit it broke.
+ * Both methods take the body apart before anything about it has been checked, so this applies to
+ * a request from anyone who knows the address.
  *
  * {@see self::isAuthentic()} says the event came from Polkurier, not that it is one you have not
  * already handled. The hash is of the body alone, and the event carries no timestamp and no

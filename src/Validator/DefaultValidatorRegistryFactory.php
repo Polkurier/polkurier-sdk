@@ -30,6 +30,8 @@ use Polkurier\Webservice\Api\MessageInterface;
  *
  * To add your own rules, register them in the registry or pass your own validator to the client.
  *
+ * @todo 3.0.0 remove, see docs/changelog/planned.md
+ *
  * @api
  */
 class DefaultValidatorRegistryFactory

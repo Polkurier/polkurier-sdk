@@ -18,6 +18,8 @@ use Polkurier\Webservice\Api\ConfigProviderInterface;
  * container, a database row or a per-tenant context. This class covers the simple case where the
  * configuration is already known.
  *
+ * @todo 3.0.0 drop @api, see docs/changelog/planned.md
+ *
  * @api
  */
 readonly class ConfigProvider implements ConfigProviderInterface

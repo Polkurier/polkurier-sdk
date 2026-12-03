@@ -5,7 +5,7 @@
  */
 declare(strict_types=1);
 
-namespace Polkurier\Webservice\Dto\Response;
+namespace Polkurier\Webservice\Serializer;
 
 use Polkurier\Webservice\Api\ParsedResponseInterface;
 use Symfony\Component\Serializer\Attribute\Ignore;
@@ -19,8 +19,6 @@ use Symfony\Component\Serializer\Attribute\Ignore;
  * declares no such property is reported by static analysis as reading an undefined property.
  *
  * @phpstan-require-implements ParsedResponseInterface
- *
- * @api
  */
 trait KeepsRawResponseTrait
 {

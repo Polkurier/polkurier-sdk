@@ -21,6 +21,8 @@ use Polkurier\Webservice\Dto\Request\AuthorizationMessage;
  * Endpoint: if apiUrl is set, it is used. Otherwise the sandbox flag picks the sandbox or the
  * production host.
  *
+ * @todo 3.0.0 drop @api, see docs/changelog/planned.md
+ *
  * @api
  */
 readonly class Config implements ConfigInterface

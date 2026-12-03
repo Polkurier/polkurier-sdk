@@ -26,6 +26,9 @@ final readonly class FindCityMessage implements MessageInterface
     public const string FIELD_COUNTRY = 'country';
     /**-@#*/
 
+    /**
+     * @todo 3.0.0 private, see docs/changelog/planned.md
+     */
     public const string DEFAULT_COUNTRY = 'PL';
 
     /**

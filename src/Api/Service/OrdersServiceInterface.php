@@ -57,6 +57,10 @@ interface OrdersServiceInterface
      * createOrder(): pricing doesn't check the carrier code, the addresses, cash on delivery or the
      * pickup.
      *
+     * In 3.0.0 the order and the carrier code are replaced by one
+     * {@see \Polkurier\Webservice\Dto\Request\Order\OrderValuationMessage}, matching every other
+     * call, and the carrier becomes a nullable field on it.
+     *
      * Endpoint: `order_valuation_v2`
      *
      * Request: the same `data` object as createOrder(), below. With $courier, `returnvaluations` is
@@ -143,6 +147,9 @@ interface OrdersServiceInterface
      * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
+     *
+     * @todo 3.0.0 new signature: orderValuation(OrderValuationMessage $orderValuationMessage): array,
+     *       see docs/changelog/planned.md
      */
     public function orderValuation(CreateOrderMessage $createOrderMessage, ?string $courier = null): array;
 

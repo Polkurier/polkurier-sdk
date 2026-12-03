@@ -28,6 +28,8 @@ use Polkurier\Webservice\Exception\ValidationException;
  *
  * A message with no registered validator passes.
  *
+ * @todo 3.0.0 drop @api, see docs/changelog/planned.md
+ *
  * @api
  */
 class ValidatorRegistry implements ValidatorInterface

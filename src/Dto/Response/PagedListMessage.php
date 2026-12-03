@@ -11,6 +11,7 @@ use Polkurier\Webservice\Api\MessageInterface;
 use Polkurier\Webservice\Api\ParsedResponseInterface;
 use Polkurier\Webservice\Serializer\Attribute\PagingField;
 use Polkurier\Webservice\Serializer\ClassMemberReader;
+use Polkurier\Webservice\Serializer\KeepsRawResponseTrait;
 use Polkurier\Webservice\Serializer\WireNameReader;
 use Symfony\Component\Serializer\Attribute as Serializer;
 

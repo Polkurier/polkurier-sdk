@@ -36,6 +36,8 @@ abstract class AbstractBuilder
      * Values set so far, by field name.
      *
      * @var array<string, mixed>
+     *
+     * @todo 3.0.0 private, see docs/changelog/planned.md
      */
     protected array $values = [];
 

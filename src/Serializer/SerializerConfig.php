@@ -24,6 +24,8 @@ use Psr\Cache\CacheItemPoolInterface;
  * It is the whole of what an application sets about serialization: the serializer it configures is
  * the SDK's own, see {@see \Polkurier\Webservice\Api\SerializerInterface}.
  *
+ * @todo 3.0.0 drop @api, see docs/changelog/planned.md
+ *
  * @api
  */
 readonly class SerializerConfig implements SerializerConfigInterface

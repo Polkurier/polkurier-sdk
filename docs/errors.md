@@ -226,6 +226,7 @@ The API sends no header saying how long to wait, so the interval is the caller's
 classified from whichever of the two codes the response has, since either can be missing:
 
 ```php
+TransientException::ERROR_CODES;          // string[]
 TransientException::isTransientStatus($status);
 TransientException::isTransientCode($code);
 ApiErrorCodeEnum::TooManyRequests->isTransient();

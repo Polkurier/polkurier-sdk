@@ -16,6 +16,8 @@ use Polkurier\Webservice\Enum\Validator\ValidationErrorCodeEnum;
  * where it came from. {@see ViolationPool::check()} turns each of these into a {@see Violation}
  * by naming the field.
  *
+ * @todo 3.0.0 drop @api, see docs/changelog/planned.md
+ *
  * @api
  */
 final readonly class RuleFailure
