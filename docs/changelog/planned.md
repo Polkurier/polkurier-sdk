@@ -47,7 +47,11 @@ The names, methods, constants, protected members and finality of all six stop be
 [`DefaultValidatorRegistryFactory`](../../src/Validator/DefaultValidatorRegistryFactory.php) builds a
 [`ValidatorRegistry`](../../src/Validator/ValidatorRegistry.php) holding one
 [`AttributeValidator`](../../src/Validator/AttributeValidator.php). Once neither may be named from
-outside, the assembly has one possible caller, and the facade already is it.
+outside, every caller left is inside the SDK: the facade, and
+[`AbstractService`](../../src/Service/AbstractService.php), whose `validator` argument builds the
+same default when it is null. The facade hands its own validator to every service it builds, so
+that argument stops being nullable and the facade is left as the one place the default is
+assembled. No service class is in the contract, so narrowing it breaks nothing promised.
 
 The facade's `validator` argument becomes `validation`, and carries all three uses:
 
@@ -68,8 +72,17 @@ The facade also gains `validator()`, returning the configured
 [`ValidatorInterface`](../../src/Api/Validation/ValidatorInterface.php), for checking a payload
 without making a call — the other thing the factory is used for today.
 
-The container bindings in the integration guides come out with it: each binds `ValidatorInterface`
-to the object the facade builds anyway.
+Out with it come the places that name it:
+
+- the container bindings in [Symfony](../integrations/symfony.md),
+  [Laravel](../integrations/laravel.md), [Laminas/Mezzio](../integrations/laminas-mezzio.md),
+  [Shopware](../integrations/shopware.md) and [PSR-11](../integrations/psr-11.md), each binding
+  `ValidatorInterface` to the object the facade builds anyway;
+- the facade's arguments in [Architecture](../architecture.md), which name the factory as the
+  default and `NullValidator` as the way to turn the checks off;
+- [Validation](../validation.md), where the factory is named as contract and its `create()` opens
+  the recipe for registering a validator of one's own, which becomes the `validation` argument,
+  and the one for checking a payload, which becomes `validator()`.
 
 ### `RuleFailure` leaves the contract
 
@@ -107,6 +120,8 @@ new Config(/* … */, validatePayloads: false);
 - An integration binding [`ValidatorInterface`](../../src/Api/Validation/ValidatorInterface.php) in
   a container needs an object rather than a setting; an implementation with an empty `validate()`
   is three lines.
+- [Architecture](../architecture.md) names it beside the facade's `validator` argument and loses
+  it there.
 
 ### `ResponseDrift` becomes `final`
 

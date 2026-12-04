@@ -137,6 +137,26 @@ final class OrderReaderTest extends TestCase
         (new OrderReader())->read($body);
     }
 
+    public function testAnOversizedBodyIsRefusedWithoutBeingTakenApartFirst(): void
+    {
+        // Splitting the whole body and counting afterwards reads the same, and costs one element
+        // per separator before the count is there to read: 32 MB over what this process already
+        // holds is room for the limit the reader stops at, and not for a body two hundred times
+        // longer taken apart whole. A reader that takes it apart first ends the process, so this
+        // one reports as a suite that died rather than as a test that failed.
+        $previous = \ini_get('memory_limit');
+        \ini_set('memory_limit', (string)(\memory_get_peak_usage(true) + 32 * 1024 * 1024));
+
+        try {
+            $this->expectException(InvalidArgumentException::class);
+            $this->expectExceptionMessage((string)self::MAX_FIELDS);
+
+            (new OrderReader())->read(\str_repeat('&', self::MAX_FIELDS * 200));
+        } finally {
+            \ini_set('memory_limit', $previous === false ? '-1' : $previous);
+        }
+    }
+
     public function testAFieldNameNestedDeeperThanAnEventIsRefused(): void
     {
         $body = 'a' . \str_repeat('[0]', self::MAX_DEPTH + 1) . '=x';

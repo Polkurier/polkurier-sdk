@@ -199,7 +199,7 @@ The rules
 | [`NonNegative`](../src/Validator/Rule/NonNegative.php) | Zero or above. Zero is meaningful for insurance and cash on delivery |
 | [`IntegerRange(min, max)`](../src/Validator/Rule/IntegerRange.php) | A whole number within bounds, mostly for paging |
 | [`Email`](../src/Validator/Rule/Email.php) | Permissive. Only catches what clearly isn't an address |
-| [`PhoneNumber`](../src/Validator/Rule/PhoneNumber.php) | Length only, after stripping non-digits |
+| [`PhoneNumber`](../src/Validator/Rule/PhoneNumber.php) / [`PhoneNumber(minDigits: 9)`](../src/Validator/Rule/PhoneNumber.php) | Digit groups, each optionally bracketed, parted by at most one space, dash or dot. Then the digits themselves: 15 at most, and 4 at least unless the field asks for more |
 | [`Postcode`](../src/Validator/Rule/Postcode.php) / [`Postcode(country: 'DE')`](../src/Validator/Rule/Postcode.php) | The NN-NNN form. Other countries' formats are skipped |
 | [`OrderNumber`](../src/Validator/Rule/OrderNumber.php) | The documented order-number format |
 | [`Iban`](../src/Validator/Rule/Iban.php) | ISO 13616 check digits, on a full IBAN or a bare national number |
@@ -207,8 +207,11 @@ The rules
 
 Only [`NotBlank`](../src/Validator/Rule/NotBlank.php) and [`NotEmptyList`](../src/Validator/Rule/NotEmptyList.php) reject a missing value.
 Format rules pass on null, so the same postcode rule can be optional in one message and required
-in another. [`Email`](../src/Validator/Rule/Email.php) and [`PhoneNumber`](../src/Validator/Rule/PhoneNumber.php) are loose. They only reject values that are
-clearly wrong, because a stricter check would refuse recipients the carrier can deliver to.
+in another. [`Email`](../src/Validator/Rule/Email.php) only rejects values that are clearly not
+addresses. [`PhoneNumber`](../src/Validator/Rule/PhoneNumber.php) checks how a number is written
+but counts its digits against E.164 rather than against a Polish number, so a recipient abroad the
+carrier delivers to is not refused. A field whose number is the account's own asks for nine, the
+length of a Polish mobile.
 
 [`Iban`](../src/Validator/Rule/Iban.php) is stricter. It fully verifies the check digits, because the field decides where collected
 money is paid out and a typo would send it to the wrong account. For a country that isn't in its

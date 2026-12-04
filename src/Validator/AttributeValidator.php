@@ -87,20 +87,6 @@ class AttributeValidator implements ValidatorInterface
     protected static array $declared = [];
 
     /**
-     * @param MessageInterface $data
-     *
-     * @return void
-     * @throws ValidationException
-     * @throws InvalidArgumentException
-     */
-    public function validate(MessageInterface $data): void
-    {
-        $violations = new ViolationPool();
-        $this->collect($data, $violations);
-        $violations->throwIfAny();
-    }
-
-    /**
      * The objects between the message being collected from and the one the walk started at.
      *
      * The entities are open and the application builds the graph, so a record can be put inside
@@ -116,6 +102,20 @@ class AttributeValidator implements ValidatorInterface
      * @var \SplObjectStorage<object, null>|null
      */
     private ?\SplObjectStorage $ancestors = null;
+
+    /**
+     * @param MessageInterface $data
+     *
+     * @return void
+     * @throws ValidationException
+     * @throws InvalidArgumentException
+     */
+    public function validate(MessageInterface $data): void
+    {
+        $violations = new ViolationPool();
+        $this->collect($data, $violations);
+        $violations->throwIfAny();
+    }
 
     /**
      * Collects the violations found by the message's attributes.

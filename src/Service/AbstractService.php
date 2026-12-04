@@ -70,6 +70,8 @@ abstract class AbstractService
      *        services to see the last call made through any of them
      * @param LogSanitizer $logSanitizer prepares bodies for the log: takes files out and hides
      *        secrets and personal data, as the configuration says
+     *
+     * @todo 3.0.0 $validator becomes required, see docs/changelog/planned.md
      */
     public function __construct(
         /**

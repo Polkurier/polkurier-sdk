@@ -35,8 +35,14 @@ class PhoneNumber implements ValueValidatorInterface
     /**
      * How a number is written: its groups of digits, the single separator each may follow, and
      * the parentheses or plus sign a country code is given with.
+     *
+     * Each run of digits is taken possessively, and so is the repetition: given back, a run can be
+     * read as one group or as several with the separator between them left out, so a long run that
+     * ends in anything else is tried every way there is. The engine stops that at its backtrack
+     * limit rather than at the end of the number, and answers that it gave up where it would have
+     * answered that the number is not one.
      */
-    private const string PATTERN = '/^\+?(?:\(\d+\)|\d+)(?:[ .-]?(?:\(\d+\)|\d+))*$/';
+    private const string PATTERN = '/^\+?(?:\(\d++\)|\d++)(?:[ .-]?(?:\(\d++\)|\d++))*+$/';
 
     /**
      * The most digits a number holds, its country code counted: E.164's ceiling. The prefix for

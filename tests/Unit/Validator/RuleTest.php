@@ -364,6 +364,27 @@ final class RuleTest extends TestCase
     }
 
     /**
+     * A number is refused by reading it to its end, not by the engine giving up part way.
+     *
+     * A pattern that can read a run of digits as one group or as several tries every split before
+     * refusing a run that ends in something else, and PCRE stops at its backtrack limit instead.
+     * The verdict is the same either way, so the error the engine reports is what says which
+     * happened.
+     *
+     * @return void
+     */
+    public function testALongRunOfDigitsIsRefusedWithoutTheEngineGivingUp(): void
+    {
+        // preg_last_error() reports the most recent call, and validate() makes none after the one
+        // that refuses the value.
+        $failures = (new PhoneNumber())->validate(\str_repeat('1', 40) . 'x');
+
+        self::assertSame(\PREG_NO_ERROR, \preg_last_error());
+        self::assertCount(1, $failures);
+        self::assertSame(ValidationErrorCodeEnum::NotAPhoneNumber, $failures[0]->code);
+    }
+
+    /**
      * {@see Each} names its rule by class, so a class that isn't a value rule is refused up front.
      */
     public function testEachRefusesAClassThatIsNotAValueRule(): void
