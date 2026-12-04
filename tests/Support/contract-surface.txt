@@ -1669,12 +1669,14 @@ Polkurier\Webservice\Dto\Response\Payment\PrepaidHistoryMessage::$result: readon
 Polkurier\Webservice\Dto\Response\Payment\PrepaidHistoryMessage::__construct(totalRows: int = 0, currentPage: int = 0, pageSize: int = 0, result: array = [], rawResponse: ?string = null)
 Polkurier\Webservice\Dto\Response\Payment\RegisteredPaymentMessage: final readonly class implements Polkurier\Webservice\Api\MessageInterface, Polkurier\Webservice\Api\ParsedResponseInterface
 Polkurier\Webservice\Dto\Response\Payment\RegisteredPaymentMessage::$accessToken: readonly ?string
+Polkurier\Webservice\Dto\Response\Payment\RegisteredPaymentMessage::$paymentUrl: readonly ?string
 Polkurier\Webservice\Dto\Response\Payment\RegisteredPaymentMessage::$state: readonly ?Polkurier\Webservice\Enum\Payment\PaymentStateEnum
 Polkurier\Webservice\Dto\Response\Payment\RegisteredPaymentMessage::$transactionId: readonly string
 Polkurier\Webservice\Dto\Response\Payment\RegisteredPaymentMessage::FIELD_ACCESS_TOKEN = 'access_token'
+Polkurier\Webservice\Dto\Response\Payment\RegisteredPaymentMessage::FIELD_PAYMENT_URL = 'payment_url'
 Polkurier\Webservice\Dto\Response\Payment\RegisteredPaymentMessage::FIELD_STATE = 'state'
 Polkurier\Webservice\Dto\Response\Payment\RegisteredPaymentMessage::FIELD_TRANSACTION_ID = 'transaction_id'
-Polkurier\Webservice\Dto\Response\Payment\RegisteredPaymentMessage::__construct(transactionId: string = '', state: ?Polkurier\Webservice\Enum\Payment\PaymentStateEnum = null, accessToken: ?string = null, rawResponse: ?string = null)
+Polkurier\Webservice\Dto\Response\Payment\RegisteredPaymentMessage::__construct(transactionId: string = '', state: ?Polkurier\Webservice\Enum\Payment\PaymentStateEnum = null, accessToken: ?string = null, rawResponse: ?string = null, paymentUrl: ?string = null)
 Polkurier\Webservice\Dto\Response\Payment\RegisteredPaymentMessage::getRawResponse(): ?string
 Polkurier\Webservice\Dto\Response\Province: final readonly class implements Polkurier\Webservice\Api\MessageInterface
 Polkurier\Webservice\Dto\Response\Province::$id: readonly string
