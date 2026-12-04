@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\Attributes\Group;
 use Polkurier\Webservice\Dto\Request\Contact\GetContactFormMessage;
+use Polkurier\Webservice\Dto\Request\Invoice\GetInvoicesMessage;
 use Polkurier\Webservice\Dto\Request\Contact\SaveContactFormMessage;
 use Polkurier\Webservice\Dto\Request\Ticket\CreateTicketMessage;
 use Polkurier\Webservice\Dto\Request\Ticket\CreateTicketMessageMessage;
@@ -19,11 +20,14 @@ use Polkurier\Webservice\Dto\Request\Ticket\GetTicketsMessage;
 use Polkurier\Webservice\Dto\Request\Ticket\SetTicketStatusMessage;
 use Polkurier\Webservice\Dto\Request\Ticket\TicketAttachmentMessage;
 use Polkurier\Webservice\Dto\Request\Ticket\TicketIdMessage;
+use Polkurier\Webservice\Enum\Contact\ContactFormResultStatusEnum;
+use Polkurier\Webservice\Enum\Invoice\InvoiceTypeEnum;
 use Polkurier\Webservice\Enum\Ticket\TicketStatusEnum;
 
 /**
- * One ticket opened, answered with a file, read back and closed. A submitted contact form opens a
- * ticket that can't be closed through the API, so that test sends an answer the form rejects.
+ * One ticket opened, answered with a file, read back and closed. A contact form is submitted with
+ * an answer the form takes and with one it rejects; the ticket the first opens cannot be closed
+ * through the API.
  */
 #[Group('integration')]
 #[CoversNothing]
@@ -59,6 +63,32 @@ final class TicketsTest extends IntegrationTestCase
         );
 
         self::assertNotEmpty($error->nonce);
+    }
+
+    /**
+     * The invoice topic's form is checked against the account's own invoices, so the answer is a
+     * number read from them. Submitting opens a ticket, which is why this one needs the sandbox
+     * while the rejected answer above does not.
+     */
+    public function testAContactFormIsSubmitted(): void
+    {
+        self::requireSandbox();
+
+        $invoices = $this->sdk->invoices()->getInvoices(new GetInvoicesMessage(type: InvoiceTypeEnum::Invoice));
+        if ($invoices->result === []) {
+            self::markTestSkipped('The account has no invoice to name on the form.');
+        }
+
+        $form = $this->sdk->tickets()->getContactForm(new GetContactFormMessage(category: self::INVOICE_TOPIC));
+
+        $result = $this->sdk->tickets()->saveContactForm(new SaveContactFormMessage(
+            category: self::INVOICE_TOPIC,
+            formId: $form->id,
+            nonce: $form->nonce,
+            fields: ['invoice_number' => $invoices->result[0]->number],
+        ));
+
+        self::assertSame(ContactFormResultStatusEnum::Success, $result->status);
     }
 
     public function testTicketsReadAsAPage(): void

@@ -22,11 +22,31 @@ use Polkurier\Webservice\Dto\Request\Account\SavePhoneNumberMessage;
 use Polkurier\Webservice\Dto\Request\Account\ValidatePinMessage;
 use Polkurier\Webservice\Entity\PhoneNumber;
 use Polkurier\Webservice\Enum\Account\PayerAddressTypeEnum;
+use Polkurier\Webservice\Enum\Account\PayerUserTypeEnum;
+use Polkurier\Webservice\Exception\WebserviceException;
 
 #[Group('integration')]
 #[CoversNothing]
 final class AccountTest extends IntegrationTestCase
 {
+    /**
+     * Four digits with no run of three consecutive or identical ones, as
+     * {@see ChangePinMessage} requires.
+     */
+    private const string PIN = '4729';
+
+    /**
+     * Appended to the given password for the half of the change that is put back.
+     */
+    private const string PASSWORD_SUFFIX = '.sdk';
+
+    /**
+     * Says where the account was left when the change could not be put back, without printing
+     * either password.
+     */
+    private const string NOT_PUT_BACK = 'The account password is now POLKURIER_API_PASSWORD with '
+        . self::PASSWORD_SUFFIX . ' appended: ';
+
     public function testTheProfileReads(): void
     {
         self::assertSame(self::login(), (string)$this->sdk->account()->getAccountInfo()->id);
@@ -92,7 +112,8 @@ final class AccountTest extends IntegrationTestCase
     }
 
     /**
-     * The password can't be put back, so the test sends a change the API refuses.
+     * The current password is checked before the new one, so the new one here is one the API
+     * would otherwise refuse as too short.
      */
     public function testAPasswordChangeWithTheWrongCurrentPasswordIsRefused(): void
     {
@@ -104,16 +125,21 @@ final class AccountTest extends IntegrationTestCase
         );
     }
 
+    /**
+     * The code is not asserted: an account allowed to set the PIN is answered VALIDATION_ERROR, one
+     * that is not is answered FORBIDDEN before the value is looked at, and the SDK is the same
+     * either way. What is checked is that the call is refused and the refusal carries a code.
+     */
     public function testATooShortPinIsRefused(): void
     {
         self::assertApiError(
             fn() => self::client(validatePayloads: false)->account()->changePhonePin(new ChangePinMessage(pin: '12')),
-            'VALIDATION_ERROR',
         );
     }
 
     /**
-     * The billing address can't be put back, so the test sends one the API refuses.
+     * Without `userType` the API cannot tell a company from a private person, so it refuses the
+     * address whatever else it carries.
      */
     public function testABillingAddressWithoutItsLegalFormIsRefused(): void
     {
@@ -132,5 +158,71 @@ final class AccountTest extends IntegrationTestCase
             )),
             'PARAMETER_INVALID',
         );
+    }
+
+    public function testTheBillingAddressIsSaved(): void
+    {
+        self::requireSandbox();
+
+        self::assertTrue($this->sdk->account()->savePayerAddress(new SavePayerAddressMessage(
+            addressType: PayerAddressTypeEnum::Payer,
+            userType: PayerUserTypeEnum::Company,
+            name: 'Acme sp. z o.o.',
+            street: 'Długa',
+            buildingNumber: '12',
+            postCode: '61-001',
+            city: 'Poznań',
+            country: 'PL',
+            nipPrefix: 'PL',
+            nip: '7791234567',
+            regon: '630000000',
+        )));
+    }
+
+    /**
+     * The PIN is read back through `validateUserPin()`, which is the only way to see what was
+     * stored. It is not 0000, which {@see self::testAWrongPinIsReported()} expects to be wrong.
+     */
+    public function testThePhonePinIsSetAndReadsBack(): void
+    {
+        self::requireSandbox();
+        $account = $this->sdk->account();
+
+        self::assertTrue($account->changePhonePin(new ChangePinMessage(pin: self::PIN)));
+        self::assertTrue($account->validateUserPin(new ValidatePinMessage(pin: self::PIN))->valid);
+    }
+
+    /**
+     * The suite authenticates with a token and so doesn't know the password, which a change needs.
+     * Set POLKURIER_API_PASSWORD to the sandbox account's password to run this.
+     *
+     * The password is changed to that value with {@see self::PASSWORD_SUFFIX} appended and then
+     * changed back. A failure between the two leaves the account on the appended value, which the
+     * failure message says without printing either.
+     */
+    public function testThePasswordIsChangedAndPutBack(): void
+    {
+        self::requireSandbox();
+        $password = (string)(\getenv('POLKURIER_API_PASSWORD') ?: '');
+        if ($password === '') {
+            self::markTestSkipped('Set POLKURIER_API_PASSWORD to the sandbox account password to run this.');
+        }
+        $account = $this->sdk->account();
+
+        self::assertTrue($account->changePassword(new ChangePasswordMessage(
+            password: $password . self::PASSWORD_SUFFIX,
+            previousPassword: $password,
+        )), 'The password is unchanged.');
+
+        try {
+            $restored = $account->changePassword(new ChangePasswordMessage(
+                password: $password,
+                previousPassword: $password . self::PASSWORD_SUFFIX,
+            ));
+        } catch (WebserviceException $e) {
+            self::fail(self::NOT_PUT_BACK . $e->getMessage());
+        }
+
+        self::assertTrue($restored, self::NOT_PUT_BACK . 'the API did not confirm the change.');
     }
 }

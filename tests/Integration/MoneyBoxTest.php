@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace Polkurier\Webservice\Test\Integration;
 
 use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\Attributes\Group;
 use Polkurier\Webservice\Dto\Request\MoneyBox\CancelMoneyBoxPayoutMessage;
 use Polkurier\Webservice\Dto\Request\MoneyBox\CreateMoneyBoxPayoutMessage;
@@ -36,7 +37,7 @@ final class MoneyBoxTest extends IntegrationTestCase
     }
 
     /**
-     * A payout moves money, so the test sends one the API refuses: to an account not on file.
+     * An account the payout may not go to is refused before the balance is looked at.
      */
     public function testAPayoutToAnAccountNotOnFileIsRefused(): void
     {
@@ -57,5 +58,39 @@ final class MoneyBoxTest extends IntegrationTestCase
             ),
             'NOT_FOUND',
         );
+    }
+
+    /**
+     * To the account the money box is configured to pay out to, so that the payout is one the
+     * account is allowed to ask for. An account with nothing to pay out has no number configured.
+     */
+    public function testAPayoutIsCreated(): string
+    {
+        self::requireSandbox();
+
+        $configured = $this->sdk->moneyBox()->getMoneyBoxConfig()->bankAccountNumber;
+        if ($configured === '') {
+            self::markTestSkipped('The money box has no bank account configured to pay out to.');
+        }
+
+        $payout = $this->sdk->moneyBox()->createPayout(new CreateMoneyBoxPayoutMessage(
+            payoutType: MoneyBoxPayoutTypeEnum::Account,
+            bankAccountNumber: $configured,
+        ));
+
+        self::assertNotSame('', $payout->number);
+
+        return $payout->number;
+    }
+
+    #[Depends('testAPayoutIsCreated')]
+    public function testThePayoutIsCancelled(string $payoutNumber): void
+    {
+        $cancelled = $this->sdk->moneyBox()->cancelPayout(
+            new CancelMoneyBoxPayoutMessage(payoutNumber: $payoutNumber),
+        );
+
+        self::assertSame($payoutNumber, $cancelled->number);
+        self::assertFalse($cancelled->cancellable);
     }
 }
