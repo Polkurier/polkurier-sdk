@@ -17,8 +17,9 @@ use Symfony\Component\Serializer\Attribute as Serializer;
 /**
  * A registered payment.
  *
- * The transaction id and the access token together open the payment page for the customer. The
- * transaction id is the only way to look up the payment later.
+ * The payment page is opened with the address the API returns, or built from the transaction id
+ * and the access token where it returns none. The transaction id is the only way to look up the
+ * payment later.
  *
  * @api
  */
@@ -32,6 +33,7 @@ final readonly class RegisteredPaymentMessage implements MessageInterface, Parse
     public const string FIELD_TRANSACTION_ID = 'transaction_id';
     public const string FIELD_STATE = 'state';
     public const string FIELD_ACCESS_TOKEN = 'access_token';
+    public const string FIELD_PAYMENT_URL = 'payment_url';
     /**-@#*/
 
     /**
@@ -39,6 +41,8 @@ final readonly class RegisteredPaymentMessage implements MessageInterface, Parse
      * @param PaymentStateEnum|null $state how far the payment has got
      * @param string|null $accessToken opens the payment page, together with the transaction id
      * @param string|null $rawResponse the body of the response, as the API sent it
+     * @param string|null $paymentUrl the payment page for this transaction, null where the API
+     *        sends none
      */
     public function __construct(
         #[Serializer\SerializedName(self::FIELD_TRANSACTION_ID)]
@@ -56,5 +60,13 @@ final readonly class RegisteredPaymentMessage implements MessageInterface, Parse
 
         #[Serializer\Ignore]
         private ?string $rawResponse = null,
+
+        /**
+         * Behind $rawResponse so that a four-argument call written before this field existed
+         * still fills it. It moves in front of it in 3.0.0, see docs/changelog/planned.md.
+         */
+        #[Serializer\SerializedName(self::FIELD_PAYMENT_URL)]
+        #[Sensitive]
+        public ?string $paymentUrl = null,
     ) {}
 }

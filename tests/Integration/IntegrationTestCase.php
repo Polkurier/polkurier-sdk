@@ -112,12 +112,18 @@ abstract class IntegrationTestCase extends TestCase
      *
      * @return ErrorMessage
      */
-    protected static function assertApiError(callable $call, string|int $code): ErrorMessage
+    protected static function assertApiError(callable $call, string|int|null $code = null): ErrorMessage
     {
         try {
             $call();
         } catch (WebserviceException $e) {
             $error = $e->getErrorMessage();
+            if ($code === null) {
+                self::assertNotNull($error->errorCode, $e->getMessage());
+
+                return $error;
+            }
+
             $actual = \is_int($code) ? $error->statusCode : $error->errorCode;
             self::assertSame($code, $actual, $e->getMessage());
 

@@ -88,13 +88,18 @@ final class TwoFactorTokenTest extends IntegrationTestCase
         );
     }
 
-    public function testChangingTheChannelNeedsAMethod(): void
+    /**
+     * The empty method is never reached: the session is looked up first, so an unknown token is
+     * answered before any parameter is read. {@see self::testResendingNeedsAToken()} is where an
+     * empty parameter is the one the API reports, because there it is the token itself.
+     */
+    public function testChangingTheChannelOfAnUnknownTokenIsRefused(): void
     {
         self::assertApiError(
             fn() => self::client(validatePayloads: false)->twoFactorToken()->changeTransportMethod(
                 new ChangeTransportMethodMessage(token: self::UNKNOWN_TOKEN, method: ''),
             ),
-            'PARAMS_IS_EMPTY',
+            'NOT_FOUND',
         );
     }
 }
