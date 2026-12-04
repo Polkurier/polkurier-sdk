@@ -167,7 +167,11 @@ readonly class OrderReader implements OrderReaderInterface
      */
     protected function decode(string $body): array
     {
-        $pairs = \explode('&', $body);
+        // Split no further than the limit: an unlimited explode builds every pair before the count
+        // can be read, so a body of separators alone exhausts the memory limit instead of being
+        // refused. The last element holds the rest of the body, so one element past the limit means
+        // the body is past it.
+        $pairs = \explode('&', $body, self::MAX_FIELDS + 1);
         if (\count($pairs) > self::MAX_FIELDS) {
             throw new InvalidArgumentException(\sprintf(
                 'The body holds more than %d fields, which no order event does.',
