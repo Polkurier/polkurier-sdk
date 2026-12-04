@@ -14,10 +14,8 @@ use Polkurier\Webservice\Exception\ValidationException;
 /**
  * Validates a message before it is sent.
  *
- * The SDK's default implementation is the {@see \Polkurier\Webservice\Validator\ValidatorRegistry}
- * built by {@see \Polkurier\Webservice\Validator\DefaultValidatorRegistryFactory}, used unless
- * another is passed. Implement this interface to replace it or to check further rules before a
- * request is sent.
+ * The SDK builds a default unless one is passed. Implement this interface to replace it, or to
+ * check further rules before a request is sent.
  *
  * @api
  */
