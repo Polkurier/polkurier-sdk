@@ -16,8 +16,8 @@ use Symfony\Component\Serializer\Attribute as Serializer;
 /**
  * Asks what a payout would cost, without requesting one.
  *
- * Send the orders and payout type you intend to use to get the fee that will apply. Leave out the
- * orders to get the fee for paying out everything available.
+ * Send the intended orders and payout type to get the fee that will apply. Leave out the orders to
+ * get the fee for paying out everything available.
  *
  * @api
  */

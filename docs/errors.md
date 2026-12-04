@@ -81,7 +81,7 @@ $e->getMessage();                       // every failure, flattened into one sen
 ```
 
 Field names are the API's own, and the array has the same shape the API uses for its own
-validation errors, so you can display both the same way. See [Validation](validation.md) for
+validation errors, so both display the same way. See [Validation](validation.md) for
 details.
 
 [`InvalidArgumentException`](../src/Exception/InvalidArgumentException.php)
@@ -99,7 +99,7 @@ The request never completed because of a DNS failure, refused connection, TLS fa
 The underlying PSR-18 [`Psr\Http\Client\ClientExceptionInterface`](https://www.php-fig.org/psr/psr-18/) is available
 through [`Throwable::getPrevious()`](https://www.php.net/manual/en/throwable.getprevious.php).
 
-> **You don't know whether the request was processed.** A timeout 30 seconds into `create_order`
+> **Whether the request was processed is unknown.** A timeout 30 seconds into `create_order`
 > may mean the order was never created, or that it was created and the response was lost. See
 > [retrying safely](#retrying-safely).
 
@@ -122,7 +122,7 @@ The first four come from the serializer, and [`ResponseFactory`](../src/Http/Res
 
 The first two usually mean something else answered in place of the API, such as a proxy error page,
 a captive portal or a WAF. The message quotes the raw body, truncated to 512 characters so a full
-HTML error page doesn't end up in your logs.
+HTML error page doesn't end up in the logs.
 
 The last two mean the API replied in its normal envelope, but the payload doesn't match what the
 method returns.
@@ -136,7 +136,7 @@ $e->getResponse();   // Psr\Http\Message\ResponseInterface: status line, headers
 [`WebserviceException`](../src/Exception/WebserviceException.php)
 ---------------------
 
-The API processed the request and refused it. The exception gives you the full exchange:
+The API processed the request and refused it. The exception carries the full exchange:
 
 ```php
 $e->getErrorMessage();   // ErrorMessage: the parsed error
@@ -160,7 +160,7 @@ $error->nonce;             // ?string: a rejected contact form's next nonce
 
 [`ErrorMessage::$validationErrors`](../src/Dto/Response/ErrorMessage.php) is only set when the API rejects a payload during validation. The main
 message only names the first failing field, but this array has every failure. It uses the same
-shape as [`ValidationException`](../src/Exception/ValidationException.php), so you can handle both together:
+shape as [`ValidationException`](../src/Exception/ValidationException.php), so both can be handled together:
 
 ```php
 function fieldErrors(\Throwable $e): array
@@ -189,7 +189,7 @@ if ($error->errorCode === ApiErrorCodeEnum::TokenNotActive->value) { … }
 if ($error->statusCode === ApiErrorCodeEnum::TokenNotActive->getStatusCode()) { … }
 ```
 
-You compare against `->value` because the properties are plain strings and ints, not enums, just
+The comparison is against `->value` because the properties are plain strings and ints, not enums, just
 like the order status. An unknown code simply won't match, and the response still maps.
 
 [`AuthorizationException`](../src/Exception/AuthorizationException.php)
@@ -226,6 +226,7 @@ The API sends no header saying how long to wait, so the interval is the caller's
 classified from whichever of the two codes the response has, since either can be missing:
 
 ```php
+TransientException::ERROR_CODES;          // string[]
 TransientException::isTransientStatus($status);
 TransientException::isTransientCode($code);
 ApiErrorCodeEnum::TooManyRequests->isTransient();
@@ -262,14 +263,14 @@ ConnectionException
 
 The risky case is a [`ConnectionException`](../src/Exception/ConnectionException.php) or a [`TransientException`](../src/Exception/TransientException.php) on a write. A write such as
 [`OrdersServiceInterface::createOrder()`](../src/Api/Service/OrdersServiceInterface.php), [`MoneyBoxServiceInterface::createPayout()`](../src/Api/Service/MoneyBoxServiceInterface.php) or [`AddressesServiceInterface::saveAddress()`](../src/Api/Service/AddressesServiceInterface.php) without an id may already have gone through,
-and the SDK can't tell you whether it did.
+and the SDK can't say whether it did.
 
 **There is no idempotency key.** A blind retry can create a second shipment. A safe retry first
 looks for the order it tried to place, and sends it again only if it isn't there.
 
-The reliable way is to give the order your own identifiers when you place it.
-[`Order`](../src/Entity/Order.php) takes `externalApplicationId` (your application's UUID) and `externalOrderId`
-(your id for the order), and the SDK refuses one without the other. Filter
+The reliable way is to give the order identifiers of its own when it is placed.
+[`Order`](../src/Entity/Order.php) takes `externalApplicationId` (the integration's UUID) and `externalOrderId`
+(the caller's id for the order), and the SDK refuses one without the other. Filter
 [`OrdersServiceInterface::getOrders()`](../src/Api/Service/OrdersServiceInterface.php) by both to find the order. The match is exact:
 
 ```php
@@ -304,11 +305,11 @@ $recent = $client->orders()->getOrders(new GetOrdersMessage(
     pageSize: 100,
 ));
 
-$match = $this->findMatchingOrder($recent->result, $order);   // your comparison
+$match = $this->findMatchingOrder($recent->result, $order);   // the caller's comparison
 ```
 
-The comparison is your own, since only you know what makes two of your orders the same. Usually
-that's the recipient, weight and value. A false match means a shipment is never sent. A missed
+The comparison belongs to the integration, since only it knows what makes two of its orders the
+same. Usually that's the recipient, weight and value. A false match means a shipment is never sent. A missed
 match means a duplicate, which at least shows.
 
 Payouts have nothing similar. Only [`$client->moneyBox()->getPayouts()`](../src/Api/Service/MoneyBoxServiceInterface.php) shows whether a payout went
@@ -317,19 +318,19 @@ through.
 Logging a failure
 -----------------
 
-When `loggingEnabled` is on and you've passed a PSR-3 logger, the SDK logs errors itself: the
+When `loggingEnabled` is on and a PSR-3 logger is passed, the SDK logs errors itself: the
 failing request, its body and the response, at `error` level with structured context. Secrets such
-as the API token, personal data and file contents are left out unless you turn that off. See
+as the API token, personal data and file contents are left out unless that is turned off. See
 [Configuration: logging](configuration.md#logging) and [secrets, personal data and files](configuration.md#secrets-personal-data-and-files).
 
-If you log the exception yourself, note that [`WebserviceException::getRequest()`](../src/Exception/WebserviceException.php) returns a request
+When the exception is logged separately, note that [`WebserviceException::getRequest()`](../src/Exception/WebserviceException.php) returns a request
 whose body contains the API token. [`WebserviceException::getErrorMessage()`](../src/Exception/WebserviceException.php) has the error without the request.
 For the payload, [`SensitiveDataRedactor::redactMessage()`](../src/Log/SensitiveDataRedactor.php) gives a copy with the secrets hidden, and
 [`PersonalDataRedactor::redactMessage()`](../src/Log/PersonalDataRedactor.php) one with the personal data hidden. Both together hide both.
 [`FieldRedactor::redactMessage()`](../src/Log/FieldRedactor.php) reads the marks off the classes the body
 holds, so its second argument names the class under each key of the request envelope:
 [`AuthorizationMessage`](../src/Dto/Request/AuthorizationMessage.php) under `authorization`, and
-under `data` the payload you passed to the service method.
+under `data` the payload passed to the service method.
 
 ```php
 use Polkurier\Webservice\Dto\Request\AuthorizationMessage;

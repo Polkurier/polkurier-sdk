@@ -1,13 +1,13 @@
 Webhooks
 ========
 
-Polkurier can tell your system when one of the account's orders changes. Set a webhook address,
+Polkurier reports a change to one of the account's orders over HTTP. Set a webhook address,
 starting with `https://`, in the Polkurier panel and Polkurier posts an event there when an order
 is created, changes status or is cancelled. The panel gives a secret for the webhook once the
 configuration is saved.
 
 [`Api\Webhook\OrderReaderInterface`](../src/Api/Webhook/OrderReaderInterface.php) checks an event and reads it into an
-[`OrderEventMessage`](../src/Dto/Response/Webhook/OrderEventMessage.php). [`Webhook\OrderReader`](../src/Webhook/OrderReader.php) implements it, and a handler of your own can
+[`OrderEventMessage`](../src/Dto/Response/Webhook/OrderEventMessage.php). [`Webhook\OrderReader`](../src/Webhook/OrderReader.php) implements it, and a separate handler can
 type-hint the interface.
 
 Receiving an event
@@ -48,9 +48,9 @@ echo OrderReader::ACKNOWLEDGEMENT;   // "OK"
 Polkurier expects HTTP 200 with `OK` as the whole body, within 30 seconds.
 `examples/order_webhook.php` does the same with a body saved to a file.
 
-Where you already have a client, [`PolkurierWebservice::orderReader()`](../src/PolkurierWebservice.php) hands out a reader built
+Where a client already exists, [`PolkurierWebservice::orderReader()`](../src/PolkurierWebservice.php) hands out a reader built
 with the [`Api\SerializerConfigInterface`](../src/Api/SerializerConfigInterface.php) that client was given, and keeps it for the next
-event. Like a service, it is replaceable: pass your own under [`OrderReader`](../src/Webhook/OrderReader.php) in the client's
+event. Like a service, it is replaceable: pass another under [`OrderReader`](../src/Webhook/OrderReader.php) in the client's
 `services:` argument.
 
 ```php
@@ -81,9 +81,8 @@ The reader takes the request body, not `$_POST`. PHP fills `$_POST` only up to i
 `max_input_vars` setting, 1000 fields by default, and an order with many items has more. The reader
 decodes the body itself, without that limit.
 
-Decoding the body itself means PHP's limit does not apply, so the reader brings two of its own:
-[`OrderReader::MAX_FIELDS`](../src/Webhook/OrderReader.php) fields and
-[`OrderReader::MAX_DEPTH`](../src/Webhook/OrderReader.php) levels of nesting within one field name. A fully populated order
+Decoding the body itself means PHP's limit does not apply, so the reader brings two of its own: on
+how many fields a body may hold, and on how deep one field name may nest. A fully populated order
 event uses under 200 fields and five levels, so both leave room for an order far larger than the
 API accepts; a body past either is refused with an
 [`InvalidArgumentException`](../src/Exception/InvalidArgumentException.php), as any other body that is not an event is. The limits matter
@@ -102,13 +101,13 @@ event carries no timestamp and no delivery identifier, so the same body posted a
 indistinguishable from the first time and passes just as well. Anywhere the body has been written
 down — a proxy log, a backup, a misconfigured intermediary — is somewhere it can be replayed from.
 
-Make the handler safe to run twice. Either keep the digest of each body you accept and ignore a
+Make the handler safe to run twice. Either keep the digest of each accepted body and ignore a
 repeat within a window:
 
 ```php
 $digest = hash('sha256', $body);
 
-// $seen is your own PSR-16 cache; any store that expires entries will do.
+// $seen is a PSR-16 cache; any store that expires entries will do.
 if (!$seen->has($digest)) {
     $seen->set($digest, true, 86400);
     refreshOrder($event->order->getNumber());

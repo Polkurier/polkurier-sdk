@@ -4,7 +4,7 @@ API method index
 Every endpoint the SDK supports, by its `apimethod` value, with the client method that sends it and
 the example that shows it.
 
-[`Enum\Http\ApiMethodEnum`](../src/Enum/Http/ApiMethodEnum.php) holds these values. Its cases are grouped by service, so you can find
+[`Enum\Http\ApiMethodEnum`](../src/Enum/Http/ApiMethodEnum.php) holds these values. Its cases are grouped by service, which locates
 the method that sends a case without searching.
 
 Two case names are shorter than their values: [`ApiMethodEnum::OrderValuation`](../src/Enum/Http/ApiMethodEnum.php) is `order_valuation_v2` and
@@ -17,7 +17,7 @@ To run an example:
 POLKURIER_API_LOGIN=12345 POLKURIER_API_TOKEN=… php examples/available_carriers.php
 ```
 
-Examples that change data do nothing unless you pass `--confirm`. Examples that need an identifier
+Examples that change data do nothing without `--confirm`. Examples that need an identifier
 take it as the first argument.
 
 | Enum case | Wire value | Client method | Example |

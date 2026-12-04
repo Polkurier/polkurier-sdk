@@ -131,7 +131,10 @@ Polkurier\Webservice\Api\Webhook\OrderReaderInterface::ACKNOWLEDGEMENT = 'OK'
 Polkurier\Webservice\Api\Webhook\OrderReaderInterface::isAuthentic(body: string, secret: string): bool
 Polkurier\Webservice\Api\Webhook\OrderReaderInterface::read(body: string): Polkurier\Webservice\Webhook\ReadEvent
 Polkurier\Webservice\Builder\AbstractBuilder: abstract class
+Polkurier\Webservice\Builder\AbstractBuilder::$values: protected array
 Polkurier\Webservice\Builder\AbstractBuilder::__construct()
+Polkurier\Webservice\Builder\AbstractBuilder::protected make(message: string): object
+Polkurier\Webservice\Builder\AbstractBuilder::protected set(field: string, value: mixed): static
 Polkurier\Webservice\Builder\AbstractBuilder::reset(): static
 Polkurier\Webservice\Builder\AbstractBuilder::static create(): static
 Polkurier\Webservice\Builder\Entity\AddressBuilder: class extends Polkurier\Webservice\Builder\AbstractBuilder
@@ -347,6 +350,19 @@ Polkurier\Webservice\Builder\Request\Ticket\GetTicketsMessageBuilder::setPage(pa
 Polkurier\Webservice\Builder\Request\Ticket\GetTicketsMessageBuilder::setPageSize(pageSize: ?int): static
 Polkurier\Webservice\Builder\Request\Ticket\GetTicketsMessageBuilder::setSearchQuery(searchQuery: ?string): static
 Polkurier\Webservice\Config: readonly class implements Polkurier\Webservice\Api\ConfigInterface
+Polkurier\Webservice\Config::$apiTimeout: protected readonly int
+Polkurier\Webservice\Config::$apiUrl: protected readonly ?string
+Polkurier\Webservice\Config::$authorization: protected readonly Polkurier\Webservice\Dto\Request\AuthorizationMessage
+Polkurier\Webservice\Config::$logFiles: protected readonly bool
+Polkurier\Webservice\Config::$logFilesDirectory: protected readonly ?string
+Polkurier\Webservice\Config::$logPersonalData: protected readonly bool
+Polkurier\Webservice\Config::$logSensitiveData: protected readonly bool
+Polkurier\Webservice\Config::$loggingEnabled: protected readonly bool
+Polkurier\Webservice\Config::$methodsToLog: protected readonly array
+Polkurier\Webservice\Config::$platform: protected readonly string
+Polkurier\Webservice\Config::$platformVersion: protected readonly string
+Polkurier\Webservice\Config::$sandbox: protected readonly bool
+Polkurier\Webservice\Config::$validatePayloads: protected readonly bool
 Polkurier\Webservice\Config::API_URL = 'https://api.polkurier.pl'
 Polkurier\Webservice\Config::LOG_FILES_DIRECTORY = 'polkurier-log-files'
 Polkurier\Webservice\Config::SANDBOX_API_URL = 'https://api-sandbox.polkurier.pl'
@@ -366,6 +382,7 @@ Polkurier\Webservice\Config::isPersonalDataLoggingEnabled(): bool
 Polkurier\Webservice\Config::isSandbox(): bool
 Polkurier\Webservice\Config::isSensitiveDataLoggingEnabled(): bool
 Polkurier\Webservice\ConfigProvider: readonly class implements Polkurier\Webservice\Api\ConfigProviderInterface
+Polkurier\Webservice\ConfigProvider::$config: protected readonly Polkurier\Webservice\Api\ConfigInterface
 Polkurier\Webservice\ConfigProvider::__construct(config: Polkurier\Webservice\Api\ConfigInterface)
 Polkurier\Webservice\ConfigProvider::getConfig(): Polkurier\Webservice\Api\ConfigInterface
 Polkurier\Webservice\Dto\Request\Account\AcceptRegulationsMessage: final readonly class implements Polkurier\Webservice\Api\MessageInterface
@@ -1304,8 +1321,6 @@ Polkurier\Webservice\Dto\Response\Invoice\InvoiceSummaryListMessage::FIELD_FILEN
 Polkurier\Webservice\Dto\Response\Invoice\InvoiceSummaryListMessage::FIELD_FILE_TYPE = 'type'
 Polkurier\Webservice\Dto\Response\Invoice\InvoiceSummaryListMessage::__construct(file: string = '', filename: string = '', fileType: string = '', rawResponse: ?string = null)
 Polkurier\Webservice\Dto\Response\Invoice\InvoiceSummaryListMessage::getRawResponse(): ?string
-Polkurier\Webservice\Dto\Response\KeepsRawResponseTrait: trait
-Polkurier\Webservice\Dto\Response\KeepsRawResponseTrait::getRawResponse(): ?string
 Polkurier\Webservice\Dto\Response\KnowledgeBase\KnowledgeBaseArticleMessage: final readonly class implements Polkurier\Webservice\Api\MessageInterface, Polkurier\Webservice\Api\ParsedResponseInterface
 Polkurier\Webservice\Dto\Response\KnowledgeBase\KnowledgeBaseArticleMessage::$content: readonly string
 Polkurier\Webservice\Dto\Response\KnowledgeBase\KnowledgeBaseArticleMessage::$files: readonly array
@@ -2604,6 +2619,7 @@ Polkurier\Webservice\Exception\MalformedResponseException::getResponse(): Psr\Ht
 Polkurier\Webservice\Exception\MalformedResponseException::static makeForUnexpectedPayload(response: Psr\Http\Message\ResponseInterface, apiMethod: string, expected: string, actual: mixed): Polkurier\Webservice\Exception\MalformedResponseException
 Polkurier\Webservice\Exception\MalformedResponseException::static makeForUnreadableBody(response: Psr\Http\Message\ResponseInterface, cause: Polkurier\Webservice\Exception\InvalidArgumentException): Polkurier\Webservice\Exception\MalformedResponseException
 Polkurier\Webservice\Exception\TransientException: class extends Polkurier\Webservice\Exception\WebserviceException implements Stringable, Throwable
+Polkurier\Webservice\Exception\TransientException::ERROR_CODES = ["TOO_MANY_REQUESTS","MAINTENANCE_MODE","INTERNAL_SERVER_ERROR"]
 Polkurier\Webservice\Exception\TransientException::static isTransientCode(code: string): bool
 Polkurier\Webservice\Exception\TransientException::static isTransientStatus(status: int): bool
 Polkurier\Webservice\Exception\ValidationException: class extends Polkurier\Webservice\Exception\InvalidArgumentException implements Stringable, Throwable
@@ -2650,6 +2666,10 @@ Polkurier\Webservice\Serializer\ResponseDrift::$type: readonly Polkurier\Webserv
 Polkurier\Webservice\Serializer\ResponseDrift::$value: readonly mixed
 Polkurier\Webservice\Serializer\ResponseDrift::__construct(type: Polkurier\Webservice\Enum\Serializer\ResponseDriftTypeEnum, path: string, value: mixed = null, expected: ?string = null)
 Polkurier\Webservice\Serializer\SerializerConfig: readonly class implements Polkurier\Webservice\Api\SerializerConfigInterface
+Polkurier\Webservice\Serializer\SerializerConfig::$jsonEncodeOptions: protected readonly int
+Polkurier\Webservice\Serializer\SerializerConfig::$metadataCache: protected readonly ?Psr\Cache\CacheItemPoolInterface
+Polkurier\Webservice\Serializer\SerializerConfig::$strictResponses: protected readonly bool
+Polkurier\Webservice\Serializer\SerializerConfig::$timezone: protected readonly ?DateTimeZone
 Polkurier\Webservice\Serializer\SerializerConfig::DEFAULT_JSON_OPTIONS = 1344
 Polkurier\Webservice\Serializer\SerializerConfig::__construct(metadataCache: ?Psr\Cache\CacheItemPoolInterface = null, jsonEncodeOptions: int = self::DEFAULT_JSON_OPTIONS, timezone: ?DateTimeZone = null, strictResponses: bool = false)
 Polkurier\Webservice\Serializer\SerializerConfig::getJsonEncodeOptions(): int
@@ -2665,7 +2685,13 @@ Polkurier\Webservice\Testing\RecordingClient::readLastPayload(): array
 Polkurier\Webservice\Testing\RecordingClient::sendRequest(request: Psr\Http\Message\RequestInterface): Psr\Http\Message\ResponseInterface
 Polkurier\Webservice\Testing\RecordingClient::willAnswerWith(body: string, status: ?int = null): void
 Polkurier\Webservice\Validator\AttributeValidator: class implements Polkurier\Webservice\Api\Validation\ValidatorInterface
+Polkurier\Webservice\Validator\AttributeValidator::$declared: protected array
 Polkurier\Webservice\Validator\AttributeValidator::collect(message: object, violations: Polkurier\Webservice\Validator\ViolationPool): void
+Polkurier\Webservice\Validator\AttributeValidator::protected collectFields(message: object, violations: Polkurier\Webservice\Validator\ViolationPool): void
+Polkurier\Webservice\Validator\AttributeValidator::protected collectNested(value: mixed, field: string, violations: Polkurier\Webservice\Validator\ViolationPool): void
+Polkurier\Webservice\Validator\AttributeValidator::protected static checkNamedProperties(class: string, rules: array): void
+Polkurier\Webservice\Validator\AttributeValidator::protected static runDeclared(validator: string, message: object, violations: Polkurier\Webservice\Validator\ViolationPool): void
+Polkurier\Webservice\Validator\AttributeValidator::protected static walksInto(value: mixed): bool
 Polkurier\Webservice\Validator\AttributeValidator::validate(data: Polkurier\Webservice\Api\MessageInterface): void
 Polkurier\Webservice\Validator\DefaultValidatorRegistryFactory: class
 Polkurier\Webservice\Validator\DefaultValidatorRegistryFactory::static create(): Polkurier\Webservice\Validator\ValidatorRegistry
@@ -2677,6 +2703,8 @@ Polkurier\Webservice\Validator\RuleFailure::$message: readonly string
 Polkurier\Webservice\Validator\RuleFailure::$parameters: readonly array
 Polkurier\Webservice\Validator\RuleFailure::__construct(code: Polkurier\Webservice\Enum\Validator\ValidationErrorCodeEnum, message: string, parameters: array = [])
 Polkurier\Webservice\Validator\ValidatorRegistry: class implements Polkurier\Webservice\Api\Validation\ValidatorInterface
+Polkurier\Webservice\Validator\ValidatorRegistry::$validators: protected array
+Polkurier\Webservice\Validator\ValidatorRegistry::protected readValidators(data: Polkurier\Webservice\Api\MessageInterface): array
 Polkurier\Webservice\Validator\ValidatorRegistry::register(messageClass: string, validator: Polkurier\Webservice\Api\Validation\ValidatorInterface): static
 Polkurier\Webservice\Validator\ValidatorRegistry::validate(data: Polkurier\Webservice\Api\MessageInterface): void
 Polkurier\Webservice\Validator\Violation: final readonly class
@@ -2686,10 +2714,10 @@ Polkurier\Webservice\Validator\Violation::$parameters: readonly array
 Polkurier\Webservice\Validator\Violation::$path: readonly string
 Polkurier\Webservice\Validator\Violation::__construct(path: string, code: Polkurier\Webservice\Enum\Validator\ValidationErrorCodeEnum, message: string, parameters: array = [])
 Polkurier\Webservice\Webhook\OrderReader: readonly class implements Polkurier\Webservice\Api\Webhook\OrderReaderInterface
-Polkurier\Webservice\Webhook\OrderReader::MAX_DEPTH = 32
-Polkurier\Webservice\Webhook\OrderReader::MAX_FIELDS = 20000
+Polkurier\Webservice\Webhook\OrderReader::$serializerProvider: protected readonly Polkurier\Webservice\Serializer\SerializerProvider
 Polkurier\Webservice\Webhook\OrderReader::__construct(serializerConfig: ?Polkurier\Webservice\Api\SerializerConfigInterface = null)
 Polkurier\Webservice\Webhook\OrderReader::isAuthentic(body: string, secret: string): bool
+Polkurier\Webservice\Webhook\OrderReader::protected decode(body: string): array
 Polkurier\Webservice\Webhook\OrderReader::read(body: string): Polkurier\Webservice\Webhook\ReadEvent
 Polkurier\Webservice\Webhook\ReadEvent: final readonly class
 Polkurier\Webservice\Webhook\ReadEvent::$drift: readonly array

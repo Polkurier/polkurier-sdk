@@ -13,7 +13,7 @@ use Symfony\Component\Serializer\Attribute as Serializer;
 /**
  * One topic a support ticket or a contact form can be raised under.
  *
- * Topics form a tree through the parent id. A topic can link to help articles, which you can show
+ * Topics form a tree through the parent id. A topic can link to help articles, which can be shown
  * before the customer opens a ticket.
  *
  * @api

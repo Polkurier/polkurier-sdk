@@ -9,14 +9,14 @@ namespace Polkurier\Webservice\Dto\Response\Invoice;
 
 use Polkurier\Webservice\Api\MessageInterface;
 use Polkurier\Webservice\Api\ParsedResponseInterface;
-use Polkurier\Webservice\Dto\Response\KeepsRawResponseTrait;
 use Polkurier\Webservice\Serializer\Attribute\Base64;
+use Polkurier\Webservice\Serializer\KeepsRawResponseTrait;
 use Symfony\Component\Serializer\Attribute as Serializer;
 
 /**
  * An invoice document as the API returns it.
  *
- * The filename is the one the API suggests, and you can use it as-is in a download header.
+ * The filename is the one the API suggests, usable as-is in a download header.
  *
  * @api
  */

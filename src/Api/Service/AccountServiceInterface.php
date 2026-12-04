@@ -60,8 +60,8 @@ interface AccountServiceInterface
      * see {@see \Polkurier\Webservice\Api\Service\AccountVerificationServiceInterface}. `pin_locks`
      * says which operations take the security PIN instead of a two-factor code.
      *
-     * Balances are in PLN. The money box has 3 of them: the total held, the part you can withdraw
-     * now, and the part already committed to a payout.
+     * Balances are in PLN. The money box has 3 of them: the total held, the part available to
+     * withdraw now, and the part already committed to a payout.
      *
      * `is_new_regulations` is true in one response per version of the terms of service the account
      * hasn't accepted: the call that reports it also marks the notice as shown, and later calls answer
@@ -143,7 +143,7 @@ interface AccountServiceInterface
     /**
      * Changes the account's order-form defaults.
      *
-     * Only the fields you send are changed. A sender address id that names none of the account's
+     * Only the fields sent are changed. A sender address id that names none of the account's
      * senders is ignored. `default_sender_point` takes InPost locker, Pocztex point, DPD point and
      * UPS Access Point codes; the InPost codes share one point, as do the Pocztex and the UPS ones.
      * Other codes are ignored.
@@ -302,8 +302,8 @@ interface AccountServiceInterface
      *
      * The legal form is required on the billing address. Send it only for that one.
      *
-     * Instead of filling in the correspondence or contact address, you can mark it as the same as
-     * the billing one.
+     * The correspondence or contact address can be marked as the same as the billing one instead of
+     * being filled in.
      *
      * Endpoint: `save_payer_address`
      *
@@ -499,8 +499,8 @@ interface AccountServiceInterface
     /**
      * Fetches the terms of service or the privacy policy.
      *
-     * The only method here that needs no credentials, so you can show the terms during registration,
-     * before an account exists. The SDK sends no credentials for this call.
+     * The only method here that needs no credentials, so the terms can be shown during
+     * registration, before an account exists. The SDK sends no credentials for this call.
      *
      * The content is an HTML fragment in Polish, ready to embed in a page.
      *
@@ -634,7 +634,7 @@ interface AccountServiceInterface
      * The SDK checks before sending that the number holds at least 9 digits, what a Polish
      * mobile has. A number the API rejects comes back with an error on the `number` field.
      *
-     * Adding a number needs no confirmation, but making it the default does. You need a verified
+     * Adding a number needs no confirmation, but making it the default does: it takes a verified
      * two-factor token registered under CHANGE_DEFAULT_PHONE_NUMBER, because future two-factor codes
      * go to the default number. The default must be a Polish mobile number.
      *

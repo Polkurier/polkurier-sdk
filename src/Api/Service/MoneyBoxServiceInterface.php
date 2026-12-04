@@ -34,7 +34,7 @@ use Polkurier\Webservice\Exception\WebserviceException;
  * forbidden. The usual order is getMoneyBoxConfig() to see how the account is set up, calculatePayoutFee()
  * for a quote, then createPayout().
  *
- * createPayout() moves money and is not idempotent. Read its notes before you add a retry.
+ * createPayout() moves money and is not idempotent. Read its notes before adding a retry.
  *
  * Errors come back with HTTP 200 and `status: "error"`, so check the envelope, not the HTTP status.
  * `status_code` and `error_code` are both optional: an error may have both, one or neither. The SDK
@@ -96,8 +96,8 @@ interface MoneyBoxServiceInterface
     /**
      * Quotes what a payout would cost, without requesting one.
      *
-     * Nothing is created or reserved. If you send the same orders and payout type you plan to use,
-     * the quote is the fee that will apply.
+     * Nothing is created or reserved. Sent with the orders and payout type the payout will use, the
+     * quote is the fee that will apply.
      *
      * Call it even when the fee looks predictable. Only this response reports the free payout
      * counters.
@@ -266,7 +266,7 @@ interface MoneyBoxServiceInterface
     /**
      * Cancels a payout that has not yet been sent.
      *
-     * You can only cancel while the payout's `is_cancellable` flag is true. It turns false once any
+     * Cancelling works only while the payout's `is_cancellable` flag is true. It turns false once any
      * part of the payout is on its way or paid, and once its fee is paid other than on an invoice. A
      * cancel attempt then fails with the reason. Check the flag first.
      *

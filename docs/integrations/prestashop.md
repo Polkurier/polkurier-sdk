@@ -73,7 +73,7 @@ class Polkurier extends Module
         $this->name = 'polkurier';
         $this->tab = 'shipping_logistics';
         $this->version = '1.0.0';
-        $this->author = 'Your company';
+        $this->author = 'Vendor name';
         $this->need_instance = 0;
         $this->ps_versions_compliancy = ['min' => '9.0.0', 'max' => _PS_VERSION_];
         $this->bootstrap = true;
@@ -127,7 +127,7 @@ class Polkurier extends Module
 ```
 
 [`UtilsServiceInterface::testAuthApi()`](../../src/Api/Service/UtilsServiceInterface.php) takes the credentials as an argument and ignores the configured ones. In a
-settings form, that lets you check what the merchant just typed before you rely on it.
+settings form, which checks what the merchant just typed before it is relied on.
 
 > PrestaShop stores `Configuration` values in plain text. A token encrypted before it is stored
 > (e.g. with [`sodium_crypto_secretbox()`](https://www.php.net/manual/en/function.sodium-crypto-secretbox.php) and a key kept outside the database) can be decrypted in the
@@ -361,7 +361,7 @@ $carrier->need_range = true;
 $carrier->add();
 ```
 
-PrestaShop calls [`CarrierModule::getOrderShippingCost()`](https://github.com/PrestaShop/PrestaShop/blob/8.2.x/classes/module/CarrierModule.php) on every cart change. If you call [`OrdersServiceInterface::orderValuation()`](../../src/Api/Service/OrdersServiceInterface.php) from
+PrestaShop calls [`CarrierModule::getOrderShippingCost()`](https://github.com/PrestaShop/PrestaShop/blob/8.2.x/classes/module/CarrierModule.php) on every cart change. Calling [`OrdersServiceInterface::orderValuation()`](../../src/Api/Service/OrdersServiceInterface.php) from
 there, every cart update waits on a third-party request, and the shop feels slow. The example prices
 from a table, and the real quote comes when the merchant dispatches the order.
 
@@ -428,5 +428,5 @@ new Config(
 );
 ```
 
-This logs full request and response bodies. The token and personal data are hidden unless you
-allow them, but the bodies still describe your orders.
+This logs full request and response bodies. The token and personal data are hidden unless that is
+allowed, but the bodies still describe the merchant's orders.

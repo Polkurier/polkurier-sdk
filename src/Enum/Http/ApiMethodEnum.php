@@ -127,5 +127,4 @@ enum ApiMethodEnum: string implements ApiMethodInterface
     case CalculateMoneyBoxPayoutFee = 'calculate_money_box_payout_fee';
     case GetMoneyBoxConfig = 'get_money_box_config';
     case GetMoneyBoxPayouts = 'get_money_box_payouts';
-
 }

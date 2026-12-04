@@ -19,8 +19,8 @@ use Polkurier\Webservice\Test\Support\Sample;
 use Polkurier\Webservice\Test\Support\SourceClasses;
 
 /**
- * Entities are the records Polkurier stores. You can keep your own copies, subclass them with
- * columns of your own, and change them through setters.
+ * Entities are the records Polkurier stores. They can be copied, subclassed with further
+ * columns, and changed through setters.
  */
 #[CoversNothing]
 final class EntityTest extends TestCase

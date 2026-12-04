@@ -18,8 +18,8 @@ use Symfony\Component\Serializer\Attribute as Serializer;
 /**
  * Checks whether a discount coupon applies.
  *
- * With only the code, the API says whether the coupon is valid for the account. If you also send
- * the carrier, shipment type and parcels, it also says whether the coupon applies to that order.
+ * With only the code, the API says whether the coupon is valid for the account. Sent with the
+ * carrier, shipment type and parcels, it also says whether the coupon applies to that order.
  * Coupons can be restricted by carrier, shipment type and parcel size or weight.
  *
  * Send all 3 order fields or none. A carrier without parcels, for example, is an error.

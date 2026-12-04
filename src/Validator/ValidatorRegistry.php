@@ -20,13 +20,15 @@ use Polkurier\Webservice\Exception\ValidationException;
  * every call that carries one.
  *
  * The registry is a validator itself, so the services only depend on {@see ValidatorInterface}.
- * You can pass a completely different implementation instead.
+ * A completely different implementation can be passed instead.
  *
  * Failures from all matching validators are collected and thrown together in one exception. Each
  * validator throws on its own, so otherwise a payload with a malformed field and an invalid field
  * combination would only report the first problem.
  *
  * A message with no registered validator passes.
+ *
+ * @todo 3.0.0 drop @api, see docs/changelog/planned.md
  *
  * @api
  */

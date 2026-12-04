@@ -7,7 +7,7 @@ Building the client
 | Route | Use when | Where |
 |-------|----------|-------|
 | [`new PolkurierWebservice(new Config(…))`](../src/PolkurierWebservice.php) | Scripts, cron, small applications | [Getting started](getting-started.md) |
-| Facade with substituted collaborators | Your own HTTP client, validator or serializer settings | [Architecture](architecture.md#extension-points) |
+| Facade with substituted collaborators | A different HTTP client, validator or serializer settings | [Architecture](architecture.md#extension-points) |
 | Facade with `services: [Foo::class => $bar]` | One service needs to behave differently | [Architecture](architecture.md#substituting-a-service) |
 | Wiring a service by hand, no facade | A container is doing the wiring | [Architecture](architecture.md#not-using-the-facade-at-all) |
 
@@ -17,8 +17,8 @@ Supplying configuration
 | Route | Use when | Where |
 |-------|----------|-------|
 | A [`Config`](../src/Config.php) object | The values are known at wiring time | [Configuration](configuration.md#config) |
-| Your own [`ConfigInterface`](../src/Api/ConfigInterface.php) | The values come from a settings store or parameter bag | [Configuration](configuration.md) |
-| Your own [`ConfigProviderInterface`](../src/Api/ConfigProviderInterface.php) | The values are not known until the call (per tenant, shop or channel) | [Configuration](configuration.md#per-tenant-credentials) |
+| A separate [`ConfigInterface`](../src/Api/ConfigInterface.php) | The values come from a settings store or parameter bag | [Configuration](configuration.md) |
+| A separate [`ConfigProviderInterface`](../src/Api/ConfigProviderInterface.php) | The values are not known until the call (per tenant, shop or channel) | [Configuration](configuration.md#per-tenant-credentials) |
 | A client per tenant, sharing one serializer | Workers where the provider can't tell the current tenant | [Configuration](configuration.md#sharing-a-serializer-across-clients) |
 
 Choosing an endpoint
@@ -37,7 +37,7 @@ Building a request payload
 |-------|----------|-------|
 | The constructor, named arguments | Every value is to hand | [Messages](messages.md#three-ways-to-build-one) |
 | A [builder](builders.md) | Fields are conditional, or assembled across steps |
-| `new Message(...$array)` | Input is already an associative array you have validated | [Messages](messages.md#three-ways-to-build-one) |
+| `new Message(...$array)` | Input is already a validated associative array | [Messages](messages.md#three-ways-to-build-one) |
 | Subclassing an order, address or another stored record | The API grew a field the SDK has not caught up with | [Messages](messages.md#extending-a-message) |
 
 All 4 go through the same validation at the same point.
@@ -86,7 +86,7 @@ Support
 
 | Route | Use for |
 |-------|---------|
-| [`TicketsServiceInterface::createTicket()`](../src/Api/Service/TicketsServiceInterface.php) + [`TicketsServiceInterface::getTicketMessages()`](../src/Api/Service/TicketsServiceInterface.php) | A conversation you own and can poll |
+| [`TicketsServiceInterface::createTicket()`](../src/Api/Service/TicketsServiceInterface.php) + [`TicketsServiceInterface::getTicketMessages()`](../src/Api/Service/TicketsServiceInterface.php) | A conversation the account owns and can poll |
 | [`TicketsServiceInterface::getContactForm()`](../src/Api/Service/TicketsServiceInterface.php) + [`TicketsServiceInterface::saveContactForm()`](../src/Api/Service/TicketsServiceInterface.php) | A submission whose fields the API defines |
 
 Knowledge base
@@ -94,13 +94,13 @@ Knowledge base
 
 | Route | Use when |
 |-------|----------|
-| [`KnowledgeBaseServiceInterface::getIndex()`](../src/Api/Service/KnowledgeBaseServiceInterface.php) | You want everything, and will filter locally. Cacheable. |
+| [`KnowledgeBaseServiceInterface::getIndex()`](../src/Api/Service/KnowledgeBaseServiceInterface.php) | Everything at once, filtered locally. Cacheable. |
 | [`KnowledgeBaseServiceInterface::search()`](../src/Api/Service/KnowledgeBaseServiceInterface.php) | The customer is typing. |
 
 Invoices
 --------
 
-| Route | Gives you |
+| Route | What it gives |
 |-------|-----------|
 | [`InvoicesServiceInterface::getInvoicePdf()`](../src/Api/Service/InvoicesServiceInterface.php) | The document, for filing |
 | [`InvoicesServiceInterface::getInvoiceSummaryList()`](../src/Api/Service/InvoicesServiceInterface.php) | The itemised summary, as a PDF or a CSV file, for reconciling line by line |
@@ -122,8 +122,8 @@ Changing what gets validated
 | Route | Takes away |
 |-------|-----------|
 | `validatePayloads: false` | Everything |
-| Register an extra validator on the registry | Nothing. Adds your own |
-| Declare rules on your own message subclass | Nothing. Adds your own |
+| Register an extra validator on the registry | Nothing. Adds further rules |
+| Declare rules on a message subclass | Nothing. Adds further rules |
 | Implement [`ValidatorInterface`](../src/Api/Validation/ValidatorInterface.php) | Everything the SDK had |
 
 [Validation](validation.md#changing-the-rules) describes each of them.
@@ -131,7 +131,7 @@ Changing what gets validated
 Reading a rejection
 -------------------
 
-| Route | Gives you |
+| Route | What it gives |
 |-------|-----------|
 | [`ValidationException::getValidationErrors()`](../src/Exception/ValidationException.php) | Everything, keyed by wire field name |
 | [`ValidationException::getFieldErrors($field)`](../src/Exception/ValidationException.php) | One field |
@@ -146,7 +146,7 @@ Changing how requests are made
 | [`ClientFactoryInterface`](../src/Api/Http/ClientFactoryInterface.php) | The HTTP client (any PSR-18 client) |
 | [`Api\SerializerConfigInterface`](../src/Api/SerializerConfigInterface.php), or the [`SerializerConfig`](../src/Serializer/SerializerConfig.php) that implements it | Caching, JSON flags, timezone, strictness |
 | Subclassing a service | One method, at the risk of changes in any release |
-| `services: [...]` with your own implementation | One service entirely |
+| `services: [...]` with a separate implementation | One service entirely |
 
 See [Architecture: extension points](architecture.md#extension-points).
 
@@ -155,9 +155,9 @@ The serializer is not on this list: it applies the quirks sending and reading de
 SDK guarantees it instead of offering it as a seam
 ([Serialization](serialization.md#configuring-the-serializer)). [`PolkurierWebservice::serializer()`](../src/PolkurierWebservice.php) hands
 it out as an [`Api\SerializerInterface`](../src/Api/SerializerInterface.php), to write a payload or read a stored body with
-([Serialization: using the serializer yourself](serialization.md#using-the-serializer-yourself)).
-[`RequestFactoryInterface`](../src/Http/Request/RequestFactoryInterface.php) and [`ResponseFactoryInterface`](../src/Http/Response/ResponseFactoryInterface.php) are arguments of the services, so you
-replace them where you wire a service by hand
+([Serialization: using the serializer directly](serialization.md#using-the-serializer-directly)).
+[`RequestFactoryInterface`](../src/Http/Request/RequestFactoryInterface.php) and [`ResponseFactoryInterface`](../src/Http/Response/ResponseFactoryInterface.php) are arguments of the services, so they
+are replaced where a service is wired by hand
 ([Architecture: not using the facade at all](architecture.md#not-using-the-facade-at-all)), and a release may change them.
 
 Logging
@@ -176,8 +176,8 @@ Testing
 | Seam | Use when |
 |------|----------|
 | Inject `Api\Service\*Interface` and mock it | Most unit tests |
-| `services: [Foo::class => $mock]` | Testing your flow through the facade |
-| Replace [`ClientFactoryInterface`](../src/Api/Http/ClientFactoryInterface.php) | Testing that you talk to the API correctly |
+| `services: [Foo::class => $mock]` | Testing a flow through the facade |
+| Replace [`ClientFactoryInterface`](../src/Api/Http/ClientFactoryInterface.php) | Testing that the API is called correctly |
 | [`AttributeValidator`](../src/Validator/AttributeValidator.php) on its own | Testing a payload, with no client at all |
 | [`PolkurierWebservice::serializer()`](../src/PolkurierWebservice.php) | Asserting what a call would write, or reading a recorded body |
 | The live API with `strictResponses: true` | Catching a response that has changed |

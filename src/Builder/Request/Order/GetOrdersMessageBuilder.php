@@ -15,7 +15,7 @@ use Polkurier\Webservice\Exception\InvalidArgumentException;
 /**
  * Assembles the filters for the order list.
  *
- * Every filter is optional. Set only the ones you need.
+ * Every filter is optional. Set only the ones needed.
  *
  * @api
  */
@@ -134,8 +134,8 @@ class GetOrdersMessageBuilder extends AbstractBuilder
     }
 
     /**
-     * Lists only the order with this id of yours, exact match. Needs externalApplicationId() as
-     * well, and the SDK refuses it without one.
+     * Lists only the order with this external id, exact match. Needs
+     * {@see self::setExternalApplicationId()} as well, and the SDK refuses it without one.
      *
      * @param string|null $externalOrderId
      *

@@ -21,9 +21,9 @@ use Polkurier\Webservice\Exception\WebserviceException;
  * Identity verification for the account.
  *
  * `get_account_info` reports an account that has to be verified as
- * `require_agreement_verification`. An external provider runs the verification: you register an
- * attempt and get a token back, the customer completes the provider's flow with that token, and you
- * read the outcome back here.
+ * `require_agreement_verification`. An external provider runs the verification: registering an
+ * attempt here returns a token, the customer completes the provider's flow with that token, and the
+ * outcome is read back here.
  *
  * Errors come back with HTTP 200 and `status: "error"`, so check the envelope, not the HTTP status.
  * `status_code` and `error_code` are both optional: an error may have both, one or neither. The SDK
@@ -42,8 +42,8 @@ interface AccountVerificationServiceInterface
      * The provider's flow needs the access token, and only this response contains it. A token stays
      * valid for up to three hours; calling again after that returns a new one.
      *
-     * You can pass an order number to tie the verification to a shipment. Without one, a general
-     * account verification starts.
+     * An order number ties the verification to a shipment. Without one, a general account
+     * verification starts.
      *
      * Endpoint: `register_account_verification`
      *

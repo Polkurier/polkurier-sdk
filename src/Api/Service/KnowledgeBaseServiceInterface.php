@@ -22,7 +22,7 @@ use Polkurier\Webservice\Exception\WebserviceException;
 /**
  * Help articles from the Polkurier knowledge base.
  *
- * All content is in Polish. Article bodies are HTML fragments you can embed.
+ * All content is in Polish. Article bodies are HTML fragments ready to embed.
  *
  * Errors come back with HTTP 200 and `status: "error"`, so check the envelope, not the HTTP status.
  * `status_code` and `error_code` are both optional: an error may have both, one or neither. The SDK

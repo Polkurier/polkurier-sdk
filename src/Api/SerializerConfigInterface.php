@@ -25,7 +25,7 @@ interface SerializerConfigInterface
      * Reading the attributes of around 150 classes is the slowest part of start-up, and the result
      * doesn't change until the code does. Pass a pool for a long-running worker or a warmed web
      * process. A short CLI script that makes one call gains nothing from it, and while editing the
-     * classes you want the metadata rebuilt every time.
+     * classes the metadata is better rebuilt every time.
      *
      * @return CacheItemPoolInterface|null
      */

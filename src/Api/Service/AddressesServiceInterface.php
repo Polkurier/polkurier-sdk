@@ -21,8 +21,8 @@ use Polkurier\Webservice\Exception\WebserviceException;
 /**
  * The account's address book.
  *
- * Saved addresses save you re-entering the same senders and recipients. An order doesn't have to
- * reference one: it takes the full address inline, so you can ship without using this service.
+ * Saved addresses avoid re-entering the same senders and recipients. An order doesn't have to
+ * reference one: it takes the full address inline, so shipping works without this service.
  *
  * Errors come back with HTTP 200 and `status: "error"`, so check the envelope, not the HTTP status.
  * `status_code` and `error_code` are both optional: an error may have both, one or neither:
@@ -42,8 +42,8 @@ interface AddressesServiceInterface
     /**
      * Lists saved addresses.
      *
-     * Without a `type` filter you get one list with senders first, then recipients. An address saved
-     * under both roles appears twice, with two different ids.
+     * Without a `type` filter the answer is one list with senders first, then recipients. An address
+     * saved under both roles appears twice, with two different ids.
      *
      * Senders include the alternative return addresses, marked `is_cover_address`. A sub-account
      * that shares the main account's address book also gets the main account's recipients, marked
@@ -108,10 +108,11 @@ interface AddressesServiceInterface
      * Creates an address, or updates the one the message's id names.
      *
      * The role is required. An unknown country code is rejected. The province is a region id from
-     * getSupportedCountries(); an unlisted one is saved empty. Poland has no regions.
+     * {@see \Polkurier\Webservice\Api\Service\CourierServiceInterface::getSupportedCountries()};
+     * an unlisted one is saved empty. Poland has no regions.
      *
      * House and flat numbers don't round-trip as separate fields, so the response may split them
-     * differently from your request. Read the stored values from the response.
+     * differently from the request. Read the stored values from the response.
      *
      * A pickup point is for recipients only; `default` is for senders only and makes this the
      * preselected sender, or the preselected alternative return address.
@@ -185,7 +186,7 @@ interface AddressesServiceInterface
      * Deletes one address-book entry.
      *
      * The role is part of the address's identity. If an address is saved under both roles, only the
-     * entry for the role you name is removed.
+     * entry for the role named is removed.
      *
      * Deletion is permanent. A sub-account that shares the main account's address book can delete
      * the main account's recipients.

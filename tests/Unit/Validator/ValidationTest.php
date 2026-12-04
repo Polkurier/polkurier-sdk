@@ -612,7 +612,6 @@ final class ValidationTest extends TestCase
         }
     }
 
-
     /**
      * The page size limit of a paged endpoint, and one report per field when a value is too small.
      *

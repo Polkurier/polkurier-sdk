@@ -2,13 +2,13 @@ Messages and models
 ===================
 
 Records Polkurier stores, such as addresses, bank accounts, pack templates and orders, are under
-[`Entity`](../src/Entity/), one class per record: what you send and what you read back. Everything else you send
-is under [`Dto\Request`](../src/Dto/Request/), and everything else you get back under [`Dto\Response`](../src/Dto/Response/). They hold payload classes only.
+[`Entity`](../src/Entity/), one class per record: what is sent and what is read back. Everything else sent
+is under [`Dto\Request`](../src/Dto/Request/), and everything else that comes back under [`Dto\Response`](../src/Dto/Response/). They hold payload classes only.
 
 Requests
 --------
 
-A request payload (a **message**) implements [`Api\MessageInterface`](../src/Api/MessageInterface.php). You construct it with named
+A request payload (a **message**) implements [`Api\MessageInterface`](../src/Api/MessageInterface.php). It is constructed with named
 arguments:
 
 ```php
@@ -23,12 +23,12 @@ $search = new GetPointMessage(
 
 A DTO under [`Dto`](../src/Dto/) is `final readonly` with public properties, so it can't change between being
 validated and being serialized. A record under [`Entity`](../src/Entity/) has a getter and a setter per field, each
-setter returning `static`, so one you read back can be changed and sent again.
+setter returning `static`, so one read back can be changed and sent again.
 
 ### Three ways to build one
 
-**1. The constructor, with named arguments.** This is the default and works best when you have
-every value up front. You can skip optional parameters in any order.
+**1. The constructor, with named arguments.** This is the default and works best with every value
+up front. Optional parameters can be skipped in any order.
 
 **2. A [builder](builders.md).** The 24 larger payloads have one. It suits a payload put together
 over several steps, or one with many conditional fields:
@@ -45,7 +45,7 @@ if ($query !== null) {
 $points = $client->courier()->findCourierPoints($search->build());
 ```
 
-**3. Spreading an array into named arguments.** Useful when your input is already an associative
+**3. Spreading an array into named arguments.** Useful when the input is already an associative
 array, e.g. a form submission or a queue payload:
 
 ```php
@@ -56,7 +56,7 @@ PHP matches string keys to parameter names, and a key with no matching parameter
 `Error` instead of being ignored, so this suits input that has already been checked. Messages have
 no `fromArray()`. A JSON payload keyed by the API's wire names is read by
 [`SerializerInterface::decode()`](../src/Api/SerializerInterface.php) instead
-([Serialization](serialization.md#using-the-serializer-yourself)).
+([Serialization](serialization.md#using-the-serializer-directly)).
 
 ### Extending a message
 
@@ -68,7 +68,7 @@ request and response classes are abstract bases the SDK's own messages extend â€
 [`Dto\Request\Account\PinMessage`](../src/Dto/Request/Account/PinMessage.php), [`Dto\Request\Courier\PickupQueryMessage`](../src/Dto/Request/Courier/PickupQueryMessage.php) and
 [`Dto\Request\Order\OrderIdMessage`](../src/Dto/Request/Order/OrderIdMessage.php) â€” and [`AuthorizationMessage`](../src/Dto/Request/AuthorizationMessage.php) carries credentials of
 another kind in a subclass. Every other request and response class is `final`. If the API has a
-field the SDK doesn't support yet, you can add it to one of the open classes in a subclass. It
+field the SDK doesn't support yet, a subclass of one of the open classes can add it. It
 will serialize correctly as long as the new property has its own `#[SerializedName]`:
 
 ```php
@@ -96,15 +96,15 @@ class ExtendedOrder extends Order
 
 Class-level validation rules are inherited, so the parent's cross-field rules still apply.
 
-A setter for a nested record takes that record's class, so your subclass goes in unchanged and is
-kept as it is: [`Order::setSender()`](../src/Entity/Order.php) stores the [`Address`](../src/Entity/Order/Address.php) you give it.
+A setter for a nested record takes that record's class, so a subclass goes in unchanged and is
+kept as it is: [`Order::setSender()`](../src/Entity/Order.php) stores the [`Address`](../src/Entity/Order/Address.php) it is given.
 
 Responses
 ---------
 
 Response classes are built through their constructors. If a required field is missing from the
-reply, mapping fails straight away and the error names the field. You never get an object whose
-properties are unset, so a method that returns an [`Order`](../src/Entity/Order.php) always returns a complete one.
+reply, mapping fails straight away and the error names the field. No object with unset properties
+is ever returned, so a method that returns an [`Order`](../src/Entity/Order.php) always returns a complete one.
 
 Response DTOs are readonly too, with public properties. A record has setters, so it goes
 straight back: change the [`Address`](../src/Entity/Address.php) that [`AddressesServiceInterface::getAddresses()`](../src/Api/Service/AddressesServiceInterface.php) returned and
@@ -114,7 +114,7 @@ pass it to [`AddressesServiceInterface::saveAddress()`](../src/Api/Service/Addre
 
 Apart from a `bool` for calls that only acknowledge, responses come in four shapes:
 
-| Shape | Example | What you get |
+| Shape | Example | What comes back |
 |-------|---------|--------------|
 | One object | [`OrdersServiceInterface::createOrder()`](../src/Api/Service/OrdersServiceInterface.php) | [`CreatedOrderMessage`](../src/Dto/Response/Order/CreatedOrderMessage.php) |
 | A list | [`CourierServiceInterface::getAvailableCarriers()`](../src/Api/Service/CourierServiceInterface.php) | `Carrier[]`, possibly empty |
@@ -160,7 +160,7 @@ see [the raw response](#the-raw-response).
 
 An object a service method returns keeps the body of its response.
 [`ParsedResponseInterface::getRawResponse()`](../src/Api/ParsedResponseInterface.php) returns it byte for byte as the API sent it, before any parsing.
-When the SDK misreads or drops a value, decode the body yourself:
+When the SDK misreads or drops a value, decode the body directly:
 
 ```php
 $info = $client->system()->getSystemInfo();
@@ -177,7 +177,7 @@ same values from different responses aren't equal under `==`.
 One class per record
 --------------------
 
-A record Polkurier stores is one class, which you both fill in and read back: [`Address`](../src/Entity/Address.php),
+A record Polkurier stores is one class, which is both filled in and read back: [`Address`](../src/Entity/Address.php),
 [`BankAccount`](../src/Entity/BankAccount.php), [`PackTemplate`](../src/Entity/PackTemplate.php), [`PhoneNumber`](../src/Entity/PhoneNumber.php), and [`Order`](../src/Entity/Order.php) with its [`PackItem`](../src/Entity/Order/PackItem.php),
 [`Cod`](../src/Entity/Order/Cod.php), [`Pickup`](../src/Entity/Order/Pickup.php) and [`Address`](../src/Entity/Order/Address.php), which is also the cover address.
 
@@ -225,7 +225,7 @@ private ShipmentTypeEnum $shipmentType,
 ```
 
 Names like `codbankaccount`, `is_cover_address`, `shipmenttype` and `value_nett` never show up in
-your code. The wire names are inconsistent, and keeping them in an attribute means they can change
+calling code. The wire names are inconsistent, and keeping them in an attribute means they can change
 without a breaking release. [Serialization](serialization.md)
 explains how it works.
 
@@ -279,8 +279,8 @@ area:
 
 In a response, a value the SDK doesn't know reads as `null`, so every enum field in a response is
 nullable. In a list of enum values, unknown values are left out. A value added to the API after
-your SDK version was released then doesn't make the whole response unreadable. Requests stay strict:
-you can only send the cases the enum has.
+the SDK version was released then doesn't make the whole response unreadable. Requests stay strict:
+only the cases the enum has can be sent.
 
 After a call, [`PolkurierWebservice::getLastResponseDrift()`](../src/PolkurierWebservice.php) lists each such value, with its enum and
 where in the response it was, along with the response's other differences from the SDK (see
@@ -299,7 +299,7 @@ foreach ($client->getLastResponseDrift() as $drift) {
 $json = (string) $client->getLastResponse()?->getBody();
 ```
 
-With logging on, each unknown value is also logged as a warning, so you know the SDK needs
+With logging on, each unknown value is also logged as a warning, which says the SDK needs
 updating. See [serialization](serialization.md#responses-that-differ-from-the-sdk) for how it works.
 
 There are also three protocol-level enums under [`Enum\Http`](../src/Enum/Http/): [`ApiMethodEnum`](../src/Enum/Http/ApiMethodEnum.php) (every endpoint, see
@@ -319,8 +319,8 @@ $order->getStatusCode() === OrderStatusCodeEnum::Delivered
 ```
 
 On a string field, a new value arrives as itself. On an enum field, it reads as
-`null`, as described above. Either way the response still maps, and your code decides what to do
-with a value it doesn't recognise.
+`null`, as described above. Either way the response still maps, and the calling code decides what
+to do with a value it doesn't recognise.
 
 No interfaces on records
 ------------------------
@@ -331,10 +331,10 @@ address-book entry, and [`Order`](../src/Entity/Order.php), [`Pack`](../src/Enti
 and return these classes.
 
 Wire names, formats and dates are declared in serializer attributes on those classes, and the
-validation rules are attributes on them too. An implementation of your own would carry neither, so
+validation rules are attributes on them too. A separate implementation would carry neither, so
 it would be sent as an empty block and checked by no rule. Extend the class instead: a subclass
 keeps every attribute, and a field it adds is sent only when it carries a `#[SerializedName]` of
 its own.
 
-The interfaces under [`Api`](../src/Api/) are the seams where your own implementation changes what
+The interfaces under [`Api`](../src/Api/) are the seams where a separate implementation changes what
 the SDK does: the services, the validator, the client factory and the webhook reader.

@@ -9,14 +9,15 @@ namespace Polkurier\Webservice\Dto\Response\Util;
 
 use Polkurier\Webservice\Api\MessageInterface;
 use Polkurier\Webservice\Api\ParsedResponseInterface;
-use Polkurier\Webservice\Dto\Response\KeepsRawResponseTrait;
+use Polkurier\Webservice\Serializer\KeepsRawResponseTrait;
 use Symfony\Component\Serializer\Attribute as Serializer;
 use Symfony\Component\Serializer\Normalizer\DateTimeNormalizer;
 
 /**
  * The server clock, as reported by an availability check.
  *
- * It shows clock skew between your host and the API, which matters when a pickup is scheduled.
+ * It shows clock skew between the calling host and the API, which matters when a pickup is
+ * scheduled.
  *
  * @api
  */

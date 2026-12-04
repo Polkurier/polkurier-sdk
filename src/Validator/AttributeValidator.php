@@ -53,6 +53,8 @@ use Polkurier\Webservice\Validator\Rule\ValueValidatorInterface;
  *
  * Reflection runs once per class and is cached.
  *
+ * @todo 3.0.0 drop @api, see docs/changelog/planned.md
+ *
  * @api
  */
 class AttributeValidator implements ValidatorInterface

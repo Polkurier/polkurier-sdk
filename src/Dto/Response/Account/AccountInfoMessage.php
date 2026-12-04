@@ -9,11 +9,11 @@ namespace Polkurier\Webservice\Dto\Response\Account;
 
 use Polkurier\Webservice\Api\MessageInterface;
 use Polkurier\Webservice\Api\ParsedResponseInterface;
-use Polkurier\Webservice\Dto\Response\KeepsRawResponseTrait;
 use Polkurier\Webservice\Enum\Account\AccountPaymentTypeEnum;
 use Polkurier\Webservice\Log\Attribute\PersonalData;
 use Polkurier\Webservice\Log\Attribute\Sensitive;
 use Polkurier\Webservice\Serializer\Attribute\NamedValues;
+use Polkurier\Webservice\Serializer\KeepsRawResponseTrait;
 use Symfony\Component\Serializer\Attribute as Serializer;
 
 /**
@@ -27,8 +27,8 @@ use Symfony\Component\Serializer\Attribute as Serializer;
  * - `require_agreement_verification`: the account has to complete identity verification.
  * - PIN locks: which operations take the security PIN instead of a two-factor code.
  *
- * Balances are in PLN. The money box has 3 of them: the total held, the part you can withdraw now,
- * and the part already committed to a payout.
+ * Balances are in PLN. The money box has 3 of them: the total held, the part available to withdraw
+ * now, and the part already committed to a payout.
  *
  * @api
  */

@@ -89,6 +89,26 @@ final class ApiCodeEnumTest extends TestCase
         );
     }
 
+    /**
+     * {@see ApiErrorCodeEnum::isTransient()} decides which codes mean a fault that clears on its
+     * own; {@see TransientException::ERROR_CODES} repeats them for a caller that wants strings. A
+     * case added to one and not the other would stop being reported as transient.
+     *
+     * @return void
+     */
+    public function testTheListedErrorCodesAreTheOnesTheEnumCallsTransient(): void
+    {
+        $fromEnum = \array_map(
+            static fn(ApiErrorCodeEnum $case): string => $case->value,
+            \array_values(\array_filter(
+                ApiErrorCodeEnum::cases(),
+                static fn(ApiErrorCodeEnum $case): bool => $case->isTransient(),
+            )),
+        );
+
+        self::assertEqualsCanonicalizing($fromEnum, TransientException::ERROR_CODES);
+    }
+
     public function testClassifiesEveryTransientFaultFromEitherCode(): void
     {
         foreach (ApiErrorCodeEnum::cases() as $case) {

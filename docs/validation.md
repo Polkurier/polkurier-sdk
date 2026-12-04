@@ -10,7 +10,7 @@ What is checked
 The rules follow what the API documents as required, so a payload the API would accept passes.
 Validation stricter than the API would block valid calls, and the failure would look like the SDK
 doing its job. On top of that, a few
-checks catch payloads that are well-formed but can't do what you meant: a date range that runs
+checks catch payloads that are well-formed but can't do what was meant: a date range that runs
 backwards and so matches nothing, a page size above the documented maximum, or a malformed order
 number in a batch.
 
@@ -23,7 +23,7 @@ What is not checked
 Nothing that depends on the carrier or the account: which services a carrier sells, whether it
 needs a collection date, an account's PIN locks, the required PIN length, or the minimum prepaid
 top-up. All of these can be read from `available_carriers`, `get_account_info` and
-`get_system_info`. They can change between SDK releases, and the API checks them itself. Your own
+`get_system_info`. They can change between SDK releases, and the API checks them itself. Calling
 code can check them before sending:
 
 ```php
@@ -56,15 +56,15 @@ sender.postcode: must be a Polish postcode in the format NN-NNN
 packs[1].weight: must be greater than zero
 ```
 
-**Field names are wire names.** You get `sender.postcode`, not `sender.getPostcode()`. They match
+**Field names are wire names.** The report says `sender.postcode`, not `sender.getPostcode()`. They match
 the API's own validation errors and the request that would have been sent, so the same code can
 display both.
 
-**Paths are full paths.** Nested objects get a prefix and list entries get an index, so you can
-find `packs[1].weight` without counting through the payload.
+**Paths are full paths.** Nested objects get a prefix and list entries get an index, so
+`packs[1].weight` is found without counting through the payload.
 
 **Everything is reported at once.** Every rule on every field runs and all findings are collected,
-so you can fix the payload in one pass.
+so the payload is fixed in one pass.
 
 ```php
 $e->getValidationErrors();            // array<string, string[]>: every field
@@ -128,7 +128,7 @@ placeholder unfilled on it.
 `equals` carries the value as a scalar: a backed enum arrives as its backing value, `"SENDER"` or
 `"PREPAID"`, which is what the payload carries.
 
-A rule of your own, added through [`ValidatorRegistry`](../src/Validator/ValidatorRegistry.php),
+A further rule, added through [`ValidatorRegistry`](../src/Validator/ValidatorRegistry.php),
 reports whatever parameters it records; these are the SDK's own.
 
 How the rules are attached
@@ -277,7 +277,7 @@ The class names its validators, and a validator doesn't name its classes, so the
 in one place only. [`OrderValidator`](../src/Validator/Message/OrderValidator.php) is declared on [`Order`](../src/Entity/Order.php), so it runs wherever an order is
 sent: [`OrdersServiceInterface::orderValuation()`](../src/Api/Service/OrdersServiceInterface.php) as well as
 [`OrdersServiceInterface::createOrder()`](../src/Api/Service/OrdersServiceInterface.php). To write one, see
-[Add rules of your own](#2-add-rules-of-your-own).
+[Add further rules](#2-add-further-rules).
 
 Changing the rules
 ------------------
@@ -288,7 +288,7 @@ Three things here are part of the public contract and a release keeps them: `val
 [`AbstractMessageValidator`](../src/Validator/AbstractMessageValidator.php), [`MessageFieldReader`](../src/Validator/MessageFieldReader.php), [`ViolationPool`](../src/Validator/ViolationPool.php) and the
 `Validate\*` attributes — is not, and a release may change any of it, see
 [Architecture: what a release can change](architecture.md#what-a-release-can-change). Extending it
-is supported in the sense that it works and is documented here; it ties your code to the SDK's
+is supported in the sense that it works and is documented here; it ties the calling code to the SDK's
 minor version.
 
 ### 1. Turn everything off
@@ -299,9 +299,9 @@ new Config(/* … */, validatePayloads: false);
 
 The services then skip validation entirely.
 
-### 2. Add rules of your own
+### 2. Add further rules
 
-The registry runs every validator that applies and collects all findings. You can register
+The registry runs every validator that applies and collects all findings. Registration works
 against a class or an interface. A validator registered for a base message covers every message
 that extends it:
 
@@ -353,10 +353,10 @@ still behaves.
 them only if a condition holds) and [`ViolationPool::mergeUnder()`](../src/Validator/ViolationPool.php) (add a nested report under a prefix).
 [`MessageFieldReader::readField()`](../src/Validator/MessageFieldReader.php) gives the wire name, so field names match the SDK's.
 
-### 3. Attach a rule to your own message
+### 3. Attach a rule to a message
 
 A subclassed message can declare rules of its own. The attribute engine reads
-inherited declarations, and `#[ValidatedBy]` on your subclass runs in addition to anything the
+inherited declarations, and `#[ValidatedBy]` on a subclass runs in addition to anything the
 parent declares.
 
 ### 4. Replace the validator
@@ -380,13 +380,13 @@ Where validation happens
 ------------------------
 
 In [`AbstractService`](../src/Service/AbstractService.php), before the request is built, for every service method that takes a payload.
-Methods without a message have nothing to check. A service of your own passed to the client
+Methods without a message have nothing to check. A separate service passed to the client
 through `services:` gets this behaviour if it extends [`AbstractService`](../src/Service/AbstractService.php).
 
 Testing against the rules
 -------------------------
 
-A validator is a plain object with one public method, so you can test your rules without any HTTP:
+A validator is a plain object with one public method, so rules can be tested without any HTTP:
 
 ```php
 $this->expectException(ValidationException::class);

@@ -7,7 +7,7 @@ constructor.
 PHP-DI
 ------
 
-This works whether you use PHP-DI on its own or as Slim's container. You need one definitions
+This works with PHP-DI on its own or as Slim's container. It takes one definitions
 file:
 
 ```php
@@ -114,7 +114,7 @@ and rules registered on the container's one don't apply.
 Slim
 ----
 
-Slim works with any PSR-11 container, so the definitions above are all you need:
+Slim works with any PSR-11 container, so the definitions above are enough:
 
 ```php
 use DI\ContainerBuilder;
@@ -230,7 +230,7 @@ foreach ($client->orders()->getOrders($filter)->result as $order) {
 
 The facade builds what it needs on first use and caches the services after that.
 
-If you only want one service, you can wire it by hand. Every service takes the same arguments, and
+A single service can be wired by hand. Every service takes the same arguments, and
 these 5 are the ones to pass:
 
 ```php

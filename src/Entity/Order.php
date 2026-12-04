@@ -46,7 +46,7 @@ use Symfony\Component\Serializer\Normalizer\DateTimeNormalizer;
  * - `description` is cut to fit its length limit, {@see self::DESCRIPTION_MAX_LENGTH} bytes unless
  *   the account or the carrier has another.
  *
- * To find the order later by your own id, set `externalApplicationId` and `externalOrderId`
+ * To find the order later by a caller's own id, set `externalApplicationId` and `externalOrderId`
  * together (the SDK refuses one without the other), then filter
  * {@see \Polkurier\Webservice\Api\Service\OrdersServiceInterface::getOrders()} by both. This is
  * how to check whether an order was placed when its `create_order` call got no answer.
@@ -125,10 +125,12 @@ class Order implements MessageInterface
      *        field name
      * @param string|null $description what the parcels hold. Required by `create_order`, not for
      *        pricing
-     * @param string|null $externalApplicationId UUID of your application. Set it together with
-     *        $externalOrderId to link the order to your own record
-     * @param string|null $externalOrderId your own id for the order. Needs $externalApplicationId
-     * @param string|null $externalOrderNumber your own order number, e.g. the one the customer sees
+     * @param string|null $externalApplicationId UUID of the calling application. Set it together
+     *        with $externalOrderId to link the order to the caller's own record
+     * @param string|null $externalOrderId the caller's own id for the order. Needs
+     *        $externalApplicationId
+     * @param string|null $externalOrderNumber the caller's own order number, e.g. the one the
+     *        customer sees
      * @param string|null $number
      * @param string|null $status
      * @param OrderStatusCodeEnum|null $statusCode

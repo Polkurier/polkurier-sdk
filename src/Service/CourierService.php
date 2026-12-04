@@ -172,5 +172,4 @@ class CourierService extends AbstractService implements CourierServiceInterface
             new GetPointMessage(couriers: $couriers, id: $id),
         );
     }
-
 }

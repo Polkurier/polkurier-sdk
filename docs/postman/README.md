@@ -2,7 +2,7 @@ Postman collection
 ==================
 
 Every API method the SDK sends, as raw Postman requests: to try the API before writing code, see
-each response shape and compare what your integration sends with what the API expects.
+each response shape and compare what an integration sends with what the API expects.
 
 | File | What it is |
 |------|------------|
@@ -13,8 +13,8 @@ Setup
 -----
 
 1. In Postman, import both files.
-2. Select the `Polkurier sandbox` environment and set `login` (your account number) and `token`
-   (your API token).
+2. Select the `Polkurier sandbox` environment and set `login` (the account number) and `token`
+   (the API token).
 3. Send any request, e.g. `Utils / test_auth_api / Success: credentials accepted`.
 
 `baseUrl` points at the sandbox ([`Config::SANDBOX_API_URL`](../../src/Config.php)). Set it to
@@ -40,6 +40,6 @@ Each request's tests check the response's `status` and, for an error, its `statu
 requests in the same service use, so run a service's folder top to bottom, e.g. in the Collection
 Runner. Folders marked **Changes data** remove what they create, where the API allows it.
 
-Manual requests are skipped unless `runManualRequests` is `true`. They need data or codes you supply,
+Manual requests are skipped unless `runManualRequests` is `true`. They need data or codes supplied by hand,
 such as a two-factor code, or change something the collection can't put back, such as the password.
 Their saved example responses are illustrative.

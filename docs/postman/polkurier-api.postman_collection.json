@@ -1,7 +1,7 @@
 {
     "info": {
         "name": "Polkurier API",
-        "description": "Every API method the Polkurier PHP SDK sends, as raw requests, with each response shape and the errors a caller can run into.\n\n## Layout\n\n- One folder per SDK service: `Orders` is `$client->orders()`.\n- Inside it, one folder per API method, named by its `apimethod` value.\n- Inside that, one request per variant: a success request for every response shape (a parameter that changes the response gets its own request) and the errors a caller can run into. `Common errors` holds the errors any method can return.\n\nEvery request has a saved example response, recorded on the sandbox.\n\n## Setup\n\n1. Import this collection and the `Polkurier sandbox` environment.\n2. In the environment, set `login` (your account number) and `token` (your API token).\n3. `baseUrl` points at the sandbox. Change it to `https://api.polkurier.pl` for production.\n\n## How the API works\n\nEvery call is a `POST /` with a JSON body: `apimethod` names the method, `authorization` carries the credentials and `data` holds the method's parameters. The API answers HTTP 200 even for errors, so read the body's `status`: `success` comes with `response`, `error` with a message in `response` and, when present, `status_code` and `error_code`.\n\n## Running it\n\nEach request's tests check `status` and, for an error, its codes. Requests that create a record save its identifier in a collection variable that later requests in the same service use, so run a service's folder top to bottom, e.g. in the Collection Runner. A pre-request script fills `{{today}}`, `{{nextWorkday}}`, `{{nextSunday}}`, `{{weekAgo}}`, `{{monthAgo}}` and `{{randomSuffix}}`.\n\nFolders marked **Changes data** create, change or delete records on the account; they remove what they create where the API allows it.\n\n## Manual requests\n\nManual requests need data or codes you supply (a two-factor code, a valid coupon, an invoice on the account), or change something the collection can't put back, such as the password. They are skipped unless the environment's `runManualRequests` variable is `true`. Their example responses are illustrative, not recorded. Set `twoFactorToken` and `twoFactorCode` in the collection variables before sending a request that needs a two-factor confirmation.\n",
+        "description": "Every API method the Polkurier PHP SDK sends, as raw requests, with each response shape and the errors a caller can run into.\n\n## Layout\n\n- One folder per SDK service: `Orders` is `$client->orders()`.\n- Inside it, one folder per API method, named by its `apimethod` value.\n- Inside that, one request per variant: a success request for every response shape (a parameter that changes the response gets its own request) and the errors a caller can run into. `Common errors` holds the errors any method can return.\n\nEvery request has a saved example response, recorded on the sandbox.\n\n## Setup\n\n1. Import this collection and the `Polkurier sandbox` environment.\n2. In the environment, set `login` (the account number) and `token` (the API token).\n3. `baseUrl` points at the sandbox. Change it to `https://api.polkurier.pl` for production.\n\n## How the API works\n\nEvery call is a `POST /` with a JSON body: `apimethod` names the method, `authorization` carries the credentials and `data` holds the method's parameters. The API answers HTTP 200 even for errors, so read the body's `status`: `success` comes with `response`, `error` with a message in `response` and, when present, `status_code` and `error_code`.\n\n## Running it\n\nEach request's tests check `status` and, for an error, its codes. Requests that create a record save its identifier in a collection variable that later requests in the same service use, so run a service's folder top to bottom, e.g. in the Collection Runner. A pre-request script fills `{{today}}`, `{{nextWorkday}}`, `{{nextSunday}}`, `{{weekAgo}}`, `{{monthAgo}}` and `{{randomSuffix}}`.\n\nFolders marked **Changes data** create, change or delete records on the account; they remove what they create where the API allows it.\n\n## Manual requests\n\nManual requests need data or codes supplied by hand (a two-factor code, a valid coupon, an invoice on the account), or change something the collection can't put back, such as the password. They are skipped unless the environment's `runManualRequests` variable is `true`. Their example responses are illustrative, not recorded. Set `twoFactorToken` and `twoFactorCode` in the collection variables before sending a request that needs a two-factor confirmation.\n",
         "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
     },
     "item": [
@@ -658,7 +658,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "The request has no `data` either. `time` is the server's clock in ISO 8601; compare it with yours to catch clock skew."
+                                "description": "The request has no `data` either. `time` is the server's clock in ISO 8601; compare it with the local one to catch clock skew."
                             },
                             "response": [
                                 {
@@ -1301,7 +1301,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "`valid` is true; `type`, `value` and `usage_type` describe the discount, `couriers` the carriers it is limited to and `valid_to` its expiry. Place the order with the returned `code`, which may differ from the one sent.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "`valid` is true; `type`, `value` and `usage_type` describe the discount, `couriers` the carriers it is limited to and `valid_to` its expiry. Place the order with the returned `code`, which may differ from the one sent.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -6298,7 +6298,7 @@
                             ]
                         },
                         {
-                            "name": "Success: with your own order ids",
+                            "name": "Success: with external order ids",
                             "event": [
                                 {
                                     "listen": "test",
@@ -6343,11 +6343,11 @@
                                         ""
                                     ]
                                 },
-                                "description": "`external_application_id` and `external_order_id` link the order to your own record, so `get_orders` can find it by them, e.g. after a timeout. The SDK refuses one without the other."
+                                "description": "`external_application_id` and `external_order_id` link the order to the caller's own record, so `get_orders` can find it by them, e.g. after a timeout. The SDK refuses one without the other."
                             },
                             "response": [
                                 {
-                                    "name": "Success: with your own order ids",
+                                    "name": "Success: with external order ids",
                                     "originalRequest": {
                                         "method": "POST",
                                         "header": [
@@ -8315,7 +8315,7 @@
                             ]
                         },
                         {
-                            "name": "Success: by application id and your order id",
+                            "name": "Success: by application id and order id",
                             "event": [
                                 {
                                     "listen": "test",
@@ -8355,11 +8355,11 @@
                                         ""
                                     ]
                                 },
-                                "description": "Both ids find the one order linked to your record, e.g. to check whether a timed-out `create_order` went through. No match gives an empty page."
+                                "description": "Both ids find the one order linked to that record, e.g. to check whether a timed-out `create_order` went through. No match gives an empty page."
                             },
                             "response": [
                                 {
-                                    "name": "Success: by application id and your order id",
+                                    "name": "Success: by application id and order id",
                                     "originalRequest": {
                                         "method": "POST",
                                         "header": [
@@ -9238,7 +9238,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "For a single order number, `file_format` asks for a thermal-printer language (`ZPL`, `ZPL300`, `DATAMAX` or `EPL`) if the carrier supports it; `file` then holds the base64-encoded printer commands. Several numbers always give one merged PDF.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "For a single order number, `file_format` asks for a thermal-printer language (`ZPL`, `ZPL300`, `DATAMAX` or `EPL`) if the carrier supports it; `file` then holds the base64-encoded printer commands. Several numbers always give one merged PDF.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -10465,7 +10465,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "The file's name, MIME type, size in bytes, content hash and creation date, with the content base64-encoded in `file`. The hash stays the same across downloads.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "The file's name, MIME type, size in bytes, content hash and creation date, with the content base64-encoded in `file`. The hash stays the same across downloads.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -11098,7 +11098,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "The order from `create_order` / `Success: for a collective pickup` gets its collection. `failed` is `[]` when nothing was refused.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "The order from `create_order` / `Success: for a collective pickup` gets its collection. `failed` is `[]` when nothing was refused.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -12486,7 +12486,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "Cleanup after `create_order` / `Success: with your own order ids`."
+                                "description": "Cleanup after `create_order` / `Success: with external order ids`."
                             },
                             "response": [
                                 {
@@ -14193,7 +14193,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "Each entry has its id, the account number as digits only, the customer's label and the default flag.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "Each entry has its id, the account number as digits only, the customer's label and the default flag.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -14301,7 +14301,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "Confirmed with a two-factor token and the code sent to the account owner; this call uses up the token. The number is a published sample IBAN.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "Confirmed with a two-factor token and the code sent to the account owner; this call uses up the token. The number is a published sample IBAN.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -14668,7 +14668,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "Deletes the account registered earlier. The payload is `[]`; the SDK returns `true`.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "Deletes the account registered earlier. The payload is `[]`; the SDK returns `true`.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -15853,7 +15853,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "`external_application_settings` maps each setting name to its value; the SDK reads them into `AccountInfoMessage::$externalApplicationSettings`.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "`external_application_settings` maps each setting name to its value; the SDK reads them into `AccountInfoMessage::$externalApplicationSettings`.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -16493,7 +16493,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "`valid` is true.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "`valid` is true.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -16596,7 +16596,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "The current password is correct and the new one meets the strength rules.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "The current password is correct and the new one meets the strength rules.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -16783,7 +16783,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "The details are in `validation_errors`, under `password` (strength rules) or `previous_password` (wrong current password).\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "The details are in `validation_errors`, under `password` (strength rules) or `previous_password` (wrong current password).\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -16886,7 +16886,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "4 digits, with no run of 3 consecutive (123, 321) or identical (111) digits.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "4 digits, with no run of 3 consecutive (123, 321) or identical (111) digits.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -17165,7 +17165,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "Only the billing address takes the legal form, in `user_type`. A Polish tax number is sent as prefix `PL` plus the digits.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "Only the billing address takes the legal form, in `user_type`. A Polish tax number is sent as prefix `PL` plus the digits.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -17262,7 +17262,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "With `same_as_payer` true, the address (here `CONTACT`) follows the billing one and needs no other fields.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "With `same_as_payer` true, the address (here `CONTACT`) follows the billing one and needs no other fields.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -17721,7 +17721,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "With `default` true, send the token from `two_factor_token_register` (namespace `CHANGE_DEFAULT_PHONE_NUMBER`) and the code the customer received.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "With `default` true, send the token from `two_factor_token_register` (namespace `CHANGE_DEFAULT_PHONE_NUMBER`) and the code the customer received.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -18174,7 +18174,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "The response is `[]`.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "The response is `[]`.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -18453,7 +18453,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "Make another number the default first.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "Make another number the default first.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -20146,7 +20146,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "The API returns `[]`, which the SDK reports as null.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "The API returns `[]`, which the SDK reports as null.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -20255,7 +20255,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "The code was sent, or is ready in the authenticator app. The response has the token `id` to verify with, the expiry time and the delivery channels in `available_methods`.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "The code was sent, or is ready in the authenticator app. The response has the token `id` to verify with, the expiry time and the delivery channels in `available_methods`.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -20446,7 +20446,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "The token, with a new `sent_at` and the same `expires_at`.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "The token, with a new `sent_at` and the same `expires_at`.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -20545,7 +20545,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "Resending is throttled. `get_system_info` reports the window in seconds under `security.two_factor_resend_throttle`.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "Resending is throttled. `get_system_info` reports the window in seconds under `security.two_factor_resend_throttle`.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -20824,7 +20824,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "`valid` is true. Pass the same token and code to the operation being confirmed.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "`valid` is true. Pass the same token and code to the operation being confirmed.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -21189,7 +21189,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "The updated token, with the new `transport_method` and a new `sent_at`. The resend window doesn't apply.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "The updated token, with the new `transport_method` and a new `sent_at`. The resend window doesn't apply.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -21560,7 +21560,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "Each invoice has its number, gross value, unpaid amount, issue date and payment deadline. `unpaid_value` is what is left after part payments and compensations, zero once settled.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "Each invoice has its number, gross value, unpaid amount, issue date and payment deadline. `unpaid_value` is what is left after part payments and compensations, zero once settled.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -21923,7 +21923,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "The file comes with a suggested filename, usable in a download header as is.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "The file comes with a suggested filename, usable in a download header as is.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -22202,7 +22202,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "The media type comes as `type`, and the response has no invoice number.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "The media type comes as `type`, and the response has no invoice number.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -22299,7 +22299,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "`type` is `text/csv`.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "`type` is `text/csv`.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -23475,7 +23475,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "Amounts are signed: positive for a top-up, negative for spending. The running balance is not included; `get_account_info` has it.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "Amounts are signed: positive for a top-up, negative for spending. The running balance is not included; `get_account_info` has it.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -23940,7 +23940,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "Withdraws the cash-on-delivery money of the listed orders to a saved bank account; without `orders`, everything available. The response is the created payout, in the shape `get_money_box_payouts` returns.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "Withdraws the cash-on-delivery money of the listed orders to a saved bank account; without `orders`, everything available. The response is the created payout, in the shape `get_money_box_payouts` returns.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -24571,7 +24571,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "The response is the payout as it was before the cancel; `get_money_box_payouts` no longer lists it.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "The response is the payout as it was before the cancel; `get_money_box_payouts` no longer lists it.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -26560,7 +26560,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "Closes the ticket created earlier. The response is the ticket with its new status and its timeline, which now has an `ACTION` entry for the closing.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "Closes the ticket created earlier. The response is the ticket with its new status and its timeline, which now has an `ACTION` entry for the closing.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -27371,7 +27371,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "Submits the answers of a form fetched with `get_contact_form` for the same category. The response says what to show the customer next and, for a form that opens a ticket, its number. A form that needs the code sent by e-mail answers with `\"status\": \"ERROR\"`, `UPDATE_FORM` and a new `nonce`: show its auth code field and submit again.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "Submits the answers of a form fetched with `get_contact_form` for the same category. The response says what to show the customer next and, for a form that opens a ticket, its number. A form that needs the code sent by e-mail answers with `\"status\": \"ERROR\"`, `UPDATE_FORM` and a new `nonce`: show its auth code field and submit again.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {

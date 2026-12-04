@@ -10,16 +10,16 @@ namespace Polkurier\Webservice\Enum\Order;
 /**
  * Optional services that can be bought alongside carriage.
  *
- * Which services you can order depends on the carrier and sometimes on the account, as
+ * Which services are available depends on the carrier and sometimes on the account, as
  * `available_carriers` reports. Asking for one the carrier doesn't offer is an error. Services are
  * sent as a map of code to `true`.
  *
  * The recipient SMS notifications come in 2 independent kinds: one when the parcel is dispatched
- * and one when it goes out for delivery. You can order either or both. Each has a variant sent
+ * and one when it goes out for delivery. Either or both can be ordered. Each has a variant sent
  * under the account's default SMS sender name. The named variant replaces the plain one, so an
  * order has one or the other. If the account has no default sender name, the order is refused
- * with PARAMS_NOT_SET. If you order the named dispatch notification, an out-for-delivery
- * notification you also ordered is sent under that name too. It doesn't work the other way round.
+ * with PARAMS_NOT_SET. With the named dispatch notification ordered, an out-for-delivery
+ * notification on the same order is sent under that name too. It doesn't work the other way round.
  * Not every UPS service supports SMS notifications.
  *
  * @api
@@ -56,7 +56,7 @@ enum AdditionalServiceEnum: string
 
     /**
      * Texts the recipient when the parcel goes out for delivery. Independent of
-     * SmsOnDispatch. You can order either or both.
+     * SmsOnDispatch. Either or both can be ordered.
      */
     case SmsOutForDelivery = 'SMS_NOTIFICATION_RECIPIENT_ORDER_ISSUED_FOR_DELIVERY';
 

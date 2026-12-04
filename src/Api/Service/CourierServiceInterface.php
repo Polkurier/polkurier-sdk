@@ -48,16 +48,16 @@ interface CourierServiceInterface
     /**
      * Lists the carriers this account may ship with.
      *
-     * The list depends on the contracts and integrations enabled for your account, so a carrier the
+     * The list depends on the contracts and integrations enabled for the account, so a carrier the
      * service supports in general may be missing.
      *
      * Pass an entry's `servicecode` as `courier` in the order and pickup methods.
      *
      * With the additional data, each carrier also lists cash on delivery and insurance, the services
      * it sells, the shipment types it accepts, its pickup rules, its points map and its own
-     * additional fields. Treat it as a guide for your shipping form: whether an order is accepted is
-     * decided when it's placed. The response gets much larger, so fetch it when you build a shipping
-     * form, not on every request. Only the additional data tells you whether the carrier requires
+     * additional fields. Treat it as a guide for a shipping form: whether an order is accepted is
+     * decided when it's placed. The response gets much larger, so fetch it when building a shipping
+     * form, not on every request. Only the additional data says whether the carrier requires
      * insurance with cash on delivery.
      *
      * An unknown code in the carrier filter gives an empty list.
@@ -189,8 +189,8 @@ interface CourierServiceInterface
      * The list starts from today and holds up to 5 days (1 for some carriers), looking at most 14
      * days ahead. Days the carrier refuses are left out.
      *
-     * When no day is offered, you get either an empty list or an error, often with the carrier's own
-     * message.
+     * When no day is offered, the answer is either an empty list or an error, often with the
+     * carrier's own message.
      *
      * Endpoint: `get_courier_pickup_time`
      *
@@ -247,8 +247,8 @@ interface CourierServiceInterface
      * {@see self::getSupportedCountries()} gives the full country list.
      *
      * The payload maps ISO country codes to Polish country names. If a country has several names,
-     * they are joined with ", " into one string. There are no regions here. getSupportedCountries()
-     * has them.
+     * they are joined with ", " into one string. There are no regions here.
+     * {@see self::getSupportedCountries()} has them.
      *
      * A carrier with no countries listed returns `[]`, read as an empty map.
      *
@@ -285,7 +285,7 @@ interface CourierServiceInterface
      * {"status": "error",
      *  "response": "Nazwa kuriera musi zawierać się w zbiorze [UPS_EX, DPDEXP, GLS_FOREIGN, INPOST_INTERNATIONAL]"}
      * ```
-     * You get the second one for any other carrier code. It has neither code field.
+     * The second one comes back for any other carrier code. It has neither code field.
      *
      * @param GetCountriesMessage $getCountriesMessage
      *
@@ -306,7 +306,7 @@ interface CourierServiceInterface
      * This is the reference list for an address form. It doesn't depend on the carrier and doesn't
      * mean every carrier delivers there. Use getCountries() to see where a given carrier delivers.
      *
-     * The list is sorted by Polish name and rarely changes, so you can cache it locally. As with
+     * The list is sorted by Polish name and rarely changes, so it can be cached locally. As with
      * getCountries(), several names for one country are joined into one string. `is_default` is true
      * for Poland only. Use the region ids in the province field of an address book entry,
      * {@see \Polkurier\Webservice\Entity\Address::getProvince()}.
@@ -366,7 +366,7 @@ interface CourierServiceInterface
      * {@see \Polkurier\Webservice\Dto\Response\Carrier\AdditionalData\PointsMap::$availableProviders}.
      * A code on its own may match nothing, as DPD_COURIER_POINT does, and so does an unknown code.
      *
-     * There are 3 search modes, and the reply's shape depends on which one you use:
+     * There are 3 search modes, and the reply's shape depends on which one is used:
      *
      * - By id: the API returns one point as a single object, not a list, so use getCourierPoint()
      *   for this. The message passed here must not have an id set.
@@ -455,7 +455,7 @@ interface CourierServiceInterface
      * given an id. An id that matches nothing gives an empty payload, and this method returns null.
      *
      * The carrier list is still required, and an empty one is rejected. The id is looked up only
-     * within the carriers you name.
+     * within the carriers named.
      *
      * Endpoint: `get_courier_point`
      *
@@ -486,5 +486,4 @@ interface CourierServiceInterface
      * @throws WebserviceException
      */
     public function getCourierPoint(string $id, array $couriers): ?CourierPoint;
-
 }

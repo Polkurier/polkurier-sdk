@@ -110,7 +110,7 @@ Finding a pickup point
 ```
 Who picks the point?
 ├── the customer, on a map ............................ 3. geo()->getMapToken()
-└── your code
+└── calling code
     ├── near a place, across carriers ................. 1. findCourierPoints()
     ├── all of a carrier's points, for a cache ........ 1. findCourierPoints(), without a query
     └── a saved id: does it still exist? .............. 2. getCourierPoint()
@@ -148,7 +148,7 @@ if ($point === null) {
 The carrier list is required even if the id looks unique.
 
 **3. Show the customer a map.** [`GeoServiceInterface::getMapToken()`](../src/Api/Service/GeoServiceInterface.php) returns a short-lived token for the
-pickup point map widget, which runs in the browser and reports the chosen point back to your page.
+pickup point map widget, which runs in the browser and reports the chosen point back to the page.
 The point goes into the order's address. The map is for a customer picking the point, the methods
 above for code that does.
 
@@ -164,8 +164,8 @@ Pricing and placing an order
 [`OrdersServiceInterface::orderValuation()`](../src/Api/Service/OrdersServiceInterface.php) and
 [`OrdersServiceInterface::createOrder()`](../src/Api/Service/OrdersServiceInterface.php) take the same [`CreateOrderMessage`](../src/Dto/Request/Order/CreateOrderMessage.php).
 
-> A successful valuation only gives you a price. A payload that prices without errors can still be
-> rejected when you place the order, so a valuation doesn't show whether an order will go through.
+> A successful valuation only gives a price. A payload that prices without errors can still be
+> rejected when the order is placed, so a valuation doesn't show whether an order will go through.
 
 [`OrdersServiceInterface::orderValuation()`](../src/Api/Service/OrdersServiceInterface.php) quotes every carrier that can carry the shipment, one
 [`ValuationMessage`](../src/Dto/Response/Order/ValuationMessage.php) each, whichever courier the message names. A carrier that can't carry it is left out,
@@ -181,9 +181,9 @@ The net and gross prices are the totals to be charged, with any promotion and re
 off. A price only means something when [`ValuationMessage::$shipment`](../src/Dto/Response/Order/ValuationMessage.php) is true, and a conditional
 price of 0 means no conditional offer, not a free one.
 
-To find an order again by your own id, place it with `externalApplicationId` (your application's
-UUID) and `externalOrderId` (your id for the order). The SDK refuses one without the other.
-`externalOrderNumber` can carry the number your customer sees.
+To find an order again by a caller's own id, place it with `externalApplicationId` (the
+integration's UUID) and `externalOrderId` (the caller's id for the order). The SDK refuses one
+without the other. `externalOrderNumber` can carry the number the customer sees.
 
 [`SystemServiceInterface::validateCouponCode()`](../src/Api/Service/SystemServiceInterface.php) checks a coupon on its own or against a specific order. Checking against an
 order needs the carrier, the shipment type and the parcels. If any of them are missing, the SDK
@@ -206,7 +206,7 @@ $status = $client->orders()->getStatus($statusMessage); // OrderStatusMessage: o
 ```
 
 [`OrdersServiceInterface::getOrders()`](../src/Api/Service/OrdersServiceInterface.php) is the general query. It filters by date, status, carrier, cash-on-delivery range,
-free text and your own external identifiers, and can optionally include `packs`, `items` and
+free text and the external identifiers, and can optionally include `packs`, `items` and
 `files`. The application id filters on its own. The order id only works together with it, which
 the SDK checks before sending. Both match exactly, and no match is an empty page. This is how to
 check whether an order was placed when [`OrdersServiceInterface::createOrder()`](../src/Api/Service/OrdersServiceInterface.php) got no answer, see
@@ -245,7 +245,7 @@ $file     = $client->orders()->getOrderFile($msg);  // a document attached to on
 ```
 
 [`OrdersServiceInterface::getLabel()`](../src/Api/Service/OrdersServiceInterface.php) and [`OrdersServiceInterface::getProtocol()`](../src/Api/Service/OrdersServiceInterface.php) both take [`GetDocumentMessage`](../src/Dto/Request/Order/GetDocumentMessage.php), which accepts a **list** of order
-numbers. You get labels for several orders back as one PDF from a single call.
+numbers. Labels for several orders come back as one PDF from a single call.
 [`OrdersServiceInterface::getLabel()`](../src/Api/Service/OrdersServiceInterface.php) also accepts a [`LabelFileFormatEnum`](../src/Enum/Order/LabelFileFormatEnum.php) for formats other than PDF, such as ZPL, if the
 carrier supports them, for a single order number only.
 
@@ -318,7 +318,7 @@ creates a new entry. An id that names no entry of the account fails an address s
 `NOT_FOUND`, creates a new parcel template, and makes a bank account save throw
 [`MalformedResponseException`](../src/Exception/MalformedResponseException.php).
 
-You send an [`Address`](../src/Entity/Address.php) and get the stored entry back as one, so an entry you read can be changed
+An [`Address`](../src/Entity/Address.php) goes out and the stored entry comes back as one, so an entry read can be changed
 and saved again. See [Messages: one class per record](messages.md#one-class-per-record).
 [`AddressesServiceInterface::saveAddress()`](../src/Api/Service/AddressesServiceInterface.php) and
 [`PackTemplatesServiceInterface::savePackTemplates()`](../src/Api/Service/PackTemplatesServiceInterface.php) take the record itself.
@@ -520,9 +520,9 @@ and the form's data, such as the number of the ticket it opened. A form that nee
 e-mail answers with the [`ContactFormResultStatusEnum::Error`](../src/Enum/Contact/ContactFormResultStatusEnum.php) status and a new nonce: show its
 auth code field and submit again.
 
-For help articles, you can fetch the flat index of all categories and articles with
-[`KnowledgeBaseServiceInterface::getIndex()`](../src/Api/Service/KnowledgeBaseServiceInterface.php) and filter it yourself, or use
-[`KnowledgeBaseServiceInterface::search()`](../src/Api/Service/KnowledgeBaseServiceInterface.php). The index changes rarely, so you can cache it. Search works better for
+For help articles, the flat index of all categories and articles comes from
+[`KnowledgeBaseServiceInterface::getIndex()`](../src/Api/Service/KnowledgeBaseServiceInterface.php) and can be filtered locally, or use
+[`KnowledgeBaseServiceInterface::search()`](../src/Api/Service/KnowledgeBaseServiceInterface.php). The index changes rarely, so it can be cached. Search works better for
 search-as-you-type.
 
 Checking the connection and credentials
@@ -533,11 +533,11 @@ Checking the connection and credentials
 | [`UtilsServiceInterface::heartbeat()`](../src/Api/Service/UtilsServiceInterface.php) | Confirms the API is reachable and reports its clock, without credentials |
 | [`UtilsServiceInterface::testAuthApi()`](../src/Api/Service/UtilsServiceInterface.php) | Verifies a set of credentials without doing anything else |
 
-[`UtilsServiceInterface::heartbeat()`](../src/Api/Service/UtilsServiceInterface.php) sends no credentials, which suits health checks. It tells
-you whether the API is reachable and returns the server time, whether or not your token is valid.
+[`UtilsServiceInterface::heartbeat()`](../src/Api/Service/UtilsServiceInterface.php) sends no credentials, which suits health checks. It says
+whether the API is reachable and returns the server time, whether or not the token is valid.
 
 [`UtilsServiceInterface::testAuthApi()`](../src/Api/Service/UtilsServiceInterface.php) takes its own [`AuthorizationMessage`](../src/Dto/Request/AuthorizationMessage.php) instead of the
-configured one. You can use it to check credentials before saving them, e.g. in a settings form.
+configured one, so credentials can be checked before they are saved, e.g. in a settings form.
 
 ```php
 try {
@@ -574,5 +574,5 @@ Reading and writing bodies
 [`PolkurierWebservice::serializer()`](../src/PolkurierWebservice.php) returns what the client's services read and write with, as
 [`Api\SerializerInterface`](../src/Api/SerializerInterface.php). Nothing is sent, so a payload can be recorded before the call that
 carries it, and a stored body read long after.
-[Serialization: using the serializer yourself](serialization.md#using-the-serializer-yourself)
+[Serialization: using the serializer directly](serialization.md#using-the-serializer-directly)
 shows both.

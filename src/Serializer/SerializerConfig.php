@@ -15,14 +15,16 @@ use Psr\Cache\CacheItemPoolInterface;
  * cache, in which timezone, and with which JSON flags.
  *
  * The mapping itself (field names, date formats, which fields are dropped when empty) is fixed by
- * the API and declared in attributes on the classes. These are the settings that depend on your
+ * the API and declared in attributes on the classes. These are the settings that depend on the
  * application, and that often differ between a long-running worker and a CLI script, or between
- * CI and production. Construct this with the arguments you want, or implement
- * {@see SerializerConfigInterface} to read them from wherever your application keeps them, and
+ * CI and production. Construct this with the arguments needed, or implement
+ * {@see SerializerConfigInterface} to read them from wherever the application keeps them, and
  * pass the result to the client.
  *
  * It is the whole of what an application sets about serialization: the serializer it configures is
  * the SDK's own, see {@see \Polkurier\Webservice\Api\SerializerInterface}.
+ *
+ * @todo 3.0.0 drop @api, see docs/changelog/planned.md
  *
  * @api
  */

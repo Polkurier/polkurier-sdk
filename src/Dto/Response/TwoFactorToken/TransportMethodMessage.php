@@ -65,7 +65,7 @@ final readonly class TransportMethodMessage implements MessageInterface
         public string $description = '',
 
         /**
-         * The method's display name, in Polish. For labels in your own language, switch on
+         * The method's display name, in Polish. For labels in another language, switch on
          * {@see self::$type} instead.
          */
         #[Serializer\SerializedName(self::FIELD_TYPE_NAME)]

@@ -9,16 +9,16 @@ namespace Polkurier\Webservice\Entity;
 
 use Polkurier\Webservice\Api\ParsedResponseInterface;
 use Polkurier\Webservice\Dto\Response\CourierPoint;
-use Polkurier\Webservice\Dto\Response\KeepsRawResponseTrait;
 use Polkurier\Webservice\Enum\Address\AddressTypeEnum;
 use Polkurier\Webservice\Log\Attribute\PersonalData;
 use Polkurier\Webservice\Serializer\Attribute\OmitWhenEmpty;
 use Polkurier\Webservice\Serializer\Attribute\ResponseOnly;
+use Polkurier\Webservice\Serializer\KeepsRawResponseTrait;
 use Polkurier\Webservice\Validator\Rule as Validate;
 use Symfony\Component\Serializer\Attribute as Serializer;
 
 /**
- * An address book entry, as you save it and as the API reports it.
+ * An address book entry, as saved and as the API reports it.
  *
  * Pass an id to update that entry, or leave it out to create a new one. The name is the label the
  * entry is listed under and is always required. Each entry has one role, so a place used as both
@@ -28,7 +28,7 @@ use Symfony\Component\Serializer\Attribute as Serializer;
  * stores the three as one line and splits them again on the way back, cutting at the first digit.
  * A street whose name contains a digit comes back cut at that digit, and a third part such as
  * `10/2/3` loses its tail, so an entry read back is not always the entry that was saved: compare
- * {@see self::getStreet()} against what you sent before relying on the parts.
+ * {@see self::getStreet()} against what was sent before relying on the parts.
  *
  * The street, house number and flat number together must be at least 2 words. A sender is always
  * checked; a recipient is checked unless its point is an InPost, Orlen or DPD pickup point. The

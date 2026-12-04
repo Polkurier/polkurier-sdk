@@ -16,7 +16,7 @@ use Polkurier\Webservice\Exception\ValidationException;
  *
  * The SDK's default implementation is the {@see \Polkurier\Webservice\Validator\ValidatorRegistry}
  * built by {@see \Polkurier\Webservice\Validator\DefaultValidatorRegistryFactory}, used unless
- * you pass your own. Implement this interface to replace it or to check your own rules before a
+ * another is passed. Implement this interface to replace it or to check further rules before a
  * request is sent.
  *
  * @api
