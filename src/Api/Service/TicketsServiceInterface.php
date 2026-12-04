@@ -103,14 +103,17 @@ interface TicketsServiceInterface
     /**
      * Raises a support ticket.
      *
-     * Send a topic id from getContactTopics(). An id that matches no topic files the ticket under a
-     * general subject.
+     * A topic id from getContactTopics() sets the ticket's subject and department. Without one, or
+     * with one that matches no topic, the ticket goes to customer service under `subject`, or under
+     * "Wiadomość przez API" without it. `subject` (API 1.16) is one line of up to 255 characters,
+     * counted after whitespace runs are joined.
      *
      * Attachments go inline as a list of files, each with its name, media type and base64 contents.
      * {@see \Polkurier\Webservice\Dto\Request\Ticket\TicketAttachmentMessage} lists what the API
      * accepts.
      *
-     * `origin` is the channel that opened the ticket, API by default.
+     * `origin` is the channel that opened the ticket, API by default. The MOBILE_* values belong to
+     * the Polkurier mobile app; from any other client the API records API.
      *
      * Endpoint: `create_ticket`
      *
@@ -121,6 +124,7 @@ interface TicketsServiceInterface
      *     "authorization": {"login": "12345", "token": "…"},
      *     "data": {
      *         "topic_id": "fc8db0b4-acad-4f15-b2af-a066629bc002",
+     *         "subject": "Przesyłka nie dotarła",
      *         "name": "Jan Kowalski",
      *         "content": "Przesyłka 12345-678 nie dotarła.",
      *         "origin": "API",
@@ -136,7 +140,11 @@ interface TicketsServiceInterface
      * Common errors:
      * ```json
      * {"status": "error", "status_code": 24, "error_code": "PARAMETER_INVALID",
-     *  "response": "Błędna wartość parametru [origin]. Musi zawierać się w zbiorze [API, MOBILE_IOS, MOBILE_ANDROID, MOBILE_ANDROID]"}
+     *  "response": "Błędna wartość parametru [origin]. Musi zawierać się w zbiorze [API, MOBILE_ANDROID, MOBILE_IOS, MOBILE_OTHER]"}
+     * ```
+     * ```json
+     * {"status": "error", "status_code": 25, "error_code": "PARAMETER_OUT_OF_RANGE",
+     *  "response": "Temat zgłoszenia może mieć najwyżej 255 znaków [subject]"}
      * ```
      * ```json
      * {"status": "error", "status_code": 26, "error_code": "VALIDATION_ERROR",

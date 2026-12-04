@@ -98,6 +98,14 @@ final class ResponseShapeTest extends TestCase
                 TwoFactorToken::class,
                 $with(['sent_at' => null, 'phone_number' => '']),
             ],
+            'a two-factor token with no message sent' => [
+                TwoFactorToken::class,
+                $with(['message_sent_at' => null]),
+            ],
+            'a two-factor token from an API older than 1.16' => [
+                TwoFactorToken::class,
+                $without('message_sent_at'),
+            ],
             'a scan event with no location or description' => [
                 OrderStatusMessage::class,
                 static fn(array $s): array => [

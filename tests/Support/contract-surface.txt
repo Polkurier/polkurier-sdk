@@ -43,6 +43,7 @@ Polkurier\Webservice\Api\Service\AccountServiceInterface::deletePhoneNumber(dele
 Polkurier\Webservice\Api\Service\AccountServiceInterface::getAccountInfo(getAccountInfoMessage: ?Polkurier\Webservice\Dto\Request\Account\GetAccountInfoMessage = null): Polkurier\Webservice\Dto\Response\Account\AccountInfoMessage
 Polkurier\Webservice\Api\Service\AccountServiceInterface::getPhoneNumbers(): array
 Polkurier\Webservice\Api\Service\AccountServiceInterface::getRegulations(getRegulationsMessage: ?Polkurier\Webservice\Dto\Request\Account\GetRegulationsMessage = null): Polkurier\Webservice\Dto\Response\Account\RegulationsMessage
+Polkurier\Webservice\Api\Service\AccountServiceInterface::markRegulationsNotificationShown(markRegulationsNotificationShownMessage: Polkurier\Webservice\Dto\Request\Account\MarkRegulationsNotificationShownMessage): bool
 Polkurier\Webservice\Api\Service\AccountServiceInterface::saveAccountSettings(saveAccountSettingsMessage: Polkurier\Webservice\Dto\Request\Account\SaveAccountSettingsMessage): Polkurier\Webservice\Dto\Response\Account\AccountInfoMessage
 Polkurier\Webservice\Api\Service\AccountServiceInterface::savePayerAddress(savePayerAddressMessage: Polkurier\Webservice\Dto\Request\Account\SavePayerAddressMessage): bool
 Polkurier\Webservice\Api\Service\AccountServiceInterface::savePhoneNumber(savePhoneNumberMessage: Polkurier\Webservice\Dto\Request\Account\SavePhoneNumberMessage): Polkurier\Webservice\Entity\PhoneNumber
@@ -84,6 +85,7 @@ Polkurier\Webservice\Api\Service\MoneyBoxServiceInterface::createPayout(createMo
 Polkurier\Webservice\Api\Service\MoneyBoxServiceInterface::getMoneyBoxConfig(): Polkurier\Webservice\Dto\Response\MoneyBox\MoneyBoxConfigMessage
 Polkurier\Webservice\Api\Service\MoneyBoxServiceInterface::getPayouts(getMoneyBoxPayoutsMessage: ?Polkurier\Webservice\Dto\Request\MoneyBox\GetMoneyBoxPayoutsMessage = null): Polkurier\Webservice\Dto\Response\MoneyBox\MoneyBoxPayoutListMessage
 Polkurier\Webservice\Api\Service\OrdersServiceInterface: interface
+Polkurier\Webservice\Api\Service\OrdersServiceInterface::acceptOrderIndividualPricing(acceptOrderIndividualPricingMessage: Polkurier\Webservice\Dto\Request\Order\AcceptOrderIndividualPricingMessage): Polkurier\Webservice\Entity\Order
 Polkurier\Webservice\Api\Service\OrdersServiceInterface::cancelOrder(cancelOrderMessage: Polkurier\Webservice\Dto\Request\Order\CancelOrderMessage): Polkurier\Webservice\Dto\Response\Order\CancellationMessage
 Polkurier\Webservice\Api\Service\OrdersServiceInterface::createMultiOrderPickup(multiPickupRequestMessage: Polkurier\Webservice\Dto\Request\Order\MultiPickupRequestMessage): Polkurier\Webservice\Dto\Response\Order\MultiPickupResultMessage
 Polkurier\Webservice\Api\Service\OrdersServiceInterface::createOrder(createOrderMessage: Polkurier\Webservice\Dto\Request\Order\CreateOrderMessage): Polkurier\Webservice\Dto\Response\Order\CreatedOrderMessage
@@ -339,6 +341,7 @@ Polkurier\Webservice\Builder\Request\Ticket\CreateTicketMessageBuilder::setConte
 Polkurier\Webservice\Builder\Request\Ticket\CreateTicketMessageBuilder::setFiles(files: array): static
 Polkurier\Webservice\Builder\Request\Ticket\CreateTicketMessageBuilder::setName(name: string): static
 Polkurier\Webservice\Builder\Request\Ticket\CreateTicketMessageBuilder::setOrigin(origin: ?Polkurier\Webservice\Enum\Ticket\TicketOriginEnum): static
+Polkurier\Webservice\Builder\Request\Ticket\CreateTicketMessageBuilder::setSubject(subject: string): static
 Polkurier\Webservice\Builder\Request\Ticket\CreateTicketMessageBuilder::setTopicId(topicId: string): static
 Polkurier\Webservice\Builder\Request\Ticket\GetTicketsMessageBuilder: class extends Polkurier\Webservice\Builder\AbstractBuilder
 Polkurier\Webservice\Builder\Request\Ticket\GetTicketsMessageBuilder::build(): Polkurier\Webservice\Dto\Request\Ticket\GetTicketsMessage
@@ -401,6 +404,10 @@ Polkurier\Webservice\Dto\Request\Account\GetRegulationsMessage: final readonly c
 Polkurier\Webservice\Dto\Request\Account\GetRegulationsMessage::$type: readonly Polkurier\Webservice\Enum\Account\RegulationsTypeEnum
 Polkurier\Webservice\Dto\Request\Account\GetRegulationsMessage::FIELD_TYPE = 'type'
 Polkurier\Webservice\Dto\Request\Account\GetRegulationsMessage::__construct(type: Polkurier\Webservice\Enum\Account\RegulationsTypeEnum = Polkurier\Webservice\Enum\Account\RegulationsTypeEnum::Regulations)
+Polkurier\Webservice\Dto\Request\Account\MarkRegulationsNotificationShownMessage: final readonly class implements Polkurier\Webservice\Api\MessageInterface
+Polkurier\Webservice\Dto\Request\Account\MarkRegulationsNotificationShownMessage::$regulationsId: readonly string
+Polkurier\Webservice\Dto\Request\Account\MarkRegulationsNotificationShownMessage::FIELD_REGULATIONS_ID = 'regulations_id'
+Polkurier\Webservice\Dto\Request\Account\MarkRegulationsNotificationShownMessage::__construct(regulationsId: string)
 Polkurier\Webservice\Dto\Request\Account\PinMessage: readonly abstract class implements Polkurier\Webservice\Api\MessageInterface
 Polkurier\Webservice\Dto\Request\Account\PinMessage::$pin: readonly string
 Polkurier\Webservice\Dto\Request\Account\PinMessage::FIELD_PIN = 'pin'
@@ -610,6 +617,10 @@ Polkurier\Webservice\Dto\Request\MoneyBox\GetMoneyBoxPayoutsMessage::$searchQuer
 Polkurier\Webservice\Dto\Request\MoneyBox\GetMoneyBoxPayoutsMessage::FIELD_PAYOUT_NUMBER = 'payout_number'
 Polkurier\Webservice\Dto\Request\MoneyBox\GetMoneyBoxPayoutsMessage::FIELD_SEARCH_QUERY = 'search_query'
 Polkurier\Webservice\Dto\Request\MoneyBox\GetMoneyBoxPayoutsMessage::__construct(payoutNumber: ?string = null, searchQuery: ?string = null, pageSize: ?int = null, page: ?int = null)
+Polkurier\Webservice\Dto\Request\Order\AcceptOrderIndividualPricingMessage: final readonly class extends Polkurier\Webservice\Dto\Request\Order\OrderIdMessage implements Polkurier\Webservice\Api\MessageInterface
+Polkurier\Webservice\Dto\Request\Order\AcceptOrderIndividualPricingMessage::$platform: readonly ?string
+Polkurier\Webservice\Dto\Request\Order\AcceptOrderIndividualPricingMessage::FIELD_PLATFORM = 'platform'
+Polkurier\Webservice\Dto\Request\Order\AcceptOrderIndividualPricingMessage::__construct(orderNo: string, platform: ?string = null)
 Polkurier\Webservice\Dto\Request\Order\CancelOrderMessage: final readonly class extends Polkurier\Webservice\Dto\Request\Order\OrderIdMessage implements Polkurier\Webservice\Api\MessageInterface
 Polkurier\Webservice\Dto\Request\Order\CreateOrderMessage: final readonly class implements Polkurier\Webservice\Api\MessageInterface
 Polkurier\Webservice\Dto\Request\Order\CreateOrderMessage::$couponCode: readonly ?string
@@ -725,13 +736,16 @@ Polkurier\Webservice\Dto\Request\Ticket\CreateTicketMessage::$content: readonly 
 Polkurier\Webservice\Dto\Request\Ticket\CreateTicketMessage::$files: readonly array
 Polkurier\Webservice\Dto\Request\Ticket\CreateTicketMessage::$name: readonly string
 Polkurier\Webservice\Dto\Request\Ticket\CreateTicketMessage::$origin: readonly ?Polkurier\Webservice\Enum\Ticket\TicketOriginEnum
+Polkurier\Webservice\Dto\Request\Ticket\CreateTicketMessage::$subject: readonly string
 Polkurier\Webservice\Dto\Request\Ticket\CreateTicketMessage::$topicId: readonly string
 Polkurier\Webservice\Dto\Request\Ticket\CreateTicketMessage::FIELD_CONTENT = 'content'
 Polkurier\Webservice\Dto\Request\Ticket\CreateTicketMessage::FIELD_FILES = 'files'
 Polkurier\Webservice\Dto\Request\Ticket\CreateTicketMessage::FIELD_NAME = 'name'
 Polkurier\Webservice\Dto\Request\Ticket\CreateTicketMessage::FIELD_ORIGIN = 'origin'
+Polkurier\Webservice\Dto\Request\Ticket\CreateTicketMessage::FIELD_SUBJECT = 'subject'
 Polkurier\Webservice\Dto\Request\Ticket\CreateTicketMessage::FIELD_TOPIC_ID = 'topic_id'
-Polkurier\Webservice\Dto\Request\Ticket\CreateTicketMessage::__construct(topicId: string, content: string, name: string = '', origin: ?Polkurier\Webservice\Enum\Ticket\TicketOriginEnum = null, files: array = [])
+Polkurier\Webservice\Dto\Request\Ticket\CreateTicketMessage::SUBJECT_MAX_LENGTH = 255
+Polkurier\Webservice\Dto\Request\Ticket\CreateTicketMessage::__construct(topicId: string = '', content: string = '', name: string = '', origin: ?Polkurier\Webservice\Enum\Ticket\TicketOriginEnum = null, files: array = [], subject: string = '')
 Polkurier\Webservice\Dto\Request\Ticket\CreateTicketMessageMessage: final readonly class implements Polkurier\Webservice\Api\MessageInterface
 Polkurier\Webservice\Dto\Request\Ticket\CreateTicketMessageMessage::$content: readonly string
 Polkurier\Webservice\Dto\Request\Ticket\CreateTicketMessageMessage::$files: readonly array
@@ -1301,6 +1315,7 @@ Polkurier\Webservice\Dto\Response\Invoice\InvoiceSummaryListMessage::$fileType: 
 Polkurier\Webservice\Dto\Response\Invoice\InvoiceSummaryListMessage::$filename: readonly string
 Polkurier\Webservice\Dto\Response\Invoice\InvoiceSummaryListMessage::FIELD_FILE = 'file'
 Polkurier\Webservice\Dto\Response\Invoice\InvoiceSummaryListMessage::FIELD_FILENAME = 'filename'
+Polkurier\Webservice\Dto\Response\Invoice\InvoiceSummaryListMessage::FIELD_FILETYPE = 'filetype'
 Polkurier\Webservice\Dto\Response\Invoice\InvoiceSummaryListMessage::FIELD_FILE_TYPE = 'type'
 Polkurier\Webservice\Dto\Response\Invoice\InvoiceSummaryListMessage::__construct(file: string = '', filename: string = '', fileType: string = '', rawResponse: ?string = null)
 Polkurier\Webservice\Dto\Response\Invoice\InvoiceSummaryListMessage::getRawResponse(): ?string
@@ -1652,12 +1667,14 @@ Polkurier\Webservice\Dto\Response\Payment\PrepaidHistoryMessage::$result: readon
 Polkurier\Webservice\Dto\Response\Payment\PrepaidHistoryMessage::__construct(totalRows: int = 0, currentPage: int = 0, pageSize: int = 0, result: array = [], rawResponse: ?string = null)
 Polkurier\Webservice\Dto\Response\Payment\RegisteredPaymentMessage: final readonly class implements Polkurier\Webservice\Api\MessageInterface, Polkurier\Webservice\Api\ParsedResponseInterface
 Polkurier\Webservice\Dto\Response\Payment\RegisteredPaymentMessage::$accessToken: readonly ?string
+Polkurier\Webservice\Dto\Response\Payment\RegisteredPaymentMessage::$paymentUrl: readonly ?string
 Polkurier\Webservice\Dto\Response\Payment\RegisteredPaymentMessage::$state: readonly ?Polkurier\Webservice\Enum\Payment\PaymentStateEnum
 Polkurier\Webservice\Dto\Response\Payment\RegisteredPaymentMessage::$transactionId: readonly string
 Polkurier\Webservice\Dto\Response\Payment\RegisteredPaymentMessage::FIELD_ACCESS_TOKEN = 'access_token'
+Polkurier\Webservice\Dto\Response\Payment\RegisteredPaymentMessage::FIELD_PAYMENT_URL = 'payment_url'
 Polkurier\Webservice\Dto\Response\Payment\RegisteredPaymentMessage::FIELD_STATE = 'state'
 Polkurier\Webservice\Dto\Response\Payment\RegisteredPaymentMessage::FIELD_TRANSACTION_ID = 'transaction_id'
-Polkurier\Webservice\Dto\Response\Payment\RegisteredPaymentMessage::__construct(transactionId: string = '', state: ?Polkurier\Webservice\Enum\Payment\PaymentStateEnum = null, accessToken: ?string = null, rawResponse: ?string = null)
+Polkurier\Webservice\Dto\Response\Payment\RegisteredPaymentMessage::__construct(transactionId: string = '', state: ?Polkurier\Webservice\Enum\Payment\PaymentStateEnum = null, accessToken: ?string = null, paymentUrl: ?string = null, rawResponse: ?string = null)
 Polkurier\Webservice\Dto\Response\Payment\RegisteredPaymentMessage::getRawResponse(): ?string
 Polkurier\Webservice\Dto\Response\Province: final readonly class implements Polkurier\Webservice\Api\MessageInterface
 Polkurier\Webservice\Dto\Response\Province::$id: readonly string
@@ -1839,6 +1856,7 @@ Polkurier\Webservice\Dto\Response\TwoFactorToken: final readonly class implement
 Polkurier\Webservice\Dto\Response\TwoFactorToken::$availableMethods: readonly array
 Polkurier\Webservice\Dto\Response\TwoFactorToken::$expiresAt: readonly ?DateTimeInterface
 Polkurier\Webservice\Dto\Response\TwoFactorToken::$id: readonly string
+Polkurier\Webservice\Dto\Response\TwoFactorToken::$messageSentAt: readonly ?DateTimeInterface
 Polkurier\Webservice\Dto\Response\TwoFactorToken::$operationDate: readonly ?DateTimeInterface
 Polkurier\Webservice\Dto\Response\TwoFactorToken::$operationNumber: readonly int
 Polkurier\Webservice\Dto\Response\TwoFactorToken::$operationTitle: readonly string
@@ -1848,13 +1866,14 @@ Polkurier\Webservice\Dto\Response\TwoFactorToken::$transportMethod: readonly ?Po
 Polkurier\Webservice\Dto\Response\TwoFactorToken::FIELD_AVAILABLE_METHODS = 'available_methods'
 Polkurier\Webservice\Dto\Response\TwoFactorToken::FIELD_EXPIRES_AT = 'expires_at'
 Polkurier\Webservice\Dto\Response\TwoFactorToken::FIELD_ID = 'id'
+Polkurier\Webservice\Dto\Response\TwoFactorToken::FIELD_MESSAGE_SENT_AT = 'message_sent_at'
 Polkurier\Webservice\Dto\Response\TwoFactorToken::FIELD_OPERATION_DATE = 'operation_date'
 Polkurier\Webservice\Dto\Response\TwoFactorToken::FIELD_OPERATION_NUMBER = 'operation_number'
 Polkurier\Webservice\Dto\Response\TwoFactorToken::FIELD_OPERATION_TITLE = 'operation_title'
 Polkurier\Webservice\Dto\Response\TwoFactorToken::FIELD_PHONE_NUMBER = 'phone_number'
 Polkurier\Webservice\Dto\Response\TwoFactorToken::FIELD_SENT_AT = 'sent_at'
 Polkurier\Webservice\Dto\Response\TwoFactorToken::FIELD_TRANSPORT_METHOD = 'transport_method'
-Polkurier\Webservice\Dto\Response\TwoFactorToken::__construct(id: string, phoneNumber: string, operationTitle: string, operationNumber: int, operationDate: ?DateTimeInterface, sentAt: ?DateTimeInterface, expiresAt: ?DateTimeInterface, transportMethod: ?Polkurier\Webservice\Dto\Response\TwoFactorToken\TransportMethodMessage = null, availableMethods: array = [], rawResponse: ?string = null)
+Polkurier\Webservice\Dto\Response\TwoFactorToken::__construct(id: string, phoneNumber: string, operationTitle: string, operationNumber: int, operationDate: ?DateTimeInterface, sentAt: ?DateTimeInterface, expiresAt: ?DateTimeInterface, transportMethod: ?Polkurier\Webservice\Dto\Response\TwoFactorToken\TransportMethodMessage = null, availableMethods: array = [], messageSentAt: ?DateTimeInterface = null, rawResponse: ?string = null)
 Polkurier\Webservice\Dto\Response\TwoFactorToken::getRawResponse(): ?string
 Polkurier\Webservice\Dto\Response\TwoFactorToken\TransportMethodMessage: final readonly class implements Polkurier\Webservice\Api\MessageInterface
 Polkurier\Webservice\Dto\Response\TwoFactorToken\TransportMethodMessage::$description: readonly string
@@ -1966,7 +1985,7 @@ Polkurier\Webservice\Entity\BankAccount::setDefault(default: bool): static
 Polkurier\Webservice\Entity\BankAccount::setId(id: ?string): static
 Polkurier\Webservice\Entity\BankAccount::setName(name: string): static
 Polkurier\Webservice\Entity\BankAccount::setNumber(number: string): static
-Polkurier\Webservice\Entity\Order: class implements Polkurier\Webservice\Api\MessageInterface
+Polkurier\Webservice\Entity\Order: class implements Polkurier\Webservice\Api\MessageInterface, Polkurier\Webservice\Api\ParsedResponseInterface
 Polkurier\Webservice\Entity\Order::DESCRIPTION_MAX_LENGTH = 30
 Polkurier\Webservice\Entity\Order::FIELD_ADDITIONAL_FIELDS = 'additional_fields'
 Polkurier\Webservice\Entity\Order::FIELD_CASH_ON_DELIVERY = 'COD'
@@ -2005,7 +2024,7 @@ Polkurier\Webservice\Entity\Order::FIELD_TRACKING_URI = 'url'
 Polkurier\Webservice\Entity\Order::FIELD_UNPAID_AMOUNT = 'unpaid_amount'
 Polkurier\Webservice\Entity\Order::FIELD_VAT_RATE = 'vat_rate'
 Polkurier\Webservice\Entity\Order::FIELD_WAYBILLS = 'waybills'
-Polkurier\Webservice\Entity\Order::__construct(courier: string, shipmentType: ?Polkurier\Webservice\Enum\Order\ShipmentTypeEnum = null, packs: array = [], sender: ?Polkurier\Webservice\Entity\Order\Address = null, recipient: ?Polkurier\Webservice\Entity\Order\Address = null, cod: ?Polkurier\Webservice\Entity\Order\Cod = null, insurance: ?float = null, coverAddress: ?Polkurier\Webservice\Entity\Order\Address = null, pickup: ?Polkurier\Webservice\Entity\Order\Pickup = null, courierService: array = [], additionalFields: array = [], description: ?string = null, externalApplicationId: ?string = null, externalOrderId: ?string = null, externalOrderNumber: ?string = null, number: ?string = null, status: ?string = null, statusCode: ?Polkurier\Webservice\Enum\Order\OrderStatusCodeEnum = null, date: ?DateTimeInterface = null, statusDate: ?DateTimeInterface = null, waybills: array = [], priceNet: ?float = null, priceGross: ?float = null, unpaidAmount: ?float = null, items: array = [], paid: bool = false, invoice: bool = false, courierServiceNames: ?array = null, trackingUri: ?string = null, deliveredDate: ?DateTimeInterface = null, courierName: ?string = null, rebateNet: ?float = null, rebateGross: ?float = null, vatRate: ?float = null, label: ?array = null, shipmentCode: ?string = null, individualPricing: ?Polkurier\Webservice\Dto\Response\Order\IndividualPricing = null, files: ?array = null)
+Polkurier\Webservice\Entity\Order::__construct(courier: string, shipmentType: ?Polkurier\Webservice\Enum\Order\ShipmentTypeEnum = null, packs: array = [], sender: ?Polkurier\Webservice\Entity\Order\Address = null, recipient: ?Polkurier\Webservice\Entity\Order\Address = null, cod: ?Polkurier\Webservice\Entity\Order\Cod = null, insurance: ?float = null, coverAddress: ?Polkurier\Webservice\Entity\Order\Address = null, pickup: ?Polkurier\Webservice\Entity\Order\Pickup = null, courierService: array = [], additionalFields: array = [], description: ?string = null, externalApplicationId: ?string = null, externalOrderId: ?string = null, externalOrderNumber: ?string = null, number: ?string = null, status: ?string = null, statusCode: ?Polkurier\Webservice\Enum\Order\OrderStatusCodeEnum = null, date: ?DateTimeInterface = null, statusDate: ?DateTimeInterface = null, waybills: array = [], priceNet: ?float = null, priceGross: ?float = null, unpaidAmount: ?float = null, items: array = [], paid: bool = false, invoice: bool = false, courierServiceNames: ?array = null, trackingUri: ?string = null, deliveredDate: ?DateTimeInterface = null, courierName: ?string = null, rebateNet: ?float = null, rebateGross: ?float = null, vatRate: ?float = null, label: ?array = null, shipmentCode: ?string = null, individualPricing: ?Polkurier\Webservice\Dto\Response\Order\IndividualPricing = null, files: ?array = null, rawResponse: ?string = null)
 Polkurier\Webservice\Entity\Order::getAdditionalFields(): array
 Polkurier\Webservice\Entity\Order::getCod(): ?Polkurier\Webservice\Entity\Order\Cod
 Polkurier\Webservice\Entity\Order::getCourier(): string
@@ -2030,6 +2049,7 @@ Polkurier\Webservice\Entity\Order::getPacks(): array
 Polkurier\Webservice\Entity\Order::getPickup(): ?Polkurier\Webservice\Entity\Order\Pickup
 Polkurier\Webservice\Entity\Order::getPriceGross(): ?float
 Polkurier\Webservice\Entity\Order::getPriceNet(): ?float
+Polkurier\Webservice\Entity\Order::getRawResponse(): ?string
 Polkurier\Webservice\Entity\Order::getRebateGross(): ?float
 Polkurier\Webservice\Entity\Order::getRebateNet(): ?float
 Polkurier\Webservice\Entity\Order::getRecipient(): ?Polkurier\Webservice\Entity\Order\Address
@@ -2318,9 +2338,13 @@ Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::ParamsIsEmpty = 'PARAMS_IS_EMPT
 Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::ParamsNotSet = 'PARAMS_NOT_SET'
 Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::ParcelParameterFromSet = 'PARCEL_PARAMETER_FROM_SET'
 Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::ParcelsAreTooBig = 'PARCELS_ARE_TO_BIG'
+Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::PinAttemptsExceeded = 'PIN_ATTEMPTS_EXCEEDED'
+Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::PinVerificationBusy = 'PIN_VERIFICATION_BUSY'
 Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::TokenNotActive = 'TOKEN_IS_NO_ACTIV'
 Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::TooManyRequests = 'TOO_MANY_REQUESTS'
 Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::TwoFactorAlreadySent = 'TWO_FACTOR_ALREADY_SENT'
+Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::TwoFactorCannotCreateTransportMethodOfType = 'TWO_FACTOR_CANNOT_CREATE_TRANSPORT_METHOD_OF_TYPE'
+Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::TwoFactorCannotDeleteProtectedTransportMethod = 'TWO_FACTOR_CANNOT_DELETE_PROTECTED_TRANSPORT_METHOD'
 Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::TwoFactorCodeExpired = 'TWO_FACTOR_CODE_EXPIRED'
 Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::TwoFactorCodeRequired = 'TWO_FACTOR_CODE_REQUIRED'
 Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::TwoFactorEmailNotValid = 'TWO_FACTOR_EMAIL_NOT_VALID_FOR_TWO_FACTOR'
@@ -2340,6 +2364,7 @@ Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::getStatusCode(): int
 Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::rejectsCredentials(): bool
 Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::static findByStatusCode(statusCode: int): ?Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum
 Polkurier\Webservice\Enum\Http\ApiMethodEnum: enum implements BackedEnum, Polkurier\Webservice\Api\Http\ApiMethodInterface, UnitEnum
+Polkurier\Webservice\Enum\Http\ApiMethodEnum::AcceptOrderIndividualPricing = 'accept_order_individual_pricing'
 Polkurier\Webservice\Enum\Http\ApiMethodEnum::AcceptRegulations = 'accept_regulations'
 Polkurier\Webservice\Enum\Http\ApiMethodEnum::AvailableCarriers = 'available_carriers'
 Polkurier\Webservice\Enum\Http\ApiMethodEnum::CalculateMoneyBoxPayoutFee = 'calculate_money_box_payout_fee'
@@ -2394,6 +2419,7 @@ Polkurier\Webservice\Enum\Http\ApiMethodEnum::GetTicketMessages = 'get_ticket_me
 Polkurier\Webservice\Enum\Http\ApiMethodEnum::GetTickets = 'get_tickets'
 Polkurier\Webservice\Enum\Http\ApiMethodEnum::Heartbeat = 'heartbeat'
 Polkurier\Webservice\Enum\Http\ApiMethodEnum::IsMultiPickupAvailable = 'is_multi_pickup_available'
+Polkurier\Webservice\Enum\Http\ApiMethodEnum::MarkRegulationsNotificationShown = 'mark_regulations_notification_shown'
 Polkurier\Webservice\Enum\Http\ApiMethodEnum::OrderValuation = 'order_valuation_v2'
 Polkurier\Webservice\Enum\Http\ApiMethodEnum::PickupCourier = 'pickup_courier'
 Polkurier\Webservice\Enum\Http\ApiMethodEnum::RegisterAccountVerification = 'register_account_verification'
@@ -2553,6 +2579,7 @@ Polkurier\Webservice\Enum\Ticket\TicketOriginEnum: enum implements BackedEnum, U
 Polkurier\Webservice\Enum\Ticket\TicketOriginEnum::Api = 'API'
 Polkurier\Webservice\Enum\Ticket\TicketOriginEnum::MobileAndroid = 'MOBILE_ANDROID'
 Polkurier\Webservice\Enum\Ticket\TicketOriginEnum::MobileIos = 'MOBILE_IOS'
+Polkurier\Webservice\Enum\Ticket\TicketOriginEnum::MobileOther = 'MOBILE_OTHER'
 Polkurier\Webservice\Enum\Ticket\TicketStatusEnum: enum implements BackedEnum, UnitEnum
 Polkurier\Webservice\Enum\Ticket\TicketStatusEnum::Closed = 'CLOSED'
 Polkurier\Webservice\Enum\Ticket\TicketStatusEnum::InProgress = 'IN_PROGRESS'

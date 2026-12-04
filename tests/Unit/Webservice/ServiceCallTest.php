@@ -12,6 +12,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Polkurier\Webservice\Config;
 use Polkurier\Webservice\Dto\Request\Account\GetRegulationsMessage;
+use Polkurier\Webservice\Dto\Request\Account\MarkRegulationsNotificationShownMessage;
+use Polkurier\Webservice\Dto\Request\Order\AcceptOrderIndividualPricingMessage;
 use Polkurier\Webservice\Dto\Request\Address\DeleteMessage as AddressDeleteMessage;
 use Polkurier\Webservice\Dto\Request\AuthorizationMessage;
 use Polkurier\Webservice\Dto\Request\BankAccount\DeleteBankAccountMessage;
@@ -373,6 +375,62 @@ final class ServiceCallTest extends TestCase
         $data = $this->client->readLastPayload()[RequestMessage::FIELD_DATA] ?? null;
         self::assertIsArray($data);
         self::assertSame(RegulationsTypeEnum::Regulations->value, $data[GetRegulationsMessage::FIELD_TYPE] ?? null);
+    }
+
+    /**
+     * Marking the notice about revised terms sends the id of the terms and reads the empty answer
+     * as success.
+     */
+    public function testTheNoticeAboutRevisedTermsIsMarkedForTheTermsInForce(): void
+    {
+        $this->client->willAnswerWith('{"status":"success","response":[]}');
+
+        self::assertTrue($this->sdk->account()->markRegulationsNotificationShown(
+            new MarkRegulationsNotificationShownMessage(regulationsId: '00000000-0000-4000-8000-000000000000'),
+        ));
+
+        $payload = $this->client->readLastPayload();
+        self::assertSame('mark_regulations_notification_shown', $payload[RequestMessage::FIELD_API_METHOD] ?? null);
+        self::assertSame(
+            [MarkRegulationsNotificationShownMessage::FIELD_REGULATIONS_ID => '00000000-0000-4000-8000-000000000000'],
+            $payload[RequestMessage::FIELD_DATA] ?? null,
+        );
+    }
+
+    /**
+     * Accepting an offer sends the order number, and the platform only when given, and reads back
+     * the order with the offer's dates and the body it came in.
+     */
+    public function testAnAcceptedOfferReadsBackAsTheOrder(): void
+    {
+        $body = '{"status":"success","response":{"number":"48219-1183","courier":"INDIVIDUAL_PRICING",'
+            . '"status":"Oczekuje","status_code":"O","price_net":850.0,"price_gross":1045.5,"is_paid":false,'
+            . '"unpaid_amount":1045.5,"individual_pricing":{"offer_sent_date":"2026-11-20T10:00:00+01:00",'
+            . '"offer_valid_date":"2026-11-27T10:00:00+01:00","customer_confirmed_date":"2026-11-21T09:15:00+01:00",'
+            . '"customer_remarks":""}}}';
+        $this->client->willAnswerWith($body);
+
+        $order = $this->sdk->orders()->acceptOrderIndividualPricing(
+            new AcceptOrderIndividualPricingMessage(orderNo: '48219-1183'),
+        );
+
+        self::assertSame('48219-1183', $order->getNumber());
+        self::assertSame(
+            '2026-11-21 09:15',
+            $order->getIndividualPricing()?->customerConfirmedDate?->format('Y-m-d H:i'),
+        );
+        self::assertSame($body, $order->getRawResponse());
+        $payload = $this->client->readLastPayload();
+        self::assertSame('accept_order_individual_pricing', $payload[RequestMessage::FIELD_API_METHOD] ?? null);
+        self::assertSame(['orderno' => '48219-1183'], $payload[RequestMessage::FIELD_DATA] ?? null);
+
+        $this->sdk->orders()->acceptOrderIndividualPricing(
+            new AcceptOrderIndividualPricingMessage(orderNo: '48219-1183', platform: 'WOOCOMMERCE'),
+        );
+        self::assertEquals(
+            ['orderno' => '48219-1183', 'platform' => 'WOOCOMMERCE'],
+            $this->client->readLastPayload()[RequestMessage::FIELD_DATA] ?? null,
+        );
     }
 
     /**

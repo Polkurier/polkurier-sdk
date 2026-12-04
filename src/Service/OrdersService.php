@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace Polkurier\Webservice\Service;
 
 use Polkurier\Webservice\Api\Service\OrdersServiceInterface;
+use Polkurier\Webservice\Dto\Request\Order\AcceptOrderIndividualPricingMessage;
 use Polkurier\Webservice\Dto\Request\Order\CancelOrderMessage;
 use Polkurier\Webservice\Dto\Request\Order\CreateOrderMessage;
 use Polkurier\Webservice\Dto\Request\Order\GetDocumentMessage;
@@ -26,6 +27,7 @@ use Polkurier\Webservice\Dto\Response\Order\OrderFileMessage;
 use Polkurier\Webservice\Dto\Response\Order\OrderListMessage;
 use Polkurier\Webservice\Dto\Response\Order\OrderStatusMessage;
 use Polkurier\Webservice\Dto\Response\Order\ValuationMessage;
+use Polkurier\Webservice\Entity\Order;
 use Polkurier\Webservice\Enum\Http\ApiMethodEnum;
 use Polkurier\Webservice\Exception\AuthorizationException;
 use Polkurier\Webservice\Exception\ConnectionException;
@@ -249,4 +251,24 @@ class OrdersService extends AbstractService implements OrdersServiceInterface
         );
     }
 
+    /**
+     * @param AcceptOrderIndividualPricingMessage $acceptOrderIndividualPricingMessage
+     *
+     * @return Order
+     * @throws AuthorizationException
+     * @throws ConnectionException
+     * @throws InvalidArgumentException
+     * @throws MalformedResponseException
+     * @throws ValidationException
+     * @throws WebserviceException
+     */
+    public function acceptOrderIndividualPricing(
+        AcceptOrderIndividualPricingMessage $acceptOrderIndividualPricingMessage,
+    ): Order {
+        return $this->requestObject(
+            ApiMethodEnum::AcceptOrderIndividualPricing,
+            Order::class,
+            $acceptOrderIndividualPricingMessage,
+        );
+    }
 }

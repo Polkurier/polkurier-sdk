@@ -48,6 +48,7 @@ use Polkurier\Webservice\Enum\Order\CodReturnTypeEnum;
 use Polkurier\Webservice\Enum\Order\CodTypeEnum;
 use Polkurier\Webservice\Enum\Order\PackTypeEnum;
 use Polkurier\Webservice\Enum\Order\ShipmentTypeEnum;
+use Polkurier\Webservice\Enum\Ticket\TicketOriginEnum;
 use Polkurier\Webservice\Enum\TwoFactorToken\TwoFactorNamespaceEnum;
 use Polkurier\Webservice\Serializer\SerializerProvider;
 use Polkurier\Webservice\Test\Support\Sample;
@@ -103,6 +104,14 @@ final class SerializationTest extends TestCase
             'a ticket with no attachments' => [
                 new CreateTicketMessage(topicId: '5', content: 'Hi'),
                 ['topic_id' => '5', 'content' => 'Hi', 'name' => ''],
+            ],
+            'a ticket with a subject instead of a topic' => [
+                new CreateTicketMessage(content: 'Hi', subject: 'Pytanie o fakturę'),
+                ['content' => 'Hi', 'name' => '', 'subject' => 'Pytanie o fakturę'],
+            ],
+            'a ticket from the mobile app on another platform' => [
+                new CreateTicketMessage(content: 'Hi', origin: TicketOriginEnum::MobileOther),
+                ['content' => 'Hi', 'name' => '', 'origin' => 'MOBILE_OTHER'],
             ],
             'a contact form, its answers next to the fixed keys' => [
                 new SaveContactFormMessage(

@@ -10,6 +10,7 @@ namespace Polkurier\Webservice\Test\Integration;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\Attributes\Group;
+use Polkurier\Webservice\Dto\Request\Order\AcceptOrderIndividualPricingMessage;
 use Polkurier\Webservice\Dto\Request\Order\CancelOrderMessage;
 use Polkurier\Webservice\Dto\Request\Order\GetDocumentMessage;
 use Polkurier\Webservice\Dto\Request\Order\GetOrderFileMessage;
@@ -88,6 +89,21 @@ final class OrdersTest extends IntegrationTestCase
                 new GetOrderFileMessage(orderNo: $orderNumber, filename: 'potwierdzenie.pdf'),
             ),
             'NOT_FOUND',
+        );
+    }
+
+    /**
+     * Accepting an offer e-mails the pricing department, so only the sandbox's refusal is checked.
+     */
+    public function testTheSandboxRefusesToAcceptAnOffer(): void
+    {
+        self::requireSandbox();
+
+        self::assertApiError(
+            fn() => $this->sdk->orders()->acceptOrderIndividualPricing(
+                new AcceptOrderIndividualPricingMessage(orderNo: '12345-678'),
+            ),
+            'FORBIDDEN',
         );
     }
 

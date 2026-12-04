@@ -10,9 +10,11 @@ namespace Polkurier\Webservice\Test\Unit\Serializer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Polkurier\Webservice\Dto\Response\Account\RegulationsMessage;
 use Polkurier\Webservice\Dto\Response\Carrier\AdditionalData\Property;
 use Polkurier\Webservice\Dto\Response\Contact\ContactFormFieldMessage;
 use Polkurier\Webservice\Dto\Response\Contact\ContactFormOptionMessage;
+use Polkurier\Webservice\Dto\Response\Invoice\InvoiceSummaryListMessage;
 use Polkurier\Webservice\Dto\Response\Order\OrderListMessage;
 use Polkurier\Webservice\Dto\Response\Order\TrackingEventMessage;
 use Polkurier\Webservice\Dto\Response\TwoFactorToken;
@@ -211,6 +213,80 @@ final class ResponseQuirksTest extends TestCase
                 'options_source',
                 'What the API sent',
             )],
+            $this->drift->getDrift(),
+        );
+    }
+
+    /**
+     * With no version of a document in force, every field of `get_regulations` comes as null. It
+     * reads as empty, with nothing to report, also when reading strictly.
+     *
+     * @return void
+     */
+    public function testRegulationsWithNoVersionInForceReadAsEmpty(): void
+    {
+        $wire = ['id' => null, 'title' => null, 'content' => null, 'date' => null];
+
+        $regulations = $this->read(RegulationsMessage::class, $wire);
+        $strict = (new SerializerProvider(new SerializerConfig(strictResponses: true)))->getSerializer()
+            ->denormalize($wire, RegulationsMessage::class, 'json');
+
+        self::assertInstanceOf(RegulationsMessage::class, $regulations);
+        self::assertSame(['', '', ''], [$regulations->id, $regulations->title, $regulations->content]);
+        self::assertNull($regulations->date);
+        self::assertSame([], $this->drift->getDrift());
+        self::assertInstanceOf(RegulationsMessage::class, $strict);
+    }
+
+    /**
+     * API 1.16 names an invoice summary's media type under `filetype` and keeps `type` beside it;
+     * an older API sends only `type`. Both read the same, with nothing to report.
+     *
+     * @return array<string, array{array<string, string>}>
+     */
+    public static function summaryMediaTypes(): array
+    {
+        return [
+            'API 1.16' => [['filetype' => 'text/csv', 'type' => 'text/csv']],
+            'an older API' => [['type' => 'text/csv']],
+            'only the new key' => [['filetype' => 'text/csv']],
+        ];
+    }
+
+    /**
+     * @param array<string, string> $mediaType
+     *
+     * @return void
+     */
+    #[DataProvider('summaryMediaTypes')]
+    public function testAnInvoiceSummaryReadsItsMediaTypeUnderEitherKey(array $mediaType): void
+    {
+        $wire = ['filename' => 'zestawienie.csv', 'file' => \base64_encode('a;b')] + $mediaType;
+
+        $summary = $this->read(InvoiceSummaryListMessage::class, $wire);
+        $strict = (new SerializerProvider(new SerializerConfig(strictResponses: true)))->getSerializer()
+            ->denormalize($wire, InvoiceSummaryListMessage::class, 'json');
+
+        self::assertInstanceOf(InvoiceSummaryListMessage::class, $summary);
+        self::assertSame('text/csv', $summary->fileType);
+        self::assertSame([], $this->drift->getDrift());
+        self::assertInstanceOf(InvoiceSummaryListMessage::class, $strict);
+        self::assertSame('text/csv', $strict->fileType);
+    }
+
+    /**
+     * Two keys that disagree: the new one is read and the old one reported.
+     *
+     * @return void
+     */
+    public function testAnInvoiceSummaryReportsAnOlderMediaTypeThatDisagrees(): void
+    {
+        $summary = $this->read(InvoiceSummaryListMessage::class, ['filetype' => 'text/csv', 'type' => 'application/pdf']);
+
+        self::assertInstanceOf(InvoiceSummaryListMessage::class, $summary);
+        self::assertSame('text/csv', $summary->fileType);
+        self::assertEquals(
+            [new ResponseDrift(ResponseDriftTypeEnum::UnknownField, 'type', 'application/pdf')],
             $this->drift->getDrift(),
         );
     }

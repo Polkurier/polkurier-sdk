@@ -199,6 +199,7 @@ Reading orders back
 | [`OrdersServiceInterface::getOrders()`](../src/Api/Service/OrdersServiceInterface.php) | Lists orders, one page at a time |
 | [`OrdersServiceInterface::getStatus()`](../src/Api/Service/OrdersServiceInterface.php) | One order's current delivery status, optionally with its scan history |
 | [`OrdersServiceInterface::cancelOrder()`](../src/Api/Service/OrdersServiceInterface.php) | Cancels an order |
+| [`OrdersServiceInterface::acceptOrderIndividualPricing()`](../src/Api/Service/OrdersServiceInterface.php) | Accepts the offer prepared for an individually priced order |
 
 ```php
 $list   = $client->orders()->getOrders($filter);        // OrderListMessage: paged, full Order objects
@@ -218,6 +219,11 @@ files, and an unknown number is an error.
 [`OrdersServiceInterface::getStatus()`](../src/Api/Service/OrdersServiceInterface.php) returns the current delivery state of one order, optionally with its scan history.
 It is the lighter call, suited to tracking. [`OrdersServiceInterface::getOrders()`](../src/Api/Service/OrdersServiceInterface.php) suits reconciliation.
 To hear about changes without asking, see [Webhooks](webhooks.md).
+
+An order placed with the `INDIVIDUAL_PRICING` courier is priced by Polkurier, and
+[`Order::getIndividualPricing()`](../src/Entity/Order.php) shows the offer once it is sent. [`OrdersServiceInterface::acceptOrderIndividualPricing()`](../src/Api/Service/OrdersServiceInterface.php)
+accepts it and returns the order. Accepting e-mails the pricing department, so the sandbox
+refuses it.
 
 Both include a status code. [`Order::getStatusCode()`](../src/Entity/Order.php) returns an
 [`Enum\Order\OrderStatusCodeEnum`](../src/Enum/Order/OrderStatusCodeEnum.php) case, or null for a value the SDK
@@ -356,6 +362,7 @@ The account
 | [`AccountServiceInterface::validateUserPin()`](../src/Api/Service/AccountServiceInterface.php) | Checks a security PIN without changing anything |
 | [`AccountServiceInterface::getRegulations()`](../src/Api/Service/AccountServiceInterface.php) | Fetches the terms of service or the privacy policy |
 | [`AccountServiceInterface::acceptRegulations()`](../src/Api/Service/AccountServiceInterface.php) | Records the customer's acceptance of the current terms |
+| [`AccountServiceInterface::markRegulationsNotificationShown()`](../src/Api/Service/AccountServiceInterface.php) | Records that the notice about revised terms has been shown |
 | [`AccountServiceInterface::getPhoneNumbers()`](../src/Api/Service/AccountServiceInterface.php) | Lists the account's phone numbers |
 | [`AccountServiceInterface::savePhoneNumber()`](../src/Api/Service/AccountServiceInterface.php) | Adds a phone number, optionally as the account's default |
 | [`AccountServiceInterface::deletePhoneNumber()`](../src/Api/Service/AccountServiceInterface.php) | Removes a phone number from the account |
@@ -369,6 +376,10 @@ a new SDK release.
 
 > [`AccountServiceInterface::acceptRegulations()`](../src/Api/Service/AccountServiceInterface.php) records that the customer accepts the current terms, which is a legal act on
 > their behalf. Called at start-up, it would accept the terms for a customer who never saw them.
+
+[`AccountInfoMessage::$newRegulations`](../src/Dto/Response/Account/AccountInfoMessage.php) stays true until the notice about revised terms is marked as shown with
+[`AccountServiceInterface::markRegulationsNotificationShown()`](../src/Api/Service/AccountServiceInterface.php), or the terms are accepted; reading it doesn't change it. Marking the
+notice is not accepting the terms, and it hides the notice in the customer panel too.
 
 An account whose [`AccountInfoMessage::$requireAgreementVerification`](../src/Dto/Response/Account/AccountInfoMessage.php) is true has to verify its identity.
 [`AccountVerificationServiceInterface::register()`](../src/Api/Service/AccountVerificationServiceInterface.php) starts it, or returns the one in progress, with its access
@@ -401,7 +412,10 @@ number and return base64, like order documents.
 only for top-ups ([`PaymentModeEnum::Prepaid`](../src/Enum/Payment/PaymentModeEnum.php)). A top-up needs an amount greater than zero, and the
 SDK checks this before sending. [`PaymentModeEnum::Invoices`](../src/Enum/Payment/PaymentModeEnum.php) and
 [`PaymentModeEnum::Orders`](../src/Enum/Payment/PaymentModeEnum.php) need their list of numbers; an order payment spends the prepaid balance
-first. [Webhooks](webhooks.md) don't cover
+first. Send the customer to the returned
+[`RegisteredPaymentMessage::$paymentUrl`](../src/Dto/Response/Payment/RegisteredPaymentMessage.php). It is null when nothing is left to pay
+(state DONE, e.g. orders covered in full by the prepaid balance); such a payment isn't found by
+[`PaymentsServiceInterface::getPaymentInfo()`](../src/Api/Service/PaymentsServiceInterface.php). [Webhooks](webhooks.md) don't cover
 payments; [`PaymentsServiceInterface::getPaymentInfo()`](../src/Api/Service/PaymentsServiceInterface.php) reads their state.
 
 Cash collected on delivery is held on the account until it is paid out:
@@ -433,7 +447,7 @@ Two-factor confirmation
 | Method | What it does |
 |--------|--------------|
 | [`TwoFactorTokenServiceInterface::register()`](../src/Api/Service/TwoFactorTokenServiceInterface.php) | Starts a confirmation and sends a code to the customer |
-| [`TwoFactorTokenServiceInterface::resend()`](../src/Api/Service/TwoFactorTokenServiceInterface.php) | Sends the code again on the same channel |
+| [`TwoFactorTokenServiceInterface::resend()`](../src/Api/Service/TwoFactorTokenServiceInterface.php) | Sends the code again on the same channel, once the resend window has passed |
 | [`TwoFactorTokenServiceInterface::verify()`](../src/Api/Service/TwoFactorTokenServiceInterface.php) | Checks the code the customer entered |
 | [`TwoFactorTokenServiceInterface::changeTransportMethod()`](../src/Api/Service/TwoFactorTokenServiceInterface.php) | Switches a pending confirmation to another channel |
 
@@ -454,6 +468,11 @@ The operation is a [`TwoFactorNamespaceEnum`](../src/Enum/TwoFactorToken/TwoFact
 The [`TwoFactorToken`](../src/Dto/Response/TwoFactorToken.php) says how the code was sent: [`TwoFactorToken::$transportMethod`](../src/Dto/Response/TwoFactorToken.php) names where it
 went, e.g. a masked phone number. [`TwoFactorToken::$availableMethods`](../src/Dto/Response/TwoFactorToken.php) lists the channels, the current one
 included, by the id that switching to one takes.
+
+A message with the code (text message, e-mail) can go out again only once the resend window has
+passed since the last one, [`TwoFactorToken::$messageSentAt`](../src/Dto/Response/TwoFactorToken.php).
+That holds for `resend()` and for switching to a messaging channel. An authenticator app sends
+nothing, so switching to it, or resending on it, never waits.
 
 Full example: [Recipes: two-factor confirmation](recipes.md#two-factor-confirmation).
 
@@ -489,6 +508,10 @@ getTickets() ─► getTicketMessages(id)      saveContactForm(topic id, form id
 createTicketMessage(id, content, files)
 setTicketStatus(id, status)
 ```
+
+A ticket's topic id is optional: it sets the subject and the department. Without a known one the
+ticket goes to customer service under the
+[`CreateTicketMessage::$subject`](../src/Dto/Request/Ticket/CreateTicketMessage.php) you give (one line, up to 255 characters), or a general one.
 
 A contact form's fields are defined by the API. Depending on the topic, a submission may open a
 ticket, which then shows in [`TicketsServiceInterface::getTickets()`](../src/Api/Service/TicketsServiceInterface.php).

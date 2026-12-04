@@ -51,6 +51,10 @@ enum ApiErrorCodeEnum: string
     case EmptyValuation = 'EMPTY_VALUATION';
     case FormExpired = 'FORM_EXPIRED';
     case TwoFactorAlreadySent = 'TWO_FACTOR_ALREADY_SENT';
+    /** Too many wrong PINs: verification is blocked for a while, even for the right PIN. Don't retry. */
+    case PinAttemptsExceeded = 'PIN_ATTEMPTS_EXCEEDED';
+    /** Another check of the same PIN is in progress. Retry: this attempt wasn't counted. */
+    case PinVerificationBusy = 'PIN_VERIFICATION_BUSY';
     case MethodNotAllowed = 'METHOD_NOT_ALLOWED';
     case TooManyRequests = 'TOO_MANY_REQUESTS';
     case UnsupportedMediaType = 'UNSUPPORTED_MEDIA_TYPE';
@@ -67,6 +71,8 @@ enum ApiErrorCodeEnum: string
     case TwoFactorInvalidMethod = 'TWO_FACTOR_INVALID_METHOD';
     case TwoFactorMaxTokensExceeded = 'TWO_FACTOR_MAX_TOKENS_EXCEEDED';
     case TwoFactorTransportMethodDoesNotExist = 'TWO_FACTOR_TRANSPORT_METHOD_DOES_NOT_EXIST';
+    case TwoFactorCannotDeleteProtectedTransportMethod = 'TWO_FACTOR_CANNOT_DELETE_PROTECTED_TRANSPORT_METHOD';
+    case TwoFactorCannotCreateTransportMethodOfType = 'TWO_FACTOR_CANNOT_CREATE_TRANSPORT_METHOD_OF_TYPE';
     case TwoFactorNoValidSmsPhoneNumber = 'TWO_FACTOR_NO_VALID_SMS_PHONE_NUMBER_EXCEPTION';
 
     /**
@@ -125,6 +131,8 @@ enum ApiErrorCodeEnum: string
             self::EmptyValuation => 28,
             self::FormExpired => 30,
             self::TwoFactorAlreadySent => 31,
+            self::PinAttemptsExceeded => 32,
+            self::PinVerificationBusy => 33,
             self::InvalidOrderNumber => 400,
             self::Forbidden => 403,
             self::NotFound => 404,
@@ -141,6 +149,8 @@ enum ApiErrorCodeEnum: string
             self::TwoFactorInvalidMethod => 506006,
             self::TwoFactorMaxTokensExceeded => 506006,
             self::TwoFactorTransportMethodDoesNotExist => 506007,
+            self::TwoFactorCannotDeleteProtectedTransportMethod => 506008,
+            self::TwoFactorCannotCreateTransportMethodOfType => 506011,
             self::TwoFactorNoValidSmsPhoneNumber => 506012,
         };
     }

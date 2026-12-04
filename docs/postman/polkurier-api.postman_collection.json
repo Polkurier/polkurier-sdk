@@ -10865,6 +10865,285 @@
                     ]
                 },
                 {
+                    "name": "accept_order_individual_pricing",
+                    "description": "Accepts the offer prepared for an order placed with the `INDIVIDUAL_PRICING` courier and returns the order, as `get_orders` lists it. Accepting e-mails the pricing department, so the sandbox refuses it. `$client->orders()->acceptOrderIndividualPricing()`.\n\n**Changes data.** Running this folder creates, changes or deletes records on the account.",
+                    "item": [
+                        {
+                            "name": "Success: offer accepted",
+                            "event": [
+                                {
+                                    "listen": "prerequest",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "if (pm.variables.get('runManualRequests') !== 'true') {",
+                                            "    pm.execution.skipRequest();",
+                                            "}"
+                                        ]
+                                    }
+                                },
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                                            "const body = pm.response.json();",
+                                            "pm.test('status is \"success\"', () => pm.expect(String(body.status).toLowerCase()).to.eql('success'));"
+                                        ]
+                                    }
+                                }
+                            ],
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"apimethod\": \"accept_order_individual_pricing\",\n    \"authorization\": {\n        \"login\": \"{{login}}\",\n        \"token\": \"{{token}}\"\n    },\n    \"data\": {\n        \"orderno\": \"{{existingOrderNumber}}\"\n    }\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "url": {
+                                    "raw": "{{baseUrl}}/",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        ""
+                                    ]
+                                },
+                                "description": "The order with the offer's dates under `individual_pricing`, abridged here.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                            },
+                            "response": [
+                                {
+                                    "name": "Success: offer accepted",
+                                    "originalRequest": {
+                                        "method": "POST",
+                                        "header": [
+                                            {
+                                                "key": "Content-Type",
+                                                "value": "application/json"
+                                            }
+                                        ],
+                                        "body": {
+                                            "mode": "raw",
+                                            "raw": "{\n    \"apimethod\": \"accept_order_individual_pricing\",\n    \"authorization\": {\n        \"login\": \"{{login}}\",\n        \"token\": \"{{token}}\"\n    },\n    \"data\": {\n        \"orderno\": \"{{existingOrderNumber}}\"\n    }\n}",
+                                            "options": {
+                                                "raw": {
+                                                    "language": "json"
+                                                }
+                                            }
+                                        },
+                                        "url": {
+                                            "raw": "{{baseUrl}}/",
+                                            "host": [
+                                                "{{baseUrl}}"
+                                            ],
+                                            "path": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "status": "OK",
+                                    "code": 200,
+                                    "_postman_previewlanguage": "json",
+                                    "header": [
+                                        {
+                                            "key": "Content-Type",
+                                            "value": "application/json"
+                                        }
+                                    ],
+                                    "body": "{\n    \"status\": \"success\",\n    \"response\": {\n        \"number\": \"48219-1183\",\n        \"courier\": \"INDIVIDUAL_PRICING\",\n        \"status\": \"Oczekuje\",\n        \"status_code\": \"O\",\n        \"price_net\": 850.0,\n        \"price_gross\": 1045.5,\n        \"is_paid\": false,\n        \"unpaid_amount\": 1045.5,\n        \"individual_pricing\": {\n            \"offer_sent_date\": \"2026-11-20T10:00:00+01:00\",\n            \"offer_valid_date\": \"2026-11-27T10:00:00+01:00\",\n            \"customer_confirmed_date\": \"2026-11-21T09:15:00+01:00\",\n            \"customer_remarks\": \"\"\n        }\n    }\n}"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Error: not available in the sandbox",
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                                            "const body = pm.response.json();",
+                                            "pm.test('status is \"error\"', () => pm.expect(String(body.status).toLowerCase()).to.eql('error'));",
+                                            "pm.test('status_code is 403', () => pm.expect(body.status_code).to.eql(403));",
+                                            "pm.test('error_code is FORBIDDEN', () => pm.expect(body.error_code).to.eql('FORBIDDEN'));"
+                                        ]
+                                    }
+                                }
+                            ],
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"apimethod\": \"accept_order_individual_pricing\",\n    \"authorization\": {\n        \"login\": \"{{login}}\",\n        \"token\": \"{{token}}\"\n    },\n    \"data\": {\n        \"orderno\": \"{{existingOrderNumber}}\"\n    }\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "url": {
+                                    "raw": "{{baseUrl}}/",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        ""
+                                    ]
+                                },
+                                "description": "The sandbox refuses to accept an offer. In production the same error names why an offer can't be accepted: not individually priced, not prepared yet, already accepted, or expired."
+                            },
+                            "response": [
+                                {
+                                    "name": "Error: not available in the sandbox",
+                                    "originalRequest": {
+                                        "method": "POST",
+                                        "header": [
+                                            {
+                                                "key": "Content-Type",
+                                                "value": "application/json"
+                                            }
+                                        ],
+                                        "body": {
+                                            "mode": "raw",
+                                            "raw": "{\n    \"apimethod\": \"accept_order_individual_pricing\",\n    \"authorization\": {\n        \"login\": \"{{login}}\",\n        \"token\": \"{{token}}\"\n    },\n    \"data\": {\n        \"orderno\": \"{{existingOrderNumber}}\"\n    }\n}",
+                                            "options": {
+                                                "raw": {
+                                                    "language": "json"
+                                                }
+                                            }
+                                        },
+                                        "url": {
+                                            "raw": "{{baseUrl}}/",
+                                            "host": [
+                                                "{{baseUrl}}"
+                                            ],
+                                            "path": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "status": "OK",
+                                    "code": 200,
+                                    "_postman_previewlanguage": "json",
+                                    "header": [
+                                        {
+                                            "key": "Content-Type",
+                                            "value": "application/json"
+                                        }
+                                    ],
+                                    "body": "{\n    \"status\": \"error\",\n    \"status_code\": 403,\n    \"error_code\": \"FORBIDDEN\",\n    \"response\": \"Akceptacja wyceny nie jest dostępna w trybie sandbox\"\n}"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Error: order number missing",
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                                            "const body = pm.response.json();",
+                                            "pm.test('status is \"error\"', () => pm.expect(String(body.status).toLowerCase()).to.eql('error'));",
+                                            "pm.test('status_code is 15', () => pm.expect(body.status_code).to.eql(15));",
+                                            "pm.test('error_code is PARAMS_IS_EMPTY', () => pm.expect(body.error_code).to.eql('PARAMS_IS_EMPTY'));"
+                                        ]
+                                    }
+                                }
+                            ],
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"apimethod\": \"accept_order_individual_pricing\",\n    \"authorization\": {\n        \"login\": \"{{login}}\",\n        \"token\": \"{{token}}\"\n    },\n    \"data\": {}\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "url": {
+                                    "raw": "{{baseUrl}}/",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        ""
+                                    ]
+                                },
+                                "description": ""
+                            },
+                            "response": [
+                                {
+                                    "name": "Error: order number missing",
+                                    "originalRequest": {
+                                        "method": "POST",
+                                        "header": [
+                                            {
+                                                "key": "Content-Type",
+                                                "value": "application/json"
+                                            }
+                                        ],
+                                        "body": {
+                                            "mode": "raw",
+                                            "raw": "{\n    \"apimethod\": \"accept_order_individual_pricing\",\n    \"authorization\": {\n        \"login\": \"{{login}}\",\n        \"token\": \"{{token}}\"\n    },\n    \"data\": {}\n}",
+                                            "options": {
+                                                "raw": {
+                                                    "language": "json"
+                                                }
+                                            }
+                                        },
+                                        "url": {
+                                            "raw": "{{baseUrl}}/",
+                                            "host": [
+                                                "{{baseUrl}}"
+                                            ],
+                                            "path": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "status": "OK",
+                                    "code": 200,
+                                    "_postman_previewlanguage": "json",
+                                    "header": [
+                                        {
+                                            "key": "Content-Type",
+                                            "value": "application/json"
+                                        }
+                                    ],
+                                    "body": "{\n    \"status\": \"error\",\n    \"status_code\": 15,\n    \"error_code\": \"PARAMS_IS_EMPTY\",\n    \"response\": \"Brak wymaganego parametru lub jest pusty: [orderno]\"\n}"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
                     "name": "is_multi_pickup_available",
                     "description": "Checks whether a shipment, not a placed order, can join a collective pickup. The SDK checks that the carrier and at least one parcel are set before sending. `$client->orders()->isMultiPickupAvailable()`.",
                     "item": [
@@ -16352,6 +16631,186 @@
                     ]
                 },
                 {
+                    "name": "mark_regulations_notification_shown",
+                    "description": "Records that the notice about revised terms has been shown, so `get_account_info` stops reporting `is_new_regulations`. It does not accept the terms. `$client->account()->markRegulationsNotificationShown()`.\n\n**Changes data.** Running this folder creates, changes or deletes records on the account.",
+                    "item": [
+                        {
+                            "name": "Success: notice marked as shown",
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                                            "const body = pm.response.json();",
+                                            "pm.test('status is \"success\"', () => pm.expect(String(body.status).toLowerCase()).to.eql('success'));"
+                                        ]
+                                    }
+                                }
+                            ],
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"apimethod\": \"mark_regulations_notification_shown\",\n    \"authorization\": {\n        \"login\": \"{{login}}\",\n        \"token\": \"{{token}}\"\n    },\n    \"data\": {\n        \"regulations_id\": \"{{regulationsId}}\"\n    }\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "url": {
+                                    "raw": "{{baseUrl}}/",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        ""
+                                    ]
+                                },
+                                "description": "Sends the `id` that `get_regulations` returned for the terms of service. Marking it again, or for terms already accepted, also succeeds."
+                            },
+                            "response": [
+                                {
+                                    "name": "Success: notice marked as shown",
+                                    "originalRequest": {
+                                        "method": "POST",
+                                        "header": [
+                                            {
+                                                "key": "Content-Type",
+                                                "value": "application/json"
+                                            }
+                                        ],
+                                        "body": {
+                                            "mode": "raw",
+                                            "raw": "{\n    \"apimethod\": \"mark_regulations_notification_shown\",\n    \"authorization\": {\n        \"login\": \"{{login}}\",\n        \"token\": \"{{token}}\"\n    },\n    \"data\": {\n        \"regulations_id\": \"{{regulationsId}}\"\n    }\n}",
+                                            "options": {
+                                                "raw": {
+                                                    "language": "json"
+                                                }
+                                            }
+                                        },
+                                        "url": {
+                                            "raw": "{{baseUrl}}/",
+                                            "host": [
+                                                "{{baseUrl}}"
+                                            ],
+                                            "path": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "status": "OK",
+                                    "code": 200,
+                                    "_postman_previewlanguage": "json",
+                                    "header": [
+                                        {
+                                            "key": "Content-Type",
+                                            "value": "application/json"
+                                        }
+                                    ],
+                                    "body": "{\n    \"status\": \"success\",\n    \"response\": []\n}"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Error: outdated or unknown terms id",
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                                            "const body = pm.response.json();",
+                                            "pm.test('status is \"error\"', () => pm.expect(String(body.status).toLowerCase()).to.eql('error'));",
+                                            "pm.test('status_code is 24', () => pm.expect(body.status_code).to.eql(24));",
+                                            "pm.test('error_code is PARAMETER_INVALID', () => pm.expect(body.error_code).to.eql('PARAMETER_INVALID'));"
+                                        ]
+                                    }
+                                }
+                            ],
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"apimethod\": \"mark_regulations_notification_shown\",\n    \"authorization\": {\n        \"login\": \"{{login}}\",\n        \"token\": \"{{token}}\"\n    },\n    \"data\": {\n        \"regulations_id\": \"00000000-0000-4000-8000-000000000000\"\n    }\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "url": {
+                                    "raw": "{{baseUrl}}/",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        ""
+                                    ]
+                                },
+                                "description": "Returned for a missing or malformed id and for one that is not the terms in force."
+                            },
+                            "response": [
+                                {
+                                    "name": "Error: outdated or unknown terms id",
+                                    "originalRequest": {
+                                        "method": "POST",
+                                        "header": [
+                                            {
+                                                "key": "Content-Type",
+                                                "value": "application/json"
+                                            }
+                                        ],
+                                        "body": {
+                                            "mode": "raw",
+                                            "raw": "{\n    \"apimethod\": \"mark_regulations_notification_shown\",\n    \"authorization\": {\n        \"login\": \"{{login}}\",\n        \"token\": \"{{token}}\"\n    },\n    \"data\": {\n        \"regulations_id\": \"00000000-0000-4000-8000-000000000000\"\n    }\n}",
+                                            "options": {
+                                                "raw": {
+                                                    "language": "json"
+                                                }
+                                            }
+                                        },
+                                        "url": {
+                                            "raw": "{{baseUrl}}/",
+                                            "host": [
+                                                "{{baseUrl}}"
+                                            ],
+                                            "path": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "status": "OK",
+                                    "code": 200,
+                                    "_postman_previewlanguage": "json",
+                                    "header": [
+                                        {
+                                            "key": "Content-Type",
+                                            "value": "application/json"
+                                        }
+                                    ],
+                                    "body": "{\n    \"status\": \"error\",\n    \"status_code\": 24,\n    \"error_code\": \"PARAMETER_INVALID\",\n    \"response\": \"Błędny ID regulaminu\"\n}"
+                                }
+                            ]
+                        }
+                    ]
+                },
+                {
                     "name": "validate_user_pin",
                     "description": "Checks the account's security PIN, the one PIN-locked operations need, without changing anything. `get_system_info` reports its allowed length under `security`. `$client->account()->validateUserPin()`.",
                     "item": [
@@ -20296,7 +20755,7 @@
                                             "value": "application/json"
                                         }
                                     ],
-                                    "body": "{\n    \"status\": \"success\",\n    \"response\": {\n        \"id\": \"8f3c1e2a-5b7d-4c1e-9a2b-3c4d5e6f7a8b\",\n        \"phone_number\": \"***600700\",\n        \"transport_method\": {\n            \"id\": \"a1b2c3d4e5f60718\",\n            \"name\": \"SMS\",\n            \"type\": \"SMS\",\n            \"description\": \"\",\n            \"type_name\": \"SMS\"\n        },\n        \"operation_title\": \"Zmiana domyślnego numeru telefonu\",\n        \"operation_number\": 1,\n        \"operation_date\": \"2026-09-23T09:10:13+02:00\",\n        \"sent_at\": \"2026-09-23T09:10:13+02:00\",\n        \"expires_at\": \"2026-09-23T09:25:13+02:00\",\n        \"available_methods\": [\n            {\n                \"id\": \"a1b2c3d4e5f60718\",\n                \"name\": \"SMS\",\n                \"type\": \"SMS\",\n                \"description\": \"\",\n                \"type_name\": \"SMS\"\n            }\n        ]\n    }\n}"
+                                    "body": "{\n    \"status\": \"success\",\n    \"response\": {\n        \"id\": \"8f3c1e2a-5b7d-4c1e-9a2b-3c4d5e6f7a8b\",\n        \"phone_number\": \"***600700\",\n        \"transport_method\": {\n            \"id\": \"a1b2c3d4e5f60718\",\n            \"name\": \"SMS\",\n            \"type\": \"SMS\",\n            \"description\": \"\",\n            \"type_name\": \"SMS\"\n        },\n        \"operation_title\": \"Zmiana domyślnego numeru telefonu\",\n        \"operation_number\": 1,\n        \"operation_date\": \"2026-09-23T09:10:13+02:00\",\n        \"sent_at\": \"2026-09-23T09:10:13+02:00\",\n        \"message_sent_at\": \"2026-09-23T09:10:13+02:00\",\n        \"expires_at\": \"2026-09-23T09:25:13+02:00\",\n        \"available_methods\": [\n            {\n                \"id\": \"a1b2c3d4e5f60718\",\n                \"name\": \"SMS\",\n                \"type\": \"SMS\",\n                \"description\": \"\",\n                \"type_name\": \"SMS\"\n            }\n        ]\n    }\n}"
                                 }
                             ]
                         },
@@ -20446,7 +20905,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "The token, with a new `sent_at` and the same `expires_at`.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "The token, with a new `sent_at`, a new `message_sent_at` when a message went out, and the same `expires_at`. On an authenticator app nothing is sent and the token comes back at once.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -20487,7 +20946,7 @@
                                             "value": "application/json"
                                         }
                                     ],
-                                    "body": "{\n    \"status\": \"success\",\n    \"response\": {\n        \"id\": \"8f3c1e2a-5b7d-4c1e-9a2b-3c4d5e6f7a8b\",\n        \"phone_number\": \"***600700\",\n        \"transport_method\": {\n            \"id\": \"a1b2c3d4e5f60718\",\n            \"name\": \"SMS\",\n            \"type\": \"SMS\",\n            \"description\": \"\",\n            \"type_name\": \"SMS\"\n        },\n        \"operation_title\": \"Zmiana domyślnego numeru telefonu\",\n        \"operation_number\": 1,\n        \"operation_date\": \"2026-09-23T09:10:13+02:00\",\n        \"sent_at\": \"2026-09-23T09:10:13+02:00\",\n        \"expires_at\": \"2026-09-23T09:25:13+02:00\",\n        \"available_methods\": [\n            {\n                \"id\": \"a1b2c3d4e5f60718\",\n                \"name\": \"SMS\",\n                \"type\": \"SMS\",\n                \"description\": \"\",\n                \"type_name\": \"SMS\"\n            }\n        ]\n    }\n}"
+                                    "body": "{\n    \"status\": \"success\",\n    \"response\": {\n        \"id\": \"8f3c1e2a-5b7d-4c1e-9a2b-3c4d5e6f7a8b\",\n        \"phone_number\": \"***600700\",\n        \"transport_method\": {\n            \"id\": \"a1b2c3d4e5f60718\",\n            \"name\": \"SMS\",\n            \"type\": \"SMS\",\n            \"description\": \"\",\n            \"type_name\": \"SMS\"\n        },\n        \"operation_title\": \"Zmiana domyślnego numeru telefonu\",\n        \"operation_number\": 1,\n        \"operation_date\": \"2026-09-23T09:10:13+02:00\",\n        \"sent_at\": \"2026-09-23T09:10:13+02:00\",\n        \"message_sent_at\": \"2026-09-23T09:10:13+02:00\",\n        \"expires_at\": \"2026-09-23T09:25:13+02:00\",\n        \"available_methods\": [\n            {\n                \"id\": \"a1b2c3d4e5f60718\",\n                \"name\": \"SMS\",\n                \"type\": \"SMS\",\n                \"description\": \"\",\n                \"type_name\": \"SMS\"\n            }\n        ]\n    }\n}"
                                 }
                             ]
                         },
@@ -20545,7 +21004,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "Resending is throttled. `get_system_info` reports the window in seconds under `security.two_factor_resend_throttle`.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "Messages with the code (text message, e-mail) are throttled, counted from the token's `message_sent_at`. `get_system_info` reports the window in seconds under `security.two_factor_resend_throttle`. An authenticator app never waits.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -21135,7 +21594,7 @@
                 },
                 {
                     "name": "two_factor_token_change_transport_method",
-                    "description": "Switches a pending confirmation to another delivery channel from the token's `available_methods` and sends the code there at once. `$client->twoFactorToken()->changeTransportMethod()`.\n\n**Changes data.** Running this folder creates, changes or deletes records on the account.",
+                    "description": "Switches a pending confirmation to another delivery channel from the token's `available_methods` and delivers the code over it. An authenticator app works at once; a channel that sends a message waits out the resend window since the token's `message_sent_at`. `$client->twoFactorToken()->changeTransportMethod()`.\n\n**Changes data.** Running this folder creates, changes or deletes records on the account.",
                     "item": [
                         {
                             "name": "Success: channel switched, code sent",
@@ -21189,7 +21648,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "The updated token, with the new `transport_method` and a new `sent_at`. The resend window doesn't apply.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "The updated token, with the new `transport_method`, a new `sent_at`, and a new `message_sent_at` when a message went out. Switching to an authenticator app works at once; switching to a channel that sends a message waits out the resend window since the last message (`message_sent_at`, the one sent on registering included).\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -21230,13 +21689,123 @@
                                             "value": "application/json"
                                         }
                                     ],
-                                    "body": "{\n    \"status\": \"success\",\n    \"response\": {\n        \"id\": \"8f3c1e2a-5b7d-4c1e-9a2b-3c4d5e6f7a8b\",\n        \"phone_number\": \"***600700\",\n        \"transport_method\": {\n            \"id\": \"a1b2c3d4e5f60718\",\n            \"name\": \"SMS\",\n            \"type\": \"SMS\",\n            \"description\": \"\",\n            \"type_name\": \"SMS\"\n        },\n        \"operation_title\": \"Zmiana domyślnego numeru telefonu\",\n        \"operation_number\": 1,\n        \"operation_date\": \"2026-09-23T09:10:13+02:00\",\n        \"sent_at\": \"2026-09-23T09:10:13+02:00\",\n        \"expires_at\": \"2026-09-23T09:25:13+02:00\",\n        \"available_methods\": [\n            {\n                \"id\": \"a1b2c3d4e5f60718\",\n                \"name\": \"SMS\",\n                \"type\": \"SMS\",\n                \"description\": \"\",\n                \"type_name\": \"SMS\"\n            }\n        ]\n    }\n}"
+                                    "body": "{\n    \"status\": \"success\",\n    \"response\": {\n        \"id\": \"8f3c1e2a-5b7d-4c1e-9a2b-3c4d5e6f7a8b\",\n        \"phone_number\": \"***600700\",\n        \"transport_method\": {\n            \"id\": \"a1b2c3d4e5f60718\",\n            \"name\": \"SMS\",\n            \"type\": \"SMS\",\n            \"description\": \"\",\n            \"type_name\": \"SMS\"\n        },\n        \"operation_title\": \"Zmiana domyślnego numeru telefonu\",\n        \"operation_number\": 1,\n        \"operation_date\": \"2026-09-23T09:10:13+02:00\",\n        \"sent_at\": \"2026-09-23T09:10:13+02:00\",\n        \"message_sent_at\": \"2026-09-23T09:10:13+02:00\",\n        \"expires_at\": \"2026-09-23T09:25:13+02:00\",\n        \"available_methods\": [\n            {\n                \"id\": \"a1b2c3d4e5f60718\",\n                \"name\": \"SMS\",\n                \"type\": \"SMS\",\n                \"description\": \"\",\n                \"type_name\": \"SMS\"\n            }\n        ]\n    }\n}"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Error: sent too recently",
+                            "event": [
+                                {
+                                    "listen": "prerequest",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "if (pm.variables.get('runManualRequests') !== 'true') {",
+                                            "    pm.execution.skipRequest();",
+                                            "}"
+                                        ]
+                                    }
+                                },
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                                            "const body = pm.response.json();",
+                                            "pm.test('status is \"error\"', () => pm.expect(String(body.status).toLowerCase()).to.eql('error'));",
+                                            "pm.test('status_code is 31', () => pm.expect(body.status_code).to.eql(31));",
+                                            "pm.test('error_code is TWO_FACTOR_ALREADY_SENT', () => pm.expect(body.error_code).to.eql('TWO_FACTOR_ALREADY_SENT'));"
+                                        ]
+                                    }
+                                }
+                            ],
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"apimethod\": \"two_factor_token_change_transport_method\",\n    \"authorization\": {\n        \"login\": \"{{login}}\",\n        \"token\": \"{{token}}\"\n    },\n    \"data\": {\n        \"token\": \"8f3c1e2a-5b7d-4c1e-9a2b-3c4d5e6f7a8b\",\n        \"method\": \"a1b2c3d4e5f60718\"\n    }\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "url": {
+                                    "raw": "{{baseUrl}}/",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        ""
+                                    ]
+                                },
+                                "description": "Switching to a channel that sends a message (text message) less than the resend window after the token's `message_sent_at`. `get_system_info` reports the window in seconds under `security.two_factor_resend_throttle`. Switching to an authenticator app never waits.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                            },
+                            "response": [
+                                {
+                                    "name": "Error: sent too recently",
+                                    "originalRequest": {
+                                        "method": "POST",
+                                        "header": [
+                                            {
+                                                "key": "Content-Type",
+                                                "value": "application/json"
+                                            }
+                                        ],
+                                        "body": {
+                                            "mode": "raw",
+                                            "raw": "{\n    \"apimethod\": \"two_factor_token_change_transport_method\",\n    \"authorization\": {\n        \"login\": \"{{login}}\",\n        \"token\": \"{{token}}\"\n    },\n    \"data\": {\n        \"token\": \"8f3c1e2a-5b7d-4c1e-9a2b-3c4d5e6f7a8b\",\n        \"method\": \"a1b2c3d4e5f60718\"\n    }\n}",
+                                            "options": {
+                                                "raw": {
+                                                    "language": "json"
+                                                }
+                                            }
+                                        },
+                                        "url": {
+                                            "raw": "{{baseUrl}}/",
+                                            "host": [
+                                                "{{baseUrl}}"
+                                            ],
+                                            "path": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "status": "OK",
+                                    "code": 200,
+                                    "_postman_previewlanguage": "json",
+                                    "header": [
+                                        {
+                                            "key": "Content-Type",
+                                            "value": "application/json"
+                                        }
+                                    ],
+                                    "body": "{\n    \"status\": \"error\",\n    \"status_code\": 31,\n    \"error_code\": \"TWO_FACTOR_ALREADY_SENT\",\n    \"response\": \"Kod został już wysłany. Odczekaj 60 sekund i spróbuj ponownie.\"\n}"
                                 }
                             ]
                         },
                         {
                             "name": "Error: method missing",
                             "event": [
+                                {
+                                    "listen": "prerequest",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "if (pm.variables.get('runManualRequests') !== 'true') {",
+                                            "    pm.execution.skipRequest();",
+                                            "}"
+                                        ]
+                                    }
+                                },
                                 {
                                     "listen": "test",
                                     "script": {
@@ -21261,7 +21830,7 @@
                                 ],
                                 "body": {
                                     "mode": "raw",
-                                    "raw": "{\n    \"apimethod\": \"two_factor_token_change_transport_method\",\n    \"authorization\": {\n        \"login\": \"{{login}}\",\n        \"token\": \"{{token}}\"\n    },\n    \"data\": {\n        \"token\": \"00000000-0000-4000-8000-000000000000\"\n    }\n}",
+                                    "raw": "{\n    \"apimethod\": \"two_factor_token_change_transport_method\",\n    \"authorization\": {\n        \"login\": \"{{login}}\",\n        \"token\": \"{{token}}\"\n    },\n    \"data\": {\n        \"token\": \"8f3c1e2a-5b7d-4c1e-9a2b-3c4d5e6f7a8b\"\n    }\n}",
                                     "options": {
                                         "raw": {
                                             "language": "json"
@@ -21277,7 +21846,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "Take an `id` from the token's `available_methods`. Also returned for an empty `method`."
+                                "description": "Take an `id` from the token's `available_methods`. Also returned for an empty `method`. The token is checked first, so this needs a live token: with an unknown one the API answers NOT_FOUND.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -21292,7 +21861,7 @@
                                         ],
                                         "body": {
                                             "mode": "raw",
-                                            "raw": "{\n    \"apimethod\": \"two_factor_token_change_transport_method\",\n    \"authorization\": {\n        \"login\": \"{{login}}\",\n        \"token\": \"{{token}}\"\n    },\n    \"data\": {\n        \"token\": \"00000000-0000-4000-8000-000000000000\"\n    }\n}",
+                                            "raw": "{\n    \"apimethod\": \"two_factor_token_change_transport_method\",\n    \"authorization\": {\n        \"login\": \"{{login}}\",\n        \"token\": \"{{token}}\"\n    },\n    \"data\": {\n        \"token\": \"8f3c1e2a-5b7d-4c1e-9a2b-3c4d5e6f7a8b\"\n    }\n}",
                                             "options": {
                                                 "raw": {
                                                     "language": "json"
@@ -22202,7 +22771,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "The media type comes as `type`, and the response has no invoice number.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "The media type comes as `filetype`, and again as `type` for older readers; an API before 1.16 sends only `type`. The response has no invoice number.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -22243,7 +22812,7 @@
                                             "value": "application/json"
                                         }
                                     ],
-                                    "body": "{\n    \"status\": \"success\",\n    \"response\": {\n        \"filename\": \"zestawienie_2520_06_2026.pdf\",\n        \"type\": \"application/pdf\",\n        \"file\": \"JVBERi0xLjQKJeLjz9MKMyAwIG9iago8PC9UeXBl\"\n    }\n}"
+                                    "body": "{\n    \"status\": \"success\",\n    \"response\": {\n        \"filename\": \"zestawienie_2520_06_2026.pdf\",\n        \"filetype\": \"application/pdf\",\n        \"type\": \"application/pdf\",\n        \"file\": \"JVBERi0xLjQKJeLjz9MKMyAwIG9iago8PC9UeXBl\"\n    }\n}"
                                 }
                             ]
                         },
@@ -22299,7 +22868,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "`type` is `text/csv`.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "`filetype` is `text/csv`.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -22340,7 +22909,7 @@
                                             "value": "application/json"
                                         }
                                     ],
-                                    "body": "{\n    \"status\": \"success\",\n    \"response\": {\n        \"filename\": \"zestawienie_2520_06_2026.csv\",\n        \"type\": \"text/csv\",\n        \"file\": \"TnVtZXIgemFtw7N3aWVuaWE7\"\n    }\n}"
+                                    "body": "{\n    \"status\": \"success\",\n    \"response\": {\n        \"filename\": \"zestawienie_2520_06_2026.csv\",\n        \"filetype\": \"text/csv\",\n        \"type\": \"text/csv\",\n        \"file\": \"TnVtZXIgemFtw7N3aWVuaWE7\"\n    }\n}"
                                 }
                             ]
                         },
@@ -22443,8 +23012,8 @@
                                             "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
                                             "const body = pm.response.json();",
                                             "pm.test('status is \"error\"', () => pm.expect(String(body.status).toLowerCase()).to.eql('error'));",
-                                            "pm.test('status_code is 404', () => pm.expect(body.status_code).to.eql(404));",
-                                            "pm.test('error_code is NOT_FOUND', () => pm.expect(body.error_code).to.eql('NOT_FOUND'));"
+                                            "pm.test('status_code is 15', () => pm.expect(body.status_code).to.eql(15));",
+                                            "pm.test('error_code is PARAMS_IS_EMPTY', () => pm.expect(body.error_code).to.eql('PARAMS_IS_EMPTY'));"
                                         ]
                                     }
                                 }
@@ -22475,7 +23044,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "Same `NOT_FOUND` as an unknown number."
+                                "description": ""
                             },
                             "response": [
                                 {
@@ -22516,7 +23085,7 @@
                                             "value": "application/json"
                                         }
                                     ],
-                                    "body": "{\n    \"status\": \"error\",\n    \"status_code\": 404,\n    \"error_code\": \"NOT_FOUND\",\n    \"response\": \"Nie znaleziono obiektu\"\n}"
+                                    "body": "{\n    \"status\": \"error\",\n    \"status_code\": 15,\n    \"error_code\": \"PARAMS_IS_EMPTY\",\n    \"response\": \"Brak wymaganego parametru lub jest pusty: [number]\"\n}"
                                 }
                             ]
                         }
@@ -22530,7 +23099,7 @@
             "item": [
                 {
                     "name": "register_payment",
-                    "description": "Registers an online payment and returns the token needed to complete it with the payment provider. No money moves, except that an `ORDERS` payment spends the prepaid balance first and is paid at once (state `DONE`) if that covers it. `$client->payments()->registerPayment()`.\n\n**Changes data.** Running this folder creates, changes or deletes records on the account.",
+                    "description": "Registers an online payment and returns `payment_url`, the payment page to send the customer to. No money moves, except that an `ORDERS` payment spends the prepaid balance first and is paid at once (state `DONE`) if that covers it. `$client->payments()->registerPayment()`.\n\n**Changes data.** Running this folder creates, changes or deletes records on the account.",
                     "item": [
                         {
                             "name": "Success: prepaid top-up",
@@ -22578,7 +23147,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "A top-up of the prepaid balance for the amount given, in state `NEW`. `transaction_id` looks it up later."
+                                "description": "A top-up of the prepaid balance for the amount given, in state `NEW`. Send the customer to `payment_url`; an API before 1.16 doesn't send it. `transaction_id` looks it up later."
                             },
                             "response": [
                                 {
@@ -22619,7 +23188,104 @@
                                             "value": "application/json"
                                         }
                                     ],
-                                    "body": "{\n    \"status\": \"success\",\n    \"response\": {\n        \"transaction_id\": \"b13225dde46a0acb6ffde9f15ffc3811\",\n        \"access_token\": \"5f2b8c1e9a7d4036b1e8c2f9a4d7e0b3c6f1a8d2e5b9c3f7a0d4e8b1c5f9a2d6\",\n        \"state\": \"NEW\"\n    }\n}"
+                                    "body": "{\n    \"status\": \"success\",\n    \"response\": {\n        \"transaction_id\": \"b13225dde46a0acb6ffde9f15ffc3811\",\n        \"access_token\": \"5f2b8c1e9a7d4036b1e8c2f9a4d7e0b3c6f1a8d2e5b9c3f7a0d4e8b1c5f9a2d6\",\n        \"state\": \"NEW\",\n        \"payment_url\": \"https://www.polkurier.pl/online-payments/b13225dde46a0acb6ffde9f15ffc3811_5f2b8c1e9a7d4036b1e8c2f9a4d7e0b3c6f1a8d2e5b9c3f7a0d4e8b1c5f9a2d6\"\n    }\n}"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Success: orders paid from the prepaid balance",
+                            "event": [
+                                {
+                                    "listen": "prerequest",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "if (pm.variables.get('runManualRequests') !== 'true') {",
+                                            "    pm.execution.skipRequest();",
+                                            "}"
+                                        ]
+                                    }
+                                },
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                                            "const body = pm.response.json();",
+                                            "pm.test('status is \"success\"', () => pm.expect(String(body.status).toLowerCase()).to.eql('success'));"
+                                        ]
+                                    }
+                                }
+                            ],
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"apimethod\": \"register_payment\",\n    \"authorization\": {\n        \"login\": \"{{login}}\",\n        \"token\": \"{{token}}\"\n    },\n    \"data\": {\n        \"mode\": \"ORDERS\",\n        \"orders\": [\n            \"{{existingOrderNumber}}\"\n        ]\n    }\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "url": {
+                                    "raw": "{{baseUrl}}/",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        ""
+                                    ]
+                                },
+                                "description": "When the prepaid balance covers the listed orders, they are paid at once: state `DONE`, no `payment_url`, and `get_payment_info` doesn't find the payment.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                            },
+                            "response": [
+                                {
+                                    "name": "Success: orders paid from the prepaid balance",
+                                    "originalRequest": {
+                                        "method": "POST",
+                                        "header": [
+                                            {
+                                                "key": "Content-Type",
+                                                "value": "application/json"
+                                            }
+                                        ],
+                                        "body": {
+                                            "mode": "raw",
+                                            "raw": "{\n    \"apimethod\": \"register_payment\",\n    \"authorization\": {\n        \"login\": \"{{login}}\",\n        \"token\": \"{{token}}\"\n    },\n    \"data\": {\n        \"mode\": \"ORDERS\",\n        \"orders\": [\n            \"{{existingOrderNumber}}\"\n        ]\n    }\n}",
+                                            "options": {
+                                                "raw": {
+                                                    "language": "json"
+                                                }
+                                            }
+                                        },
+                                        "url": {
+                                            "raw": "{{baseUrl}}/",
+                                            "host": [
+                                                "{{baseUrl}}"
+                                            ],
+                                            "path": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "status": "OK",
+                                    "code": 200,
+                                    "_postman_previewlanguage": "json",
+                                    "header": [
+                                        {
+                                            "key": "Content-Type",
+                                            "value": "application/json"
+                                        }
+                                    ],
+                                    "body": "{\n    \"status\": \"success\",\n    \"response\": {\n        \"transaction_id\": \"3f1c2b4a-8d7e-4f60-9a1b-2c3d4e5f6a7b\",\n        \"access_token\": \"5f2b8c1e9a7d4036b1e8c2f9a4d7e0b3c6f1a8d2e5b9c3f7a0d4e8b1c5f9a2d6\",\n        \"state\": \"DONE\"\n    }\n}"
                                 }
                             ]
                         },
@@ -22795,7 +23461,7 @@
                                             "value": "application/json"
                                         }
                                     ],
-                                    "body": "{\n    \"status\": \"error\",\n    \"status_code\": 24,\n    \"error_code\": \"PARAMETER_INVALID\",\n    \"response\": \"Błędna wartość parametru [mode]. Musi zawierać się w zbiorze [BALANCE, INVOICES, ORDERS, PREPAID, VERIFICATION]\"\n}"
+                                    "body": "{\n    \"status\": \"error\",\n    \"status_code\": 24,\n    \"error_code\": \"PARAMETER_INVALID\",\n    \"response\": \"Błędna wartość parametru [mode]. Musi zawierać się w zbiorze [BALANCE, INVOICES, ORDERS, PREPAID]\"\n}"
                                 }
                             ]
                         },
@@ -24806,7 +25472,7 @@
                 },
                 {
                     "name": "create_ticket",
-                    "description": "Raises a support ticket under a topic from `get_contact_topics`; an id that matches no topic files it under a general subject. `$client->tickets()->createTicket()`.\n\n**Changes data.** Running this folder creates, changes or deletes records on the account.",
+                    "description": "Raises a support ticket under a topic from `get_contact_topics`. Without a known topic it goes to customer service under `subject`, or a general one without it. `$client->tickets()->createTicket()`.\n\n**Changes data.** Running this folder creates, changes or deletes records on the account.",
                     "item": [
                         {
                             "name": "Success: with an attachment",
@@ -24943,7 +25609,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "`origin` must be one of the listed channels. Leave it out to use `API`."
+                                "description": "`origin` must be one of the listed channels. Leave it out to use `API`. The `MOBILE_*` values belong to the Polkurier mobile app; from any other client they are recorded as `API`."
                             },
                             "response": [
                                 {
@@ -24984,7 +25650,95 @@
                                             "value": "application/json"
                                         }
                                     ],
-                                    "body": "{\n    \"status\": \"error\",\n    \"status_code\": 24,\n    \"error_code\": \"PARAMETER_INVALID\",\n    \"response\": \"Błędna wartość parametru [origin]. Musi zawierać się w zbiorze [API, MOBILE_IOS, MOBILE_ANDROID, MOBILE_ANDROID]\"\n}"
+                                    "body": "{\n    \"status\": \"error\",\n    \"status_code\": 24,\n    \"error_code\": \"PARAMETER_INVALID\",\n    \"response\": \"Błędna wartość parametru [origin]. Musi zawierać się w zbiorze [API, MOBILE_ANDROID, MOBILE_IOS, MOBILE_OTHER]\"\n}"
+                                }
+                            ]
+                        },
+                        {
+                            "name": "Error: subject too long",
+                            "event": [
+                                {
+                                    "listen": "test",
+                                    "script": {
+                                        "type": "text/javascript",
+                                        "exec": [
+                                            "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                                            "const body = pm.response.json();",
+                                            "pm.test('status is \"error\"', () => pm.expect(String(body.status).toLowerCase()).to.eql('error'));",
+                                            "pm.test('status_code is 25', () => pm.expect(body.status_code).to.eql(25));",
+                                            "pm.test('error_code is PARAMETER_OUT_OF_RANGE', () => pm.expect(body.error_code).to.eql('PARAMETER_OUT_OF_RANGE'));"
+                                        ]
+                                    }
+                                }
+                            ],
+                            "request": {
+                                "method": "POST",
+                                "header": [
+                                    {
+                                        "key": "Content-Type",
+                                        "value": "application/json"
+                                    }
+                                ],
+                                "body": {
+                                    "mode": "raw",
+                                    "raw": "{\n    \"apimethod\": \"create_ticket\",\n    \"authorization\": {\n        \"login\": \"{{login}}\",\n        \"token\": \"{{token}}\"\n    },\n    \"data\": {\n        \"subject\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\n        \"content\": \"Dzień dobry\"\n    }\n}",
+                                    "options": {
+                                        "raw": {
+                                            "language": "json"
+                                        }
+                                    }
+                                },
+                                "url": {
+                                    "raw": "{{baseUrl}}/",
+                                    "host": [
+                                        "{{baseUrl}}"
+                                    ],
+                                    "path": [
+                                        ""
+                                    ]
+                                },
+                                "description": "`subject` is one line of up to 255 characters, counted after runs of whitespace are joined. Nothing is created."
+                            },
+                            "response": [
+                                {
+                                    "name": "Error: subject too long",
+                                    "originalRequest": {
+                                        "method": "POST",
+                                        "header": [
+                                            {
+                                                "key": "Content-Type",
+                                                "value": "application/json"
+                                            }
+                                        ],
+                                        "body": {
+                                            "mode": "raw",
+                                            "raw": "{\n    \"apimethod\": \"create_ticket\",\n    \"authorization\": {\n        \"login\": \"{{login}}\",\n        \"token\": \"{{token}}\"\n    },\n    \"data\": {\n        \"subject\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\n        \"content\": \"Dzień dobry\"\n    }\n}",
+                                            "options": {
+                                                "raw": {
+                                                    "language": "json"
+                                                }
+                                            }
+                                        },
+                                        "url": {
+                                            "raw": "{{baseUrl}}/",
+                                            "host": [
+                                                "{{baseUrl}}"
+                                            ],
+                                            "path": [
+                                                ""
+                                            ]
+                                        }
+                                    },
+                                    "status": "OK",
+                                    "code": 200,
+                                    "_postman_previewlanguage": "json",
+                                    "header": [
+                                        {
+                                            "key": "Content-Type",
+                                            "value": "application/json"
+                                        }
+                                    ],
+                                    "body": "{\n    \"status\": \"error\",\n    \"status_code\": 25,\n    \"error_code\": \"PARAMETER_OUT_OF_RANGE\",\n    \"response\": \"Temat zgłoszenia może mieć najwyżej 255 znaków [subject]\"\n}"
                                 }
                             ]
                         },

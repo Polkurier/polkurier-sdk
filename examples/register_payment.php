@@ -6,9 +6,9 @@
 /**
  * register_payment — start an online payment.
  *
- * Answers with a transaction id and an access token, which together open the payment page. The
- * mode decides what is being paid for — topping up the prepaid balance, settling invoices, or
- * paying for specific orders.
+ * Answers with a transaction id and the payment page to send the customer to. The mode decides
+ * what is being paid for — topping up the prepaid balance, settling invoices, or paying for
+ * specific orders.
  */
 declare(strict_types=1);
 
@@ -30,6 +30,8 @@ try {
     );
 
     \printf("Transaction %s is %s\n", $payment->transactionId, $payment->state->value ?? '');
+    // No payment page when nothing is left to pay (state DONE).
+    \printf("Payment page: %s\n", $payment->paymentUrl ?? '(none)');
 } catch (Exception $e) {
     \fwrite(STDERR, $e->getMessage() . "\n");
     exit(1);
