@@ -395,7 +395,7 @@ Invoices, payments and payouts
 | [`InvoicesServiceInterface::getInvoices()`](../src/Api/Service/InvoicesServiceInterface.php) | Lists invoices, one page at a time |
 | [`InvoicesServiceInterface::getInvoicePdf()`](../src/Api/Service/InvoicesServiceInterface.php) | One invoice or correction as a PDF |
 | [`InvoicesServiceInterface::getInvoiceSummaryList()`](../src/Api/Service/InvoicesServiceInterface.php) | The itemised summary behind one invoice, as a PDF or a CSV file |
-| [`PaymentsServiceInterface::registerPayment()`](../src/Api/Service/PaymentsServiceInterface.php) | Registers an online payment and returns the token needed to complete it |
+| [`PaymentsServiceInterface::registerPayment()`](../src/Api/Service/PaymentsServiceInterface.php) | Registers an online payment and returns the address of its payment page |
 | [`PaymentsServiceInterface::getPaymentInfo()`](../src/Api/Service/PaymentsServiceInterface.php) | The current state of a registered payment |
 | [`PaymentsServiceInterface::getPrepaidHistory()`](../src/Api/Service/PaymentsServiceInterface.php) | Movements on the prepaid balance, one page at a time |
 | [`MoneyBoxServiceInterface::getMoneyBoxConfig()`](../src/Api/Service/MoneyBoxServiceInterface.php) | The account's payout settings |

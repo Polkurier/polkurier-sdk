@@ -90,13 +90,19 @@ final class RawResponseTest extends TestCase
     {
         self::assertTrue(\is_subclass_of($class, ParsedResponseInterface::class));
 
-        // The response factory passes the body to this parameter by name.
-        $parameters = (new \ReflectionClass($class))->getConstructor()?->getParameters() ?? [];
-        $last = $parameters[\count($parameters) - 1] ?? null;
-        self::assertSame('rawResponse', $last?->getName());
-        self::assertSame('?string', (string)$last->getType());
-        self::assertTrue($last->isDefaultValueAvailable());
-        self::assertNull($last->getDefaultValue());
+        // The response factory passes the body to this parameter by name, so its position is free.
+        $raw = null;
+        foreach ((new \ReflectionClass($class))->getConstructor()?->getParameters() ?? [] as $parameter) {
+            if ($parameter->getName() === 'rawResponse') {
+                $raw = $parameter;
+                break;
+            }
+        }
+
+        self::assertNotNull($raw, 'The class takes no rawResponse parameter.');
+        self::assertSame('?string', (string)$raw->getType());
+        self::assertTrue($raw->isDefaultValueAvailable());
+        self::assertNull($raw->getDefaultValue());
     }
 
     public function testOnlyReturnedClassesKeepTheRawResponse(): void

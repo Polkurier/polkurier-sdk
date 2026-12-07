@@ -128,7 +128,9 @@ final class TwoFactorTokenTest extends IntegrationTestCase
     }
 
     /**
-     * The token is checked before the method, so an unknown one is NOT_FOUND even with no method.
+     * Two faults in one call, an unknown token and an empty `method`, and the code expected is
+     * the token's. {@see self::testResendingNeedsAToken()} expects PARAMS_IS_EMPTY, where the
+     * empty parameter is the token itself.
      */
     public function testChangingTheChannelOfAnUnknownTokenIsNotFound(): void
     {

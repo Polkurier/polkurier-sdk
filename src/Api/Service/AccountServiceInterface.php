@@ -325,8 +325,8 @@ interface AccountServiceInterface
      *         "city": "Poznań",
      *         "country": "PL",
      *         "nip_prefix": "PL",
-     *         "nip": "7791234567",
-     *         "regon": "630000000"
+     *         "nip": "7791234501",
+     *         "regon": "630000009"
      *     }
      * }
      * ```
@@ -342,6 +342,12 @@ interface AccountServiceInterface
      *  "response": "W celu zmiany danych prosimy o kontakt poprzez formularz kontaktowy na stronie www.polkurier.pl"}
      * ```
      * The invoice lock. An invoiced account gets this whatever it sends.
+     * ```json
+     * {"status": "error", "status_code": 24, "error_code": "PARAMETER_INVALID",
+     *  "response": "Błędna wartość parametru [type]. Musi zawierać się w zbiorze [COMPANY, PERSON]"}
+     * ```
+     * A billing address carrying no legal form, which reaches the API only with
+     * `validatePayloads: false`.
      * ```json
      * {"status": "error", "status_code": 26, "error_code": "VALIDATION_ERROR",
      *  "response": "…", "validation_errors": {"nip": ["…"], "post_code": ["…"]}}
