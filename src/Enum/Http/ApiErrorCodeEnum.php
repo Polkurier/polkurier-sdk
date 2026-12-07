@@ -98,9 +98,10 @@ enum ApiErrorCodeEnum: string
     /**
      * Whether this condition is expected to clear on its own.
      *
-     * The rate limit, the maintenance window and a server-side failure are the three the API
-     * reports that another attempt can get past; everything else needs the request, the account
-     * or the data to change first.
+     * The rate limit, the maintenance window and a server-side failure: the three the API reports
+     * about itself rather than about the call. A code outside them can still clear on a second
+     * attempt — the chapter on retrying in `docs/errors.md` names the PIN check being busy — and
+     * this does not report those.
      *
      * This says the fault may clear, not that repeating the call is safe. A write has no
      * idempotency key, so one that failed this way may still have gone through; see the chapter

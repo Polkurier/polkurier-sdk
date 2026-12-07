@@ -30,8 +30,8 @@ use Polkurier\Webservice\Test\Support\SourceClasses;
 final class PublicContractTest extends TestCase
 {
     /**
-     * Namespaces where a type has no say: everything declared under one is promised, so every
-     * type there carries the tag. Relative to the SDK's root namespace.
+     * Namespaces that hold contract types only, so every type there carries the tag. Relative
+     * to the SDK's root namespace.
      *
      * @var list<string>
      */
@@ -91,9 +91,9 @@ final class PublicContractTest extends TestCase
     }
 
     /**
-     * A type under one of those namespaces is promised whatever it says, so it has to say it. The
-     * other direction is not checked and has nothing to check against: outside them a type is
-     * contract because it carries the tag, and for no other reason.
+     * A file is put under one of those namespaces to be published, so it has to carry the tag.
+     * The other direction is not checked and has nothing to check against: a type is contract
+     * because it carries the tag, there and everywhere else, and for no other reason.
      *
      * @param class-string $class
      * @param bool $public
@@ -115,7 +115,7 @@ final class PublicContractTest extends TestCase
 
         self::assertTrue(
             $public,
-            $class . ' is in a namespace the contract covers and its docblock has no @api tag',
+            $class . ' is in a namespace that holds contract types only and carries no @api tag',
         );
     }
 

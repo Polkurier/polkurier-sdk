@@ -95,7 +95,7 @@ interface PaymentsServiceInterface
      * {
      *     "status": "success",
      *     "response": {
-     *         "transaction_id": "3f1c2b4a-8d7e-4f60-9a1b-2c3d4e5f6a7b",
+     *         "transaction_id": "3f1c2b4a8d7e4f609a1b2c3d4e5f6a7b",
      *         "state": "DONE",
      *         "access_token": "a1b2c3d4e5f60718293a4b5c6d7e8f90…"
      *     }

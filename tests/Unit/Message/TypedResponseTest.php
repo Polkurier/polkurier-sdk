@@ -353,7 +353,7 @@ final class TypedResponseTest extends TestCase
     public function testAPaymentWithNothingLeftToPayReadsWithoutAPaymentPage(): void
     {
         $payment = self::read(RegisteredPaymentMessage::class, [
-            'transaction_id' => '3f1c2b4a-8d7e-4f60-9a1b-2c3d4e5f6a7b',
+            'transaction_id' => '3f1c2b4a8d7e4f609a1b2c3d4e5f6a7b',
             'access_token' => '5b7e0c2d9a4f',
             'state' => 'DONE',
         ], strict: true);

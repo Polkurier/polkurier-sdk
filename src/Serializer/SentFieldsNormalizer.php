@@ -19,9 +19,9 @@ use Symfony\Component\Serializer\SerializerInterface;
  *
  * A record is meant to be subclassed, so a subclass can hold columns of its own. It sends what the
  * SDK declares, plus anything it declares itself with
- * {@see \Symfony\Component\Serializer\Attribute\SerializedName}; a column without one stays on
- * not sent. The API rejects or misreads a key it doesn't know, and an order's cover address is
- * printed and charged for as soon as any value in its block is non-empty.
+ * {@see \Symfony\Component\Serializer\Attribute\SerializedName}; a column without one is not sent.
+ * The API rejects or misreads a key it doesn't know, and an order's cover address is printed and
+ * charged for as soon as any value in its block is non-empty.
  *
  * A class that inherits nothing from the SDK is written whole: its fields are its own.
  *

@@ -14,9 +14,9 @@ use Polkurier\Webservice\Serializer\ReadResponse;
  * Writes what the client sends and reads what it receives.
  *
  * The request and response factories build every body and read every response through this, so
- * what it writes is what a call sends and what it reads is what a call returns. With the same
- * instance records a call before it is made, shows it, reads a stored payload back into its
- * objects, or reads a response body the SDK didn't fetch.
+ * what it writes is what a call sends and what it reads is what a call returns. The same instance
+ * records a call before it is made, shows it, reads a stored payload back into its objects, or
+ * reads a response body the SDK didn't fetch.
  *
  * The SDK hands this out and never takes one: its own serializer is not replaceable, because the
  * quirks it applies are part of what the SDK promises. A separate implementation serves the

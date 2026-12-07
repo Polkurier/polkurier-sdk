@@ -83,7 +83,7 @@ decodes the body itself, without that limit.
 
 Decoding the body itself means PHP's limit does not apply, so the reader brings two of its own: on
 how many fields a body may hold, and on how deep one field name may nest. A fully populated order
-event uses under 200 fields and five levels, so both leave room for an order far larger than the
+event uses under 200 fields and five brackets, so both leave room for an order far larger than the
 API accepts; a body past either is refused with an
 [`InvalidArgumentException`](../src/Exception/InvalidArgumentException.php), as any other body that is not an event is. The limits matter
 because the address is public and both methods take the body apart before the hash has been

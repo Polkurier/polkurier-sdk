@@ -35,7 +35,7 @@ Catch [`Exception`](../src/Exception/Exception.php) to handle any SDK failure in
 | [`MalformedResponseException`](../src/Exception/MalformedResponseException.php) | The reply was not an API envelope, or not the promised shape | Yes | Rarely helps |
 | [`AuthorizationException`](../src/Exception/AuthorizationException.php) | Credentials missing, wrong, or inactive | Yes | No |
 | [`TransientException`](../src/Exception/TransientException.php) | Rate limit, maintenance window, or a server-side failure | Yes | Yes on a read, see below for a write |
-| [`WebserviceException`](../src/Exception/WebserviceException.php) | Any other error the API reported | Yes | No: the request, the account or the data has to change |
+| [`WebserviceException`](../src/Exception/WebserviceException.php) | Any other error the API reported | Yes | Depends on the code, see below |
 
 PHP uses the first catch block that matches, so a subclass gets its own handling only when its block
 comes first: [`AuthorizationException`](../src/Exception/AuthorizationException.php) and [`TransientException`](../src/Exception/TransientException.php) before [`WebserviceException`](../src/Exception/WebserviceException.php), and [`ValidationException`](../src/Exception/ValidationException.php) before
@@ -232,12 +232,13 @@ TransientException::isTransientCode($code);
 ApiErrorCodeEnum::TooManyRequests->isTransient();
 ```
 
-Every other [`WebserviceException`](../src/Exception/WebserviceException.php) reports something the next attempt will hit again: the
-request, the account or the data has to change first.
+Every other [`WebserviceException`](../src/Exception/WebserviceException.php) usually reports something the next attempt will hit
+again, so the request, the account or the data has to change first. `PIN_VERIFICATION_BUSY` (33)
+is one exception the next section names.
 
 The fault clearing is not the same as the call being safe to repeat. A read can go again after a
 wait. A write has no idempotency key, so one that failed this way may still have gone through, and
-the next section says how to find out.
+Retrying safely, below, says how to find out.
 
 ---
 
@@ -251,8 +252,9 @@ ValidationException, InvalidArgumentException ... no: the payload is wrong
 AuthorizationException .......................... no: raise an alert instead
 MalformedResponseException ...................... rarely: maybe after a proxy glitch, never for
                                                   an unexpected payload
-WebserviceException ............................. no: the request, the account or the data has
-                                                  to change first
+WebserviceException ............................. usually no: the request, the account or the
+                                                  data has to change first. PIN_VERIFICATION_BUSY
+                                                  is one exception below
 TransientException
 ├── on a read ................................... yes, after a wait
 └── on a write .................................. only after checking it didn't go through
