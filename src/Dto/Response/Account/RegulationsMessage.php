@@ -19,8 +19,9 @@ use Symfony\Component\Serializer\Normalizer\DateTimeNormalizer;
  * The content is an HTML fragment in Polish, meant to be embedded in a page.
  *
  * For the terms, pass the id to
- * {@see \Polkurier\Webservice\Api\Service\AccountServiceInterface::acceptRegulations()}. Only the
- * version currently in force can be accepted.
+ * {@see \Polkurier\Webservice\Api\Service\AccountServiceInterface::acceptRegulations()} or
+ * {@see \Polkurier\Webservice\Api\Service\AccountServiceInterface::markRegulationsNotificationShown()}.
+ * Only the version currently in force is taken.
  *
  * @api
  */
@@ -38,7 +39,8 @@ final readonly class RegulationsMessage implements MessageInterface, ParsedRespo
     /**-@#*/
 
     /**
-     * @param string $id UUID of this version
+     * @param string $id UUID of this version. Empty, as are the title, the content and the date,
+     *        when no version of the document is in force
      * @param string $title
      * @param string $content HTML fragment, in Polish
      * @param \DateTimeInterface|null $date when this version took effect

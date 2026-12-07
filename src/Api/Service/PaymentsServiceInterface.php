@@ -24,9 +24,8 @@ use Polkurier\Webservice\Exception\WebserviceException;
 /**
  * Online payments and the prepaid balance.
  *
- * Paying takes two steps. Register the payment here to get a transaction id and an access token,
- * which together open the payment page for the customer. Then check the outcome with
- * getPaymentInfo().
+ * Paying takes two steps. Register the payment here to get the payment page's URL and send the
+ * customer there. Then check the outcome with getPaymentInfo().
  *
  * Errors come back with HTTP 200 and `status: "error"`, so check the envelope, not the HTTP status.
  * `status_code` and `error_code` are both optional: an error may have both, one or neither. The SDK
@@ -48,11 +47,13 @@ interface PaymentsServiceInterface
      * unpaid invoice.
      *
      * An order payment spends the prepaid balance first; if that covers it, the orders are paid at
-     * once (state DONE) and there is nothing left to pay online. Other modes move no money when
+     * once (state DONE), there is nothing left to pay online and the response has no
+     * `payment_url`. getPaymentInfo() doesn't find such a payment. Other modes move no money when
      * registering.
      *
-     * The verification mode fails with UNKNOWN_ERROR; use
-     * {@see \Polkurier\Webservice\Api\Service\AccountVerificationServiceInterface::register()}.
+     * Send the customer to `payment_url`. The mode is not case-sensitive. There is no verification
+     * mode; verify an account with {@see
+     * \Polkurier\Webservice\Api\Service\AccountVerificationServiceInterface::register()}.
      *
      * The transaction id looks the payment up later with getPaymentInfo().
      *
@@ -83,6 +84,19 @@ interface PaymentsServiceInterface
      *     "response": {
      *         "transaction_id": "TR-2026-000123",
      *         "state": "NEW",
+     *         "access_token": "a1b2c3d4e5f60718293a4b5c6d7e8f90…",
+     *         "payment_url": "https://www.polkurier.pl/online-payments/9f2c4e1ab07d4c3e8b5a61d2f0e7c934_5b7e0c2d9a4f"
+     *     }
+     * }
+     * ```
+     *
+     * Response, orders covered in full by the prepaid balance (no `payment_url`):
+     * ```json
+     * {
+     *     "status": "success",
+     *     "response": {
+     *         "transaction_id": "3f1c2b4a-8d7e-4f60-9a1b-2c3d4e5f6a7b",
+     *         "state": "DONE",
      *         "access_token": "a1b2c3d4e5f60718293a4b5c6d7e8f90…"
      *     }
      * }
@@ -91,7 +105,7 @@ interface PaymentsServiceInterface
      * Common errors:
      * ```json
      * {"status": "error", "status_code": 24, "error_code": "PARAMETER_INVALID",
-     *  "response": "Błędna wartość parametru [mode]. Musi zawierać się w zbiorze [BALANCE, INVOICES, ORDERS, PREPAID, VERIFICATION]"}
+     *  "response": "Błędna wartość parametru [mode]. Musi zawierać się w zbiorze [BALANCE, INVOICES, ORDERS, PREPAID]"}
      * ```
      * A missing `mode` gives the same error.
      * ```json
@@ -169,7 +183,9 @@ interface PaymentsServiceInterface
      * {"status": "error", "status_code": 404, "error_code": "NOT_FOUND",
      *  "response": "Błędny numer płatności"}
      * ```
-     * Unknown transaction, another account's, or registered over two days ago.
+     * Unknown transaction, another account's, or registered over two days ago. Also a payment that
+     * registerPayment() reported as DONE without a `payment_url`: orders covered in full by the
+     * prepaid balance leave nothing to look up.
      *
      * @param GetPaymentInfoMessage $getPaymentInfoMessage
      *

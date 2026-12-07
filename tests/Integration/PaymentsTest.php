@@ -32,6 +32,8 @@ final class PaymentsTest extends IntegrationTestCase
         );
 
         self::assertNotSame('', $payment->transactionId);
+        // A top-up has something to pay, so API 1.16 names the page; an older API doesn't.
+        self::assertTrue($payment->paymentUrl === null || \str_starts_with($payment->paymentUrl, 'http'));
 
         return $payment->transactionId;
     }

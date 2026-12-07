@@ -10,7 +10,8 @@ namespace Polkurier\Webservice\Enum\Ticket;
 /**
  * The channel a support ticket was raised from.
  *
- * Defaults to {@see self::Api}.
+ * Defaults to {@see self::Api}. The mobile values belong to the Polkurier mobile app: sent by any
+ * other client, the API records the ticket as {@see self::Api}.
  *
  * @api
  */
@@ -30,4 +31,9 @@ enum TicketOriginEnum: string
      * Raised from the iOS app.
      */
     case MobileIos = 'MOBILE_IOS';
+
+    /**
+     * Raised from the mobile app on another platform. API 1.16 and later.
+     */
+    case MobileOther = 'MOBILE_OTHER';
 }

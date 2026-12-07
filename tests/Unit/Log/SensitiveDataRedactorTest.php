@@ -20,6 +20,7 @@ use Polkurier\Webservice\Dto\Request\Contact\SaveContactFormMessage;
 use Polkurier\Webservice\Dto\Request\MoneyBox\CreateMoneyBoxPayoutMessage;
 use Polkurier\Webservice\Dto\Request\TwoFactorToken\VerifyMessage;
 use Polkurier\Webservice\Dto\Response\Account\AccountVerificationMessage;
+use Polkurier\Webservice\Dto\Response\Payment\RegisteredPaymentMessage;
 use Polkurier\Webservice\Dto\Response\TwoFactorToken;
 use Polkurier\Webservice\Entity\BankAccount;
 use Polkurier\Webservice\Http\Request\RequestMessage;
@@ -106,6 +107,10 @@ final class SensitiveDataRedactorTest extends TestCase
             'an access token' => [
                 AccountVerificationMessage::class,
                 AccountVerificationMessage::FIELD_ACCESS_TOKEN,
+            ],
+            'a payment page URL' => [
+                RegisteredPaymentMessage::class,
+                RegisteredPaymentMessage::FIELD_PAYMENT_URL,
             ],
             'a contact form nonce' => [SaveContactFormMessage::class, SaveContactFormMessage::FIELD_NONCE],
         ];

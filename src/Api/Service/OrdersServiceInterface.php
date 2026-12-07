@@ -7,6 +7,7 @@ declare(strict_types=1);
 
 namespace Polkurier\Webservice\Api\Service;
 
+use Polkurier\Webservice\Dto\Request\Order\AcceptOrderIndividualPricingMessage;
 use Polkurier\Webservice\Dto\Request\Order\CancelOrderMessage;
 use Polkurier\Webservice\Dto\Request\Order\CreateOrderMessage;
 use Polkurier\Webservice\Dto\Request\Order\GetDocumentMessage;
@@ -24,6 +25,7 @@ use Polkurier\Webservice\Dto\Response\Order\OrderFileMessage;
 use Polkurier\Webservice\Dto\Response\Order\OrderListMessage;
 use Polkurier\Webservice\Dto\Response\Order\OrderStatusMessage;
 use Polkurier\Webservice\Dto\Response\Order\ValuationMessage;
+use Polkurier\Webservice\Entity\Order;
 use Polkurier\Webservice\Exception\AuthorizationException;
 use Polkurier\Webservice\Exception\ConnectionException;
 use Polkurier\Webservice\Exception\InvalidArgumentException;
@@ -914,4 +916,78 @@ interface OrdersServiceInterface
      * @throws WebserviceException
      */
     public function getOrderFile(GetOrderFileMessage $getOrderFileMessage): OrderFileMessage;
+
+    /**
+     * Accepts the offer Polkurier prepared for an individually priced order.
+     *
+     * For an order placed with the `INDIVIDUAL_PRICING` courier. getOrders() shows the state of the
+     * offer under `individual_pricing`: when it was sent, until when it is valid, and when the
+     * customer confirmed it. Accepting sends a real e-mail to the pricing department, so the
+     * sandbox refuses it. `platform` only labels where the acceptance came from. API 1.16 and later.
+     *
+     * Endpoint: `accept_order_individual_pricing`
+     *
+     * Request:
+     * ```json
+     * {
+     *     "apimethod": "accept_order_individual_pricing",
+     *     "authorization": {"login": "12345", "token": "…"},
+     *     "data": {"orderno": "48219-1183"}
+     * }
+     * ```
+     *
+     * Response: the order, in the shape getOrders() lists it, abridged here:
+     * ```json
+     * {
+     *     "status": "success",
+     *     "response": {
+     *         "number": "48219-1183",
+     *         "courier": "INDIVIDUAL_PRICING",
+     *         "status": "Oczekuje",
+     *         "status_code": "O",
+     *         "price_net": 850.0,
+     *         "price_gross": 1045.5,
+     *         "is_paid": false,
+     *         "unpaid_amount": 1045.5,
+     *         "individual_pricing": {
+     *             "offer_sent_date": "2026-11-20T10:00:00+01:00",
+     *             "offer_valid_date": "2026-11-27T10:00:00+01:00",
+     *             "customer_confirmed_date": "2026-11-21T09:15:00+01:00",
+     *             "customer_remarks": ""
+     *         }
+     *     }
+     * }
+     * ```
+     *
+     * Common errors:
+     * ```json
+     * {"status": "error", "status_code": 404, "error_code": "NOT_FOUND", "response": "Nie znaleziono obiektu"}
+     * ```
+     * An unknown order, or another account's.
+     * ```json
+     * {"status": "error", "status_code": 403, "error_code": "FORBIDDEN", "response": "Oferta wygasła"}
+     * ```
+     * The offer can't be accepted. The message says why: "Zamówienie nie jest wyceną indywidualną",
+     * "Oferta nie została jeszcze przygotowana", "Oferta już została zaakceptowana", "Oferta
+     * wygasła", or "Akceptacja wyceny nie jest dostępna w trybie sandbox".
+     * ```json
+     * {"status": "error", "status_code": 15, "error_code": "PARAMS_IS_EMPTY",
+     *  "response": "Brak wymaganego parametru lub jest pusty: [orderno]"}
+     * ```
+     * A missing order number, when payload validation is off.
+     *
+     * @param AcceptOrderIndividualPricingMessage $acceptOrderIndividualPricingMessage
+     *
+     * @return Order the order as accepted, see {@see \Polkurier\Webservice\Entity\Order}
+     * @throws AuthorizationException
+     * @throws ConnectionException
+     * @throws InvalidArgumentException
+     * @throws MalformedResponseException
+     * @throws TransientException
+     * @throws ValidationException
+     * @throws WebserviceException
+     */
+    public function acceptOrderIndividualPricing(
+        AcceptOrderIndividualPricingMessage $acceptOrderIndividualPricingMessage,
+    ): Order;
 }

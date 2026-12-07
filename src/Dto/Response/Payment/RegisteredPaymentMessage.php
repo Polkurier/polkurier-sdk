@@ -17,9 +17,11 @@ use Symfony\Component\Serializer\Attribute as Serializer;
 /**
  * A registered payment.
  *
- * The payment page is opened with the address the API returns, or built from the transaction id
- * and the access token where it returns none. The transaction id is the only way to look up the
- * payment later.
+ * Send the customer to the payment URL to pay. The transaction id and the access token together
+ * name the same page. The transaction id is the only way to look up the payment later.
+ *
+ * A payment that is already paid (state DONE, e.g. orders covered in full by the prepaid balance)
+ * has no payment URL, and getPaymentInfo() doesn't find it.
  *
  * @api
  */
@@ -40,9 +42,9 @@ final readonly class RegisteredPaymentMessage implements MessageInterface, Parse
      * @param string $transactionId identifier to quote when checking status
      * @param PaymentStateEnum|null $state how far the payment has got
      * @param string|null $accessToken opens the payment page, together with the transaction id
+     * @param string|null $paymentUrl the payment page to send the customer to. null when there is
+     *        nothing left to pay (state DONE), and from an API older than 1.16
      * @param string|null $rawResponse the body of the response, as the API sent it
-     * @param string|null $paymentUrl the payment page for this transaction, null where the API
-     *        sends none
      */
     public function __construct(
         #[Serializer\SerializedName(self::FIELD_TRANSACTION_ID)]
@@ -58,15 +60,14 @@ final readonly class RegisteredPaymentMessage implements MessageInterface, Parse
         #[Sensitive]
         public ?string $accessToken = null,
 
-        #[Serializer\Ignore]
-        private ?string $rawResponse = null,
-
         /**
-         * Behind $rawResponse so that a four-argument call written before this field existed
-         * still fills it. It moves in front of it in 3.0.0, see docs/changelog/planned.md.
+         * @var string|null the payment page. It carries the access token, so treat it as a secret
          */
         #[Serializer\SerializedName(self::FIELD_PAYMENT_URL)]
         #[Sensitive]
         public ?string $paymentUrl = null,
+
+        #[Serializer\Ignore]
+        private ?string $rawResponse = null,
     ) {}
 }

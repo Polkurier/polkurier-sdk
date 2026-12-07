@@ -169,7 +169,8 @@ interface InvoicesServiceInterface
      * against individual orders.
      *
      * Pass the invoice number, as for getInvoicePdf(), and the format: PDF to read or print, CSV to
-     * import. The SDK sends PDF unless another format is chosen.
+     * import. The SDK sends PDF unless another format is chosen. The API takes the format in
+     * any case.
      *
      * Endpoint: `get_invoice_summary_list`
      *
@@ -188,21 +189,32 @@ interface InvoicesServiceInterface
      *     "status": "success",
      *     "response": {
      *         "filename": "lista_2520-06-2026-POL.pdf",
+     *         "filetype": "application/pdf",
      *         "type": "application/pdf",
      *         "file": "JVBERi0xLjQKJeLjz9MKMyAwIG9iago8PC9UeXBl…"
      *     }
      * }
      * ```
      *
-     * Unlike getInvoicePdf(), the media type comes as `type`: `application/pdf` or `text/csv`.
+     * The media type, `application/pdf` or `text/csv`, comes as `filetype`, as in getInvoicePdf(),
+     * and again as `type` for older readers. An API before 1.16 sends only `type`. The SDK reads
+     * either.
      *
      * Common errors:
      * ```json
      * {"status": "error", "status_code": 404, "error_code": "NOT_FOUND",
      *  "response": "Nie znaleziono obiektu"}
      * ```
-     * Thrown for an unknown number and for a correction's, and for a missing or blank one when
-     * payload validation is off.
+     * Thrown for an unknown number and for a correction's.
+     * ```json
+     * {"status": "error", "status_code": 404, "error_code": "NOT_FOUND",
+     *  "response": "Nie udało się przygotować zestawienia do tej faktury"}
+     * ```
+     * ```json
+     * {"status": "error", "status_code": 15, "error_code": "PARAMS_IS_EMPTY",
+     *  "response": "Brak wymaganego parametru lub jest pusty: [number]"}
+     * ```
+     * Thrown for a missing or blank number when payload validation is off.
      *
      * @param GetInvoiceSummaryListMessage $getInvoiceSummaryListMessage
      *

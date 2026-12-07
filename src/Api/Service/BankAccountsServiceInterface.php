@@ -144,6 +144,17 @@ interface BankAccountsServiceInterface
      * ```
      * Thrown when the PIN lock is on and the PIN is missing or wrong.
      * ```json
+     * {"status": "error", "status_code": 32, "error_code": "PIN_ATTEMPTS_EXCEEDED",
+     *  "response": "Zbyt wiele błędnych prób podania PIN-u. Spróbuj ponownie później lub skontaktuj się z Biurem Obsługi Klienta."}
+     * ```
+     * Thrown after a few wrong PINs, counted together with validate_user_pin and the customer
+     * panel, even for the right PIN. Checking is blocked for a while; don't retry.
+     * ```json
+     * {"status": "error", "status_code": 33, "error_code": "PIN_VERIFICATION_BUSY",
+     *  "response": "Trwa weryfikacja PIN-u. Spróbuj ponownie za chwilę."}
+     * ```
+     * Thrown while another check of the same account's PIN runs. Retry at once: it wasn't counted.
+     * ```json
      * {"status": "error", "status_code": 506001, "error_code": "TWO_FACTOR_CODE_REQUIRED",
      *  "response": "Wymagany kod weryfikacyjny"}
      * ```
@@ -195,6 +206,17 @@ interface BankAccountsServiceInterface
      * {"status": "error", "status_code": 403, "error_code": "FORBIDDEN",
      *  "response": "Edycja zablokowana jest kodem PIN. Nie podano kodu PIN lub jest on błędny [access_pin]"}
      * ```
+     * ```json
+     * {"status": "error", "status_code": 32, "error_code": "PIN_ATTEMPTS_EXCEEDED",
+     *  "response": "Zbyt wiele błędnych prób podania PIN-u. Spróbuj ponownie później lub skontaktuj się z Biurem Obsługi Klienta."}
+     * ```
+     * Thrown after a few wrong PINs, counted together with validate_user_pin and the customer
+     * panel, even for the right PIN. Checking is blocked for a while; don't retry.
+     * ```json
+     * {"status": "error", "status_code": 33, "error_code": "PIN_VERIFICATION_BUSY",
+     *  "response": "Trwa weryfikacja PIN-u. Spróbuj ponownie za chwilę."}
+     * ```
+     * Thrown while another check of the same account's PIN runs. Retry at once: it wasn't counted.
      *
      * @param DeleteBankAccountMessage $deleteMessage
      *

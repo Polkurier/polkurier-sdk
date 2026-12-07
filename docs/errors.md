@@ -175,7 +175,7 @@ function fieldErrors(\Throwable $e): array
 
 ### The code enums
 
-[`Enum\Http\ApiErrorCodeEnum`](../src/Enum/Http/ApiErrorCodeEnum.php) holds the 44 conditions the API is known to report. Each case's
+[`Enum\Http\ApiErrorCodeEnum`](../src/Enum/Http/ApiErrorCodeEnum.php) holds the 48 conditions the API is known to report. Each case's
 value is the `error_code` string, [`ApiErrorCodeEnum::getStatusCode()`](../src/Enum/Http/ApiErrorCodeEnum.php) gives the numeric `status_code`,
 and [`ApiErrorCodeEnum::findByStatusCode()`](../src/Enum/Http/ApiErrorCodeEnum.php) maps a number back. A few status codes stand for more
 than one condition (the two-factor 506006, for one), and those map back to null, so the
@@ -260,6 +260,11 @@ ConnectionException
 ├── on a read ................................... yes
 └── on a write .................................. only after checking it didn't go through
 ```
+
+Two error codes of the PIN check say it outright. `PIN_VERIFICATION_BUSY` (33) means another check
+of the same account's PIN was running: retry at once, the attempt wasn't counted.
+`PIN_ATTEMPTS_EXCEEDED` (32) means too many wrong PINs: checking is blocked for a while, even for
+the right PIN, so don't retry.
 
 The risky case is a [`ConnectionException`](../src/Exception/ConnectionException.php) or a [`TransientException`](../src/Exception/TransientException.php) on a write. A write such as
 [`OrdersServiceInterface::createOrder()`](../src/Api/Service/OrdersServiceInterface.php), [`MoneyBoxServiceInterface::createPayout()`](../src/Api/Service/MoneyBoxServiceInterface.php) or [`AddressesServiceInterface::saveAddress()`](../src/Api/Service/AddressesServiceInterface.php) without an id may already have gone through,

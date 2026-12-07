@@ -17,9 +17,10 @@ use Symfony\Component\Serializer\Attribute as Serializer;
 /**
  * Creates a support ticket.
  *
- * Takes a topic id from
- * {@see \Polkurier\Webservice\Api\Service\TicketsServiceInterface::getContactTopics()}; an unknown
- * one files the ticket under a general subject.
+ * Takes an optional topic id from
+ * {@see \Polkurier\Webservice\Api\Service\TicketsServiceInterface::getContactTopics()}, which sets
+ * the ticket's subject and department. Without a known one the ticket goes to customer service under
+ * the subject given here, or a general one ("Wiadomość przez API") without it.
  *
  * Attachments are sent inline as base64, see
  * {@see \Polkurier\Webservice\Dto\Request\Ticket\TicketAttachmentMessage} for what the API accepts.
@@ -39,23 +40,32 @@ final readonly class CreateTicketMessage implements MessageInterface
     public const string FIELD_NAME = 'name';
     public const string FIELD_ORIGIN = 'origin';
     public const string FIELD_FILES = 'files';
+    public const string FIELD_SUBJECT = 'subject';
     /**-@#*/
 
     /**
-     * @param string $topicId a topic id from getContactTopics()
+     * The longest subject the API takes, counted after its whitespace runs are joined into single
+     * spaces and the ends trimmed. A longer one fails with PARAMETER_OUT_OF_RANGE.
+     */
+    public const int SUBJECT_MAX_LENGTH = 255;
+
+    /**
+     * @param string $topicId a topic id from getContactTopics(), or empty for none
      * @param string $content the message body, may be empty when files are attached
      * @param string $name the sender's name
      * @param TicketOriginEnum|null $origin which channel created it, defaults to API
      * @param TicketAttachmentMessage[] $files attachments, up to the `max_files_count` that
      *        `get_system_info` reports
+     * @param string $subject the ticket's subject when no known topic id sets it, one line of up
+     *        to {@see self::SUBJECT_MAX_LENGTH} characters. API 1.16 and later
      */
     public function __construct(
         #[Serializer\SerializedName(self::FIELD_TOPIC_ID)]
-        #[Validate\NotBlank]
-        public string $topicId,
+        #[OmitWhenEmpty]
+        public string $topicId = '',
 
         #[Serializer\SerializedName(self::FIELD_CONTENT)]
-        public string $content,
+        public string $content = '',
 
         #[Serializer\SerializedName(self::FIELD_NAME)]
         #[PersonalData]
@@ -72,5 +82,9 @@ final readonly class CreateTicketMessage implements MessageInterface
         #[OmitWhenEmpty]
         #[Validate\Each(Validate\OfType::class, TicketAttachmentMessage::class)]
         public array $files = [],
+
+        #[Serializer\SerializedName(self::FIELD_SUBJECT)]
+        #[OmitWhenEmpty]
+        public string $subject = '',
     ) {}
 }

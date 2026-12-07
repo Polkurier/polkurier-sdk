@@ -29,6 +29,13 @@ final readonly class InvoiceSummaryListMessage implements MessageInterface, Pars
      */
     public const string FIELD_FILE = 'file';
     public const string FIELD_FILENAME = 'filename';
+    public const string FIELD_FILETYPE = 'filetype';
+    /**
+     * The older key for the media type. API 1.16 sends it next to `filetype`, and an older API only
+     * this one; the SDK reads either into {@see self::$fileType}.
+     *
+     * @deprecated read {@see self::FIELD_FILETYPE}
+     */
     public const string FIELD_FILE_TYPE = 'type';
     /**-@#*/
 
@@ -54,7 +61,7 @@ final readonly class InvoiceSummaryListMessage implements MessageInterface, Pars
         /**
          * @var string the media type, e.g. `application/pdf` or `text/csv`
          */
-        #[Serializer\SerializedName(self::FIELD_FILE_TYPE)]
+        #[Serializer\SerializedName(self::FIELD_FILETYPE)]
         public string $fileType = '',
 
         #[Serializer\Ignore]

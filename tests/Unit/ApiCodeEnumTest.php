@@ -138,7 +138,7 @@ final class ApiCodeEnumTest extends TestCase
 
     public function testDoesNotClassifyUnrelatedStatusCodesAsAuthorizationErrors(): void
     {
-        foreach ([2, 3, 9, 26, 429] as $status) {
+        foreach ([2, 3, 9, 26, 32, 33, 429] as $status) {
             self::assertFalse(
                 AuthorizationException::isAuthorizationErrorStatus($status),
                 \sprintf('Status %d should not be an authorization error.', $status)
@@ -159,5 +159,22 @@ final class ApiCodeEnumTest extends TestCase
         self::assertSame(ApiErrorCodeEnum::TwoFactorCodeRequired, ApiErrorCodeEnum::findByStatusCode(506001));
         self::assertNull(ApiErrorCodeEnum::findByStatusCode(506006));
         self::assertNull(ApiErrorCodeEnum::findByStatusCode(999));
+    }
+
+    public function testRecognisesTheCodesApi116Documents(): void
+    {
+        self::assertSame(ApiErrorCodeEnum::PinAttemptsExceeded, ApiErrorCodeEnum::findByStatusCode(32));
+        self::assertSame(ApiErrorCodeEnum::PinVerificationBusy, ApiErrorCodeEnum::findByStatusCode(33));
+        self::assertSame(
+            ApiErrorCodeEnum::TwoFactorCannotDeleteProtectedTransportMethod,
+            ApiErrorCodeEnum::findByStatusCode(506008)
+        );
+        self::assertSame(
+            ApiErrorCodeEnum::TwoFactorCannotCreateTransportMethodOfType,
+            ApiErrorCodeEnum::findByStatusCode(506011)
+        );
+        self::assertSame(ApiErrorCodeEnum::PinAttemptsExceeded, ApiErrorCodeEnum::from('PIN_ATTEMPTS_EXCEEDED'));
+        self::assertFalse(ApiErrorCodeEnum::PinAttemptsExceeded->rejectsCredentials());
+        self::assertFalse(ApiErrorCodeEnum::PinVerificationBusy->rejectsCredentials());
     }
 }

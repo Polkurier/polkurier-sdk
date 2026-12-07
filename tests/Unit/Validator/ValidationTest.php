@@ -21,6 +21,7 @@ use Polkurier\Webservice\Dto\Request\Order\GetDocumentMessage;
 use Polkurier\Webservice\Dto\Request\Order\GetOrdersMessage;
 use Polkurier\Webservice\Dto\Request\Payment\RegisterPaymentMessage;
 use Polkurier\Webservice\Dto\Request\System\ValidateCouponMessage;
+use Polkurier\Webservice\Dto\Request\Ticket\CreateTicketMessage;
 use Polkurier\Webservice\Dto\Request\Ticket\CreateTicketMessageMessage;
 use Polkurier\Webservice\Dto\Request\Ticket\TicketAttachmentMessage;
 use Polkurier\Webservice\Entity\Order;
@@ -293,6 +294,10 @@ final class ValidationTest extends TestCase
                 content: '',
                 files: [TicketAttachmentMessage::makeFromContents('a.txt', 'x', 'text/plain')],
             )],
+            'a ticket with a subject and no topic' => [new CreateTicketMessage(content: 'x', subject: 'Faktura')],
+            'a ticket with no topic carrying only a file' => [new CreateTicketMessage(
+                files: [TicketAttachmentMessage::makeFromContents('a.txt', 'x', 'text/plain')],
+            )],
             'an order with no cash on delivery' => [self::order(cod: null)],
             'cash on delivery zeroed, which the API ignores' => [self::order(cod: new Cod(amount: 0.0))],
             // The API stops reading the block at a zero amount, so nothing beside it can be wrong.
@@ -407,6 +412,7 @@ final class ValidationTest extends TestCase
                 new CreateTicketMessageMessage(ticketId: 't1', content: ''),
                 'content',
             ],
+            'a ticket with neither text nor files' => [new CreateTicketMessage(topicId: '5'), 'content'],
             'a ticket attachment without a media type' => [
                 new CreateTicketMessageMessage(
                     ticketId: 't1',

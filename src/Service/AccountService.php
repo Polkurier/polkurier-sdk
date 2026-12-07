@@ -16,6 +16,7 @@ use Polkurier\Webservice\Dto\Request\Account\ChangePinMessage;
 use Polkurier\Webservice\Dto\Request\Account\DeletePhoneNumberMessage;
 use Polkurier\Webservice\Dto\Request\Account\GetAccountInfoMessage;
 use Polkurier\Webservice\Dto\Request\Account\GetRegulationsMessage;
+use Polkurier\Webservice\Dto\Request\Account\MarkRegulationsNotificationShownMessage;
 use Polkurier\Webservice\Dto\Request\Account\SaveAccountSettingsMessage;
 use Polkurier\Webservice\Dto\Request\Account\SavePayerAddressMessage;
 use Polkurier\Webservice\Dto\Request\Account\SavePhoneNumberMessage;
@@ -234,6 +235,26 @@ class AccountService extends AbstractService implements AccountServiceInterface
         return $this->requestAcknowledgement(
             ApiMethodEnum::AcceptRegulations,
             $acceptRegulationsMessage,
+        );
+    }
+
+    /**
+     * @param MarkRegulationsNotificationShownMessage $markRegulationsNotificationShownMessage
+     *
+     * @return bool
+     * @throws AuthorizationException
+     * @throws ConnectionException
+     * @throws InvalidArgumentException
+     * @throws MalformedResponseException
+     * @throws ValidationException
+     * @throws WebserviceException
+     */
+    public function markRegulationsNotificationShown(
+        MarkRegulationsNotificationShownMessage $markRegulationsNotificationShownMessage,
+    ): bool {
+        return $this->requestAcknowledgement(
+            ApiMethodEnum::MarkRegulationsNotificationShown,
+            $markRegulationsNotificationShownMessage,
         );
     }
 

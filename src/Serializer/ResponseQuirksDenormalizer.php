@@ -7,8 +7,10 @@ declare(strict_types=1);
 
 namespace Polkurier\Webservice\Serializer;
 
+use Polkurier\Webservice\Dto\Response\Account\RegulationsMessage;
 use Polkurier\Webservice\Dto\Response\Carrier\AdditionalData\Property;
 use Polkurier\Webservice\Dto\Response\Contact\ContactFormFieldMessage;
+use Polkurier\Webservice\Dto\Response\Invoice\InvoiceSummaryListMessage;
 use Polkurier\Webservice\Dto\Response\Order\TrackingEventMessage;
 use Polkurier\Webservice\Dto\Response\PagedListMessage;
 use Polkurier\Webservice\Dto\Response\TwoFactorToken;
@@ -160,12 +162,25 @@ class ResponseQuirksDenormalizer implements NormalizerInterface, DenormalizerInt
                 TrackingEventMessage::FIELD_LOCATION,
                 TrackingEventMessage::FIELD_DESCRIPTION,
             ]),
+            // With no version of the document in force, every field comes as null.
+            $type === RegulationsMessage::class => self::dropNulls($data, [
+                RegulationsMessage::FIELD_ID,
+                RegulationsMessage::FIELD_TITLE,
+                RegulationsMessage::FIELD_CONTENT,
+            ]),
             // A carrier often sends null for whether an option is on by default.
             $type === Property::class => self::dropNulls($data, [Property::FIELD_DEFAULT]),
             // `options` holds either the choices or the name of the form property listing them.
             $type === ContactFormFieldMessage::class => self::splitOptions($data, $path, $drift),
             // The transport methods may come as an object keyed by method.
             $type === TwoFactorToken::class => self::listValues($data, TwoFactorToken::FIELD_AVAILABLE_METHODS),
+            // An invoice summary names its media type under `filetype` and, for older readers, `type`;
+            // an API before 1.16 sends only `type`.
+            $type === InvoiceSummaryListMessage::class => self::readAlias(
+                $data,
+                InvoiceSummaryListMessage::FIELD_FILETYPE,
+                InvoiceSummaryListMessage::FIELD_FILE_TYPE,
+            ),
             // An order takes services as a map of codes under `courierservice` and answers with their
             // names under the same key. Only the list of names is read; a map is what was sent.
             \is_a($type, Order::class, true) => self::readNamedServices($data, $path, $drift),
@@ -225,6 +240,32 @@ class ResponseQuirksDenormalizer implements NormalizerInterface, DenormalizerInt
     {
         if (\is_array($data[$field] ?? null)) {
             $data[$field] = \array_values($data[$field]);
+        }
+
+        return $data;
+    }
+
+    /**
+     * Reads a field the API also sends under an older name. The older name fills the field when the
+     * field is missing, and is dropped when it says the same. One that says something else is left
+     * to be reported as an unknown field.
+     *
+     * @param array<array-key, mixed> $data
+     * @param string $field
+     * @param string $alias
+     *
+     * @return array<array-key, mixed>
+     */
+    private static function readAlias(array $data, string $field, string $alias): array
+    {
+        if (!\array_key_exists($alias, $data)) {
+            return $data;
+        }
+        if (!\array_key_exists($field, $data)) {
+            $data[$field] = $data[$alias];
+        }
+        if ($data[$field] === $data[$alias]) {
+            unset($data[$alias]);
         }
 
         return $data;

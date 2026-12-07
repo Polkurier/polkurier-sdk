@@ -517,6 +517,25 @@ $token = $client->twoFactorToken()->changeTransportMethod(
 );
 ```
 
+Messages with the code (text message, e-mail) are throttled. Another one can go out only once
+the resend window has passed since the last message of the confirmation, the one sent on
+registering included. Sooner, `resend()` and switching to a messaging channel fail with
+`TWO_FACTOR_ALREADY_SENT`. An authenticator app sends nothing and never waits: switching to it
+works at once, and `resend()` on it returns the token straight away.
+
+[`TwoFactorToken::$messageSentAt`](../src/Dto/Response/TwoFactorToken.php) says when the last
+message went out, so you can keep a resend button disabled until the window has passed:
+
+```php
+$window = $client->system()->getSystemInfo()->security?->twoFactorResendThrottle ?? 60;
+
+$canResend = $token->messageSentAt === null   // no message yet: nothing to wait for
+    || \time() >= $token->messageSentAt->getTimestamp() + $window;
+```
+
+On an API older than 1.16 `messageSentAt` is always null, and null doesn't mean you can send at
+once there.
+
 A bank account change takes the security PIN instead while
 [`AccountInfoMessage::$pinLocks`](../src/Dto/Response/Account/AccountInfoMessage.php) reports bank account editing as locked. The SDK does not
 guess: a wrong guess means either a refused call or a code sent to the customer for no reason.

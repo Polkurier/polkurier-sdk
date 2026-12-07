@@ -15,6 +15,7 @@ use Polkurier\Webservice\Dto\Request\Account\ChangePinMessage;
 use Polkurier\Webservice\Dto\Request\Account\DeletePhoneNumberMessage;
 use Polkurier\Webservice\Dto\Request\Account\GetAccountInfoMessage;
 use Polkurier\Webservice\Dto\Request\Account\GetRegulationsMessage;
+use Polkurier\Webservice\Dto\Request\Account\MarkRegulationsNotificationShownMessage;
 use Polkurier\Webservice\Dto\Request\Account\SaveAccountSettingsMessage;
 use Polkurier\Webservice\Dto\Request\Account\SavePayerAddressMessage;
 use Polkurier\Webservice\Dto\Request\Account\SavePhoneNumberMessage;
@@ -63,9 +64,10 @@ interface AccountServiceInterface
      * Balances are in PLN. The money box has 3 of them: the total held, the part available to
      * withdraw now, and the part already committed to a payout.
      *
-     * `is_new_regulations` is true in one response per version of the terms of service the account
-     * hasn't accepted: the call that reports it also marks the notice as shown, and later calls answer
-     * false, accepted or not. Act on it when it arrives. `is_regulations_accepted` is false once
+     * `is_new_regulations` is true while revised terms of service wait to be accepted and their notice
+     * hasn't been marked as shown. Reading it doesn't change it: show the notice, then call
+     * markRegulationsNotificationShown(), or have the terms accepted. An API before 1.16 marked the
+     * notice as shown on the read that reported it. `is_regulations_accepted` is false once
      * acceptance is due: the account has never accepted any terms, or the current ones are
      * unaccepted and `regulations_acceptance_period` days (see `get_system_info`) have passed since
      * they took effect.
@@ -164,7 +166,7 @@ interface AccountServiceInterface
      * ```
      *
      * Response: the object getAccountInfo() returns, reflecting the change, without application
-     * settings. It reports `is_new_regulations` once, as getAccountInfo() does.
+     * settings. It reports `is_new_regulations` as getAccountInfo() does.
      *
      * Common errors:
      * ```json
@@ -482,6 +484,22 @@ interface AccountServiceInterface
      * {"status": "success", "response": {"valid": false}}
      * ```
      *
+     * Wrong PINs are counted together across every method that checks the PIN (including
+     * `access_pin` in the bank account methods) and the customer panel. After a few, checking is
+     * blocked for a while and the call fails with `PIN_ATTEMPTS_EXCEEDED`, even for the right PIN.
+     * The block lifts with time or when the PIN is set again. Don't check PINs in a loop.
+     * ```json
+     * {"status": "error", "status_code": 32, "error_code": "PIN_ATTEMPTS_EXCEEDED",
+     *  "response": "Zbyt wiele błędnych prób podania PIN-u. Spróbuj ponownie później lub skontaktuj się z Biurem Obsługi Klienta."}
+     * ```
+     *
+     * A check running at the same time for the same account fails with `PIN_VERIFICATION_BUSY`.
+     * Retry it at once: the attempt wasn't counted.
+     * ```json
+     * {"status": "error", "status_code": 33, "error_code": "PIN_VERIFICATION_BUSY",
+     *  "response": "Trwa weryfikacja PIN-u. Spróbuj ponownie za chwilę."}
+     * ```
+     *
      * @param ValidatePinMessage $validatePinMessage
      *
      * @return PinValidityMessage the payload, see
@@ -588,6 +606,55 @@ interface AccountServiceInterface
      * @throws WebserviceException
      */
     public function acceptRegulations(AcceptRegulationsMessage $acceptRegulationsMessage): bool;
+
+    /**
+     * Records that the customer has been shown the notice about revised terms.
+     *
+     * Until this is called or the terms are accepted, getAccountInfo() keeps reporting
+     * `is_new_regulations` as true; reading it doesn't use the notice up. Call it once the notice has
+     * really been shown. It does not accept the terms. The notice is shared with the customer panel,
+     * so marking it here hides it there too.
+     *
+     * Pass the id of the terms in force, from getRegulations() with the terms of service type.
+     * Calling it again, or for an account that has accepted the terms, succeeds and changes
+     * nothing. API 1.16 and later.
+     *
+     * Endpoint: `mark_regulations_notification_shown`
+     *
+     * Request:
+     * ```json
+     * {
+     *     "apimethod": "mark_regulations_notification_shown",
+     *     "authorization": {"login": "12345", "token": "…"},
+     *     "data": {"regulations_id": "00000000-0000-4000-8000-000000000000"}
+     * }
+     * ```
+     *
+     * Response:
+     * ```json
+     * {"status": "success", "response": []}
+     * ```
+     *
+     * Common errors:
+     * ```json
+     * {"status": "error", "status_code": 24, "error_code": "PARAMETER_INVALID",
+     *  "response": "Błędny ID regulaminu"}
+     * ```
+     * Returned for a missing or malformed id and for one that is not the terms in force.
+     *
+     * @param MarkRegulationsNotificationShownMessage $markRegulationsNotificationShownMessage
+     *
+     * @return bool true on success
+     * @throws AuthorizationException
+     * @throws ConnectionException
+     * @throws InvalidArgumentException
+     * @throws MalformedResponseException
+     * @throws ValidationException
+     * @throws WebserviceException
+     */
+    public function markRegulationsNotificationShown(
+        MarkRegulationsNotificationShownMessage $markRegulationsNotificationShownMessage,
+    ): bool;
 
     /**
      * Lists the account's phone numbers.

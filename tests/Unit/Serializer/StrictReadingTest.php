@@ -9,6 +9,7 @@ namespace Polkurier\Webservice\Test\Unit\Serializer;
 
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
+use Polkurier\Webservice\Dto\Response\Order\OrderStatusMessage;
 use Polkurier\Webservice\Dto\Response\System\CourierMessage;
 use Polkurier\Webservice\Dto\Response\System\SystemInfoMessage;
 use Polkurier\Webservice\Enum\Courier\CourierMessageTypeEnum;
@@ -88,6 +89,42 @@ final class StrictReadingTest extends TestCase
         self::assertSame(['sample_feature' => true, 'other_feature' => false], $info->features);
         self::assertSame(15, $info->regulationsAcceptancePeriod);
         self::assertSame(6, $info->coupons?->minLength);
+    }
+
+    /**
+     * Before a waybill, or before its first status, `get_status` leaves out `url` and `status_date`
+     * altogether. That is no difference from what the SDK expects.
+     */
+    public function testAStatusWithoutAWaybillReadsWithoutItsLinkAndDate(): void
+    {
+        $status = self::read(OrderStatusMessage::class, [
+            'status' => 'Oczekuje',
+            'status_code' => 'O',
+            'delivered_date' => null,
+            'tracking' => [],
+        ]);
+
+        self::assertInstanceOf(OrderStatusMessage::class, $status);
+        self::assertSame('', $status->url);
+        self::assertNull($status->statusDate);
+    }
+
+    /**
+     * `get_status` sends the status date to the minute, not as ISO 8601 as `get_orders` does.
+     */
+    public function testAStatusDateReadsToTheMinute(): void
+    {
+        $status = self::read(OrderStatusMessage::class, [
+            'status' => 'Doręczona',
+            'status_code' => 'D',
+            'url' => 'https://example.com/track/12345',
+            'status_date' => '2026-12-02 14:35',
+            'delivered_date' => '2026-12-02',
+            'tracking' => [],
+        ]);
+
+        self::assertInstanceOf(OrderStatusMessage::class, $status);
+        self::assertSame('2026-12-02 14:35', $status->statusDate?->format('Y-m-d H:i'));
     }
 
     /**

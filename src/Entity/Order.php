@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace Polkurier\Webservice\Entity;
 
 use Polkurier\Webservice\Api\MessageInterface;
+use Polkurier\Webservice\Api\ParsedResponseInterface;
 use Polkurier\Webservice\Dto\Response\Order\File;
 use Polkurier\Webservice\Dto\Response\Order\IndividualPricing;
 use Polkurier\Webservice\Dto\Response\Order\Item;
@@ -21,6 +22,7 @@ use Polkurier\Webservice\Enum\Order\OrderStatusCodeEnum;
 use Polkurier\Webservice\Enum\Order\ShipmentTypeEnum;
 use Polkurier\Webservice\Serializer\Attribute\OmitWhenEmpty;
 use Polkurier\Webservice\Serializer\Attribute\ResponseOnly;
+use Polkurier\Webservice\Serializer\KeepsRawResponseTrait;
 use Polkurier\Webservice\Validator\Message\OrderValidator;
 use Polkurier\Webservice\Validator\Rule as Validate;
 use Symfony\Component\Serializer\Attribute as Serializer;
@@ -56,8 +58,10 @@ use Symfony\Component\Serializer\Normalizer\DateTimeNormalizer;
 #[Validate\ValidatedBy(OrderValidator::class)]
 #[Validate\RequiredWith(field: 'externalApplicationId', with: 'externalOrderId')]
 #[Validate\RequiredWith(field: 'externalOrderId', with: 'externalApplicationId')]
-class Order implements MessageInterface
+class Order implements MessageInterface, ParsedResponseInterface
 {
+    use KeepsRawResponseTrait;
+
     /**+@#
      * JSON parameter keys
      */
@@ -158,6 +162,8 @@ class Order implements MessageInterface
      * @param IndividualPricing|null $individualPricing individually negotiated pricing. Present only
      *        for freight (spedycja) orders
      * @param File[]|null $files documents attached to the order, see above
+     * @param string|null $rawResponse the body of the response, as the API sent it, when the order
+     *        is what a call returned. null for one inside a list, and for one you build
      */
     public function __construct(
         #[Serializer\SerializedName(self::FIELD_COURIER)]
@@ -349,6 +355,9 @@ class Order implements MessageInterface
         #[Serializer\SerializedName(self::FIELD_FILES)]
         #[ResponseOnly]
         private ?array $files = null,
+
+        #[Serializer\Ignore]
+        private ?string $rawResponse = null,
     ) {}
 
     /**

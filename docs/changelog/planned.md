@@ -149,23 +149,3 @@ default.
 [`AbstractAddress::DEFAULT_COUNTRY`](../../src/Entity/AbstractAddress.php) stays promised, as the
 value an address carries when the API names no country, on an
 [`Address`](../../src/Entity/Address.php) read back from a response.
-
-### `RegisteredPaymentMessage::$paymentUrl` moves in front of `$rawResponse`
-
-[`RegisteredPaymentMessage`](../../src/Dto/Response/Payment/RegisteredPaymentMessage.php) takes
-`$paymentUrl` last, behind `$rawResponse`, so that a four-argument call written before the field
-existed still fills `$rawResponse` rather than silently moving the body into the new parameter. In
-3.0.0 it takes fourth place, beside the other mapped fields, which leaves `$rawResponse` last as
-the other 42 response classes carrying it have it:
-
-```php
-// today
-__construct(string $transactionId, ?PaymentStateEnum $state, ?string $accessToken,
-    ?string $rawResponse, ?string $paymentUrl)
-
-// 3.0.0
-__construct(string $transactionId, ?PaymentStateEnum $state, ?string $accessToken,
-    ?string $paymentUrl, ?string $rawResponse)
-```
-
-A call using named arguments is unaffected either way.

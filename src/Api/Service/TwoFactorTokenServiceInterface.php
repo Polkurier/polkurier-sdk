@@ -53,11 +53,18 @@ interface TwoFactorTokenServiceInterface
      * the default phone, e-mail. Only LOGIN takes e-mail; ENABLE_TWO_FACTOR_LOGIN,
      * DISABLE_TWO_FACTOR_LOGIN, CREATE_TWO_FACTOR_TRANSPORT_METHOD and
      * DELETE_TWO_FACTOR_TRANSPORT_METHOD take text messages only. With an authenticator app nothing
-     * is sent.
+     * is sent: `message_sent_at` is null and `sent_at` is the moment the app was chosen.
+     *
+     * Registering is never refused with TWO_FACTOR_ALREADY_SENT.
      *
      * Success means the code was sent, or is ready in the authenticator app. With no usable
      * channel, e.g. no default phone that takes text messages, the call fails with
      * TWO_FACTOR_NO_VALID_SMS_PHONE_NUMBER_EXCEPTION.
+     *
+     * When a text message can't be sent, the API may send the code by e-mail instead, but only for
+     * an operation that takes e-mail (LOGIN); don't count on it. For any other operation the
+     * failure comes back as TWO_FACTOR_INVALID_METHOD (506006), which then means the text message
+     * gateway is failing rather than a wrong channel.
      *
      * At most 10 active tokens per account; the next fails with TWO_FACTOR_MAX_TOKENS_EXCEEDED.
      *
@@ -90,6 +97,7 @@ interface TwoFactorTokenServiceInterface
      *         "operation_number": 1,
      *         "operation_date": "2026-09-23T09:10:13+02:00",
      *         "sent_at": "2026-09-23T09:10:13+02:00",
+     *         "message_sent_at": "2026-09-23T09:10:13+02:00",
      *         "expires_at": "2026-09-23T09:13:13+02:00",
      *         "available_methods": [{"id": "…", "name": "*** *** 700", "type": "SMS",
      *                                "description": "Kod autoryzacyjny wysyłany w wiadomości SMS",
@@ -128,9 +136,14 @@ interface TwoFactorTokenServiceInterface
     /**
      * Sends the code again for a token already registered.
      *
-     * Resending is throttled. A request inside the resend window fails with TWO_FACTOR_ALREADY_SENT.
+     * Messages with the code (text message, e-mail) are throttled. Another one can go out only once
+     * the resend window has passed since the last message of this confirmation, `message_sent_at`,
+     * the one sent on registering included. Sooner, the call fails with TWO_FACTOR_ALREADY_SENT.
      * `get_system_info` reports the window in seconds under `security.two_factor_resend_throttle`,
      * so a resend button can be disabled for that long.
+     *
+     * On an authenticator app nothing is sent: the call returns the token at once, never with
+     * TWO_FACTOR_ALREADY_SENT.
      *
      * Endpoint: `two_factor_token_resend`
      *
@@ -143,13 +156,15 @@ interface TwoFactorTokenServiceInterface
      * }
      * ```
      *
-     * Response: the token, with a new `sent_at` and the same `expires_at`.
+     * Response: the token, with a new `sent_at`, a new `message_sent_at` when a message went out, and
+     * the same `expires_at`.
      *
      * Common errors:
      * ```json
      * {"status": "error", "status_code": 31, "error_code": "TWO_FACTOR_ALREADY_SENT",
-     *  "response": "Kod został już wysłany. Odczekaj 60 sekund i spróbuj ponownie."}
+     *  "response": "Kod został już wysłany. Odczekaj 42 s i spróbuj ponownie."}
      * ```
+     * The number is the seconds left until another message can go out.
      * ```json
      * {"status": "error", "status_code": 404, "error_code": "NOT_FOUND",
      *  "response": "Błędny token sesji lub sesja wygasła"}
@@ -229,7 +244,11 @@ interface TwoFactorTokenServiceInterface
      * For a customer who can't receive the code on the first channel. The token returned by
      * registration lists their channels under `available_methods`.
      *
-     * The code goes out on the new channel at once; the resend window doesn't apply.
+     * The code goes out on the new channel at once. Switching to an authenticator app sends nothing
+     * and always works at once. Switching to a channel that sends a message (text message) waits
+     * out the resend window, counted from the last message of this confirmation (`message_sent_at`,
+     * the one sent on registering included): sooner, the call fails with TWO_FACTOR_ALREADY_SENT.
+     * An unknown method fails with NOT_FOUND before the window is checked.
      *
      * Endpoint: `two_factor_token_change_transport_method`
      *
@@ -242,7 +261,8 @@ interface TwoFactorTokenServiceInterface
      * }
      * ```
      *
-     * Response: the updated token, with the new channel and a new `sent_at`.
+     * Response: the updated token, with the new channel, a new `sent_at`, and a new `message_sent_at`
+     * when a message went out.
      *
      * Common errors:
      * ```json
@@ -255,7 +275,18 @@ interface TwoFactorTokenServiceInterface
      *  "response": "Nieznana metoda uwierzytelnienia"}
      * ```
      * The method isn't one of the customer's channels. An unknown token gives NOT_FOUND "Błędny
-     * token sesji lub sesja wygasła".
+     * token sesji lub sesja wygasła"; the token is checked first, before `method`.
+     * ```json
+     * {"status": "error", "status_code": 31, "error_code": "TWO_FACTOR_ALREADY_SENT",
+     *  "response": "Kod został już wysłany. Odczekaj 42 s i spróbuj ponownie."}
+     * ```
+     * The number is the seconds left until another message can go out.
+     * A message went out less than the resend window ago and the new channel sends one too.
+     * ```json
+     * {"status": "error", "status_code": 506006, "error_code": "TWO_FACTOR_INVALID_METHOD",
+     *  "response": "Nie można dostarczyć kodu weryfikacyjnego wybraną metodą."}
+     * ```
+     * The operation doesn't take this channel. The token keeps its current one.
      *
      * @param ChangeTransportMethodMessage $changeTransportMethodMessage
      *

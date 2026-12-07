@@ -33,8 +33,8 @@ enum PaymentStateEnum: string
     case Pending = 'PENDING';
 
     /**
-     * Paid. `register_payment` answers with this at once when the orders were covered by the
-     * prepaid balance.
+     * Paid. `register_payment` answers with this at once, without a `payment_url`, when the orders
+     * were covered by the prepaid balance.
      */
     case Done = 'DONE';
 }
