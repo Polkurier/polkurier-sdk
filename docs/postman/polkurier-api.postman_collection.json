@@ -21045,7 +21045,7 @@
                                             "value": "application/json"
                                         }
                                     ],
-                                    "body": "{\n    \"status\": \"error\",\n    \"status_code\": 31,\n    \"error_code\": \"TWO_FACTOR_ALREADY_SENT\",\n    \"response\": \"Kod został już wysłany. Odczekaj 60 sekund i spróbuj ponownie.\"\n}"
+                                    "body": "{\n    \"status\": \"error\",\n    \"status_code\": 31,\n    \"error_code\": \"TWO_FACTOR_ALREADY_SENT\",\n    \"response\": \"Kod został już wysłany. Odczekaj 42 s i spróbuj ponownie.\"\n}"
                                 }
                             ]
                         },
@@ -21788,7 +21788,7 @@
                                             "value": "application/json"
                                         }
                                     ],
-                                    "body": "{\n    \"status\": \"error\",\n    \"status_code\": 31,\n    \"error_code\": \"TWO_FACTOR_ALREADY_SENT\",\n    \"response\": \"Kod został już wysłany. Odczekaj 60 sekund i spróbuj ponownie.\"\n}"
+                                    "body": "{\n    \"status\": \"error\",\n    \"status_code\": 31,\n    \"error_code\": \"TWO_FACTOR_ALREADY_SENT\",\n    \"response\": \"Kod został już wysłany. Odczekaj 42 s i spróbuj ponownie.\"\n}"
                                 }
                             ]
                         },

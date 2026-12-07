@@ -50,8 +50,9 @@ final readonly class TwoFactorToken implements MessageInterface, ParsedResponseI
      *        when the app was chosen; nothing is sent then
      * @param \DateTimeInterface|null $expiresAt
      * @param TransportMethodMessage|null $transportMethod how the code was sent
-     * @param TransportMethodMessage[] $availableMethods the ways the code can be sent, the current
-     *        one included
+     * @param TransportMethodMessage[] $availableMethods the channels the customer can switch to for this
+     *        operation. The fallback e-mail channel is never listed, so the current one is missing when it
+     *        is e-mail
      * @param \DateTimeInterface|null $messageSentAt when the last message with the code (text message,
      *        e-mail) went out in this confirmation. The resend window counts from it. null when no
      *        message has been sent, e.g. a confirmation on an authenticator app from the start, and
@@ -103,7 +104,9 @@ final readonly class TwoFactorToken implements MessageInterface, ParsedResponseI
         public ?TransportMethodMessage $transportMethod = null,
 
         /**
-         * The ways the code can be sent, the current one included. Pass one's id to
+         * The channels the customer can switch to for this operation: an authenticator app and text
+         * messages. The fallback e-mail channel is never listed, so the current channel is missing when
+         * it is e-mail. Pass one's id to
          * {@see \Polkurier\Webservice\Api\Service\TwoFactorTokenServiceInterface::changeTransportMethod()}.
          *
          * @var TransportMethodMessage[]

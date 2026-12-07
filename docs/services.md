@@ -466,8 +466,9 @@ the customer enters the code
 The operation is a [`TwoFactorNamespaceEnum`](../src/Enum/TwoFactorToken/TwoFactorNamespaceEnum.php) value.
 
 The [`TwoFactorToken`](../src/Dto/Response/TwoFactorToken.php) says how the code was sent: [`TwoFactorToken::$transportMethod`](../src/Dto/Response/TwoFactorToken.php) names where it
-went, e.g. a masked phone number. [`TwoFactorToken::$availableMethods`](../src/Dto/Response/TwoFactorToken.php) lists the channels, the current one
-included, by the id that switching to one takes.
+went, e.g. a masked phone number. [`TwoFactorToken::$availableMethods`](../src/Dto/Response/TwoFactorToken.php) lists the channels the customer can
+switch to, by the id that switching to one takes. E-mail is a fallback and is never listed, so a token sent by
+e-mail doesn't find its own channel there.
 
 A message with the code (text message, e-mail) can go out again only once the resend window has
 passed since the last one, [`TwoFactorToken::$messageSentAt`](../src/Dto/Response/TwoFactorToken.php).

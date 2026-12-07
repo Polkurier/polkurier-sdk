@@ -60,6 +60,11 @@ interface TwoFactorTokenServiceInterface
      * channel, e.g. no default phone that takes text messages, the call fails with
      * TWO_FACTOR_NO_VALID_SMS_PHONE_NUMBER_EXCEPTION.
      *
+     * When a text message can't be sent, the API may send the code by e-mail instead, but only for
+     * an operation that takes e-mail (LOGIN); don't count on it. For any other operation the
+     * failure comes back as TWO_FACTOR_INVALID_METHOD (506006), which then means the text message
+     * gateway is failing rather than a wrong channel.
+     *
      * At most 10 active tokens per account; the next fails with TWO_FACTOR_MAX_TOKENS_EXCEEDED.
      *
      * The response has the token id (pass it when verifying), the expiry time, and the delivery
@@ -155,8 +160,9 @@ interface TwoFactorTokenServiceInterface
      * Common errors:
      * ```json
      * {"status": "error", "status_code": 31, "error_code": "TWO_FACTOR_ALREADY_SENT",
-     *  "response": "Kod został już wysłany. Odczekaj 60 sekund i spróbuj ponownie."}
+     *  "response": "Kod został już wysłany. Odczekaj 42 s i spróbuj ponownie."}
      * ```
+     * The number is the seconds left until another message can go out.
      * ```json
      * {"status": "error", "status_code": 404, "error_code": "NOT_FOUND",
      *  "response": "Błędny token sesji lub sesja wygasła"}
@@ -268,8 +274,9 @@ interface TwoFactorTokenServiceInterface
      * token sesji lub sesja wygasła"; the token is checked first, before `method`.
      * ```json
      * {"status": "error", "status_code": 31, "error_code": "TWO_FACTOR_ALREADY_SENT",
-     *  "response": "Kod został już wysłany. Odczekaj 60 sekund i spróbuj ponownie."}
+     *  "response": "Kod został już wysłany. Odczekaj 42 s i spróbuj ponownie."}
      * ```
+     * The number is the seconds left until another message can go out.
      * A message went out less than the resend window ago and the new channel sends one too.
      * ```json
      * {"status": "error", "status_code": 506006, "error_code": "TWO_FACTOR_INVALID_METHOD",
