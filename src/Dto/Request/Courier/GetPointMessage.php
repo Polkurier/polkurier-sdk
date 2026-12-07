@@ -20,8 +20,8 @@ use Symfony\Component\Serializer\Attribute as Serializer;
  * list. At least one carrier is always required.
  *
  * With a search phrase the answer holds up to the first 1000 matches, and `page` and `limit` have
- * no effect.
- * Without one, `limit` pages the set. `page` requires `limit`: without it the whole set comes back.
+ * no effect. Without one, `limit` pages the set. `page` requires `limit`: without it the whole set
+ * comes back.
  *
  * @api
  */

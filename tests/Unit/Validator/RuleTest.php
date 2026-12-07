@@ -91,6 +91,17 @@ final class RuleTest extends TestCase
             'a phone number with a trailing space' => [new PhoneNumber(), '500 600 700 '],
             'a foreign number at the longest E.164 allows' => [new PhoneNumber(), '+43 1 234567890123'],
             'the same number written with 00 instead of +' => [new PhoneNumber(), '0043 1 234567890123'],
+            // The API stores all three as they are written, checked against the sandbox.
+            'a Polish landline grouped with a slash' => [new PhoneNumber(), '22/1234567'],
+            'a number with an extension' => [new PhoneNumber(), '500 600 700 wew. 12'],
+            'a number whose extension follows the marker at once' => [
+                new PhoneNumber(), '+48 (22) 123-45-67 wew.12',
+            ],
+            // The extension is not dialled with the number, so its digits are not counted with
+            // the number's: this one is at the ceiling before the extension is written down.
+            'a number at the ceiling carrying an extension' => [
+                new PhoneNumber(), '+43 1 234567890123 wew. 4567',
+            ],
             // A Danish number is 8 digits and an Icelandic one 7, so a Polish length would reject
             // a recipient the carrier delivers to.
             'a foreign phone number, shorter than a Polish one' => [new PhoneNumber(), '12345678'],
@@ -254,6 +265,32 @@ final class RuleTest extends TestCase
             'a phone number opening a bracket it never closes' => [
                 new PhoneNumber(),
                 '(48 500 600 700',
+                ValidationErrorCodeEnum::NotAPhoneNumber,
+                [],
+            ],
+            'a phone number ending on a separator' => [
+                new PhoneNumber(),
+                '500600700/',
+                ValidationErrorCodeEnum::NotAPhoneNumber,
+                [],
+            ],
+            'an extension with no number in front of it' => [
+                new PhoneNumber(),
+                'wew. 12',
+                ValidationErrorCodeEnum::NotAPhoneNumber,
+                [],
+            ],
+            'an extension marker with no digits after it' => [
+                new PhoneNumber(),
+                '500600700 wew.',
+                ValidationErrorCodeEnum::NotAPhoneNumber,
+                [],
+            ],
+            // Every form the API took wrote the extension after a space, so letters against the
+            // digits are the junk they were before the extension was allowed at all.
+            'letters written against the digits' => [
+                new PhoneNumber(),
+                '500600700wew12',
                 ValidationErrorCodeEnum::NotAPhoneNumber,
                 [],
             ],

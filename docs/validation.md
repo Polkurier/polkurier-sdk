@@ -199,7 +199,7 @@ The rules
 | [`NonNegative`](../src/Validator/Rule/NonNegative.php) | Zero or above. Zero is meaningful for insurance and cash on delivery |
 | [`IntegerRange(min, max)`](../src/Validator/Rule/IntegerRange.php) | A whole number within bounds, mostly for paging |
 | [`Email`](../src/Validator/Rule/Email.php) | Permissive. Only catches what clearly isn't an address |
-| [`PhoneNumber`](../src/Validator/Rule/PhoneNumber.php) / [`PhoneNumber(minDigits: 9)`](../src/Validator/Rule/PhoneNumber.php) | Digit groups, each optionally bracketed, parted by at most one space, dash or dot. Then the digits themselves: 15 at most, and 4 at least unless the field asks for more |
+| [`PhoneNumber`](../src/Validator/Rule/PhoneNumber.php) / [`PhoneNumber(minDigits: 9)`](../src/Validator/Rule/PhoneNumber.php) | Digit groups, each optionally bracketed, parted by at most one space, dash, dot or slash, then an optional extension. The number's own digits: 15 at most, and 4 at least unless the field asks for more |
 | [`Postcode`](../src/Validator/Rule/Postcode.php) / [`Postcode(country: 'DE')`](../src/Validator/Rule/Postcode.php) | The NN-NNN form. Other countries' formats are skipped |
 | [`OrderNumber`](../src/Validator/Rule/OrderNumber.php) | The documented order-number format |
 | [`Iban`](../src/Validator/Rule/Iban.php) | ISO 13616 check digits, on a full IBAN or a bare national number |
@@ -285,11 +285,11 @@ sent: [`OrdersServiceInterface::orderValuation()`](../src/Api/Service/OrdersServ
 Changing the rules
 ------------------
 
-Three things here are part of the public contract and a release keeps them: `validatePayloads`,
-[`ValidatorInterface`](../src/Api/Validation/ValidatorInterface.php) with its one method, and [`ValidatorRegistry`](../src/Validator/ValidatorRegistry.php) with
-[`DefaultValidatorRegistryFactory`](../src/Validator/DefaultValidatorRegistryFactory.php). The machinery the SDK writes its own rules with —
+[`ValidatorInterface`](../src/Api/Validation/ValidatorInterface.php) with its one method, [`ValidatorRegistry`](../src/Validator/ValidatorRegistry.php),
+[`DefaultValidatorRegistryFactory`](../src/Validator/DefaultValidatorRegistryFactory.php) and [`ConfigInterface`](../src/Api/ConfigInterface.php), which reports the
+`validatePayloads` setting, carry `@api`. The machinery the SDK writes its own rules with —
 [`AbstractMessageValidator`](../src/Validator/AbstractMessageValidator.php), [`MessageFieldReader`](../src/Validator/MessageFieldReader.php), [`ViolationPool`](../src/Validator/ViolationPool.php) and the
-`Validate\*` attributes — is not, and a release may change any of it, see
+`Validate\*` attributes — does not, and a release may change any of it, see
 [Architecture: what a release can change](architecture.md#what-a-release-can-change). Extending it
 is supported in the sense that it works and is documented here; it ties the calling code to the SDK's
 minor version.
@@ -389,7 +389,7 @@ through `services:` gets this behaviour if it extends [`AbstractService`](../src
 Testing against the rules
 -------------------------
 
-A validator is a plain object with one public method, so rules can be tested without any HTTP:
+A validator takes nothing but the message, so rules can be tested without any HTTP:
 
 ```php
 $this->expectException(ValidationException::class);

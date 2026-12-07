@@ -17,7 +17,7 @@ The source is organised by role:
 | `Entity` | Records Polkurier stores, one class each for sending and reading: address, bank account, phone number, pack template, and the order with its addresses, packs, cash on delivery and collection |
 | `Builder` | [`AbstractBuilder`](../src/Builder/AbstractBuilder.php), with [`Builder\Entity`](../src/Builder/Entity/) and [`Builder\Request`](../src/Builder/Request/) mirroring what they build |
 | `Http` | The transport: client factory, request and response factories, JSON envelope |
-| `Serializer` | Serializer wiring, the SDK's own normalizers and 6 attributes, and three contract types: [`ReadResponse`](../src/Serializer/ReadResponse.php), [`ResponseDrift`](../src/Serializer/ResponseDrift.php), [`SerializerConfig`](../src/Serializer/SerializerConfig.php) |
+| `Serializer` | Serializer wiring, the SDK's own normalizers and the [`Serializer\Attribute`](../src/Serializer/Attribute/) marks that steer them, with [`ReadResponse`](../src/Serializer/ReadResponse.php), [`ResponseDrift`](../src/Serializer/ResponseDrift.php) and [`SerializerConfig`](../src/Serializer/SerializerConfig.php) |
 | `Log` | Preparing request and response bodies for the log, and the [`#[Sensitive]`](../src/Log/Attribute/Sensitive.php) and [`#[PersonalData]`](../src/Log/Attribute/PersonalData.php) marks that say what is hidden |
 | `Webhook` | [`OrderReader`](../src/Webhook/OrderReader.php), for the order events Polkurier posts, and the [`ReadEvent`](../src/Webhook/ReadEvent.php) it answers with |
 | `Testing` | [`RecordingClient`](../src/Testing/RecordingClient.php), a fake transport for tests |
@@ -110,8 +110,10 @@ instead. The result is `true` unless the payload explicitly says `false`.
 What a release can change
 -------------------------
 
-The directories `Api`, `Builder`, `Dto`, `Entity`, `Enum`, `Exception`, `Testing` and `Webhook`
-belong to the public contract by convention. Outside them, `@api` marks what does.
+`@api` in a type's docblock is what makes the type part of the public contract, and the only
+thing that does; a type without it is not in it. `Api`, `Builder`, `Dto`, `Entity`, `Enum`,
+`Exception`, `Testing` and `Webhook` hold contract types only, so every type there carries the
+tag and the suite fails if one does not.
 
 The promise covers a protected member where the type is not `final`, and the parameter names. A
 constant is promised, its value is not. So are the keys of

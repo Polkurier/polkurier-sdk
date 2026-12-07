@@ -10920,7 +10920,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "The order with the offer's dates under `individual_pricing`, abridged here.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "The order with the offer's dates under `individual_pricing`, abridged here.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -21747,7 +21747,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "Switching to a channel that sends a message (text message) less than the resend window after the token's `message_sent_at`. `get_system_info` reports the window in seconds under `security.two_factor_resend_throttle`. Switching to an authenticator app never waits.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "Switching to a channel that sends a message (text message) less than the resend window after the token's `message_sent_at`. `get_system_info` reports the window in seconds under `security.two_factor_resend_throttle`. Switching to an authenticator app never waits.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -21846,7 +21846,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "Take an `id` from the token's `available_methods`. Also returned for an empty `method`. The token is checked first, so this needs a live token: with an unknown one the API answers NOT_FOUND.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "Take an `id` from the token's `available_methods`. Also returned for an empty `method`. The token is checked first, so this needs a live token: with an unknown one the API answers NOT_FOUND.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -23244,7 +23244,7 @@
                                         ""
                                     ]
                                 },
-                                "description": "When the prepaid balance covers the listed orders, they are paid at once: state `DONE`, no `payment_url`, and `get_payment_info` doesn't find the payment.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes you supply, or it changes things the collection can't put back. Its saved example response is illustrative.*"
+                                "description": "When the prepaid balance covers the listed orders, they are paid at once: state `DONE`, no `payment_url`, and `get_payment_info` doesn't find the payment.\n\n*Manual request: skipped unless the `runManualRequests` variable is `true`. It needs data or codes supplied by hand, or it changes things the collection can't put back. Its saved example response is illustrative.*"
                             },
                             "response": [
                                 {
@@ -23285,7 +23285,7 @@
                                             "value": "application/json"
                                         }
                                     ],
-                                    "body": "{\n    \"status\": \"success\",\n    \"response\": {\n        \"transaction_id\": \"3f1c2b4a-8d7e-4f60-9a1b-2c3d4e5f6a7b\",\n        \"access_token\": \"5f2b8c1e9a7d4036b1e8c2f9a4d7e0b3c6f1a8d2e5b9c3f7a0d4e8b1c5f9a2d6\",\n        \"state\": \"DONE\"\n    }\n}"
+                                    "body": "{\n    \"status\": \"success\",\n    \"response\": {\n        \"transaction_id\": \"3f1c2b4a8d7e4f609a1b2c3d4e5f6a7b\",\n        \"access_token\": \"a4d7e0b3c6f1a8d2e5b9c3f7a0d4e8b1c5f9a2d6\",\n        \"state\": \"DONE\"\n    }\n}"
                                 }
                             ]
                         },

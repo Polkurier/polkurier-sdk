@@ -15,8 +15,8 @@ use Polkurier\Webservice\Validator\Rule\ValueValidatorInterface;
  * Collects the reasons a payload was rejected.
  *
  * Validators collect failures instead of throwing at the first one, so every problem with a
- * payload is reported at once. The API reports its own validation errors the same way, and the field names
- * here are wire names, so the 2 reports can be compared directly.
+ * payload is reported at once. The API reports its own validation errors the same way, and the
+ * field names here are wire names, so the 2 reports can be compared directly.
  *
  * The pool holds no rules. It records failures and can run a {@see ValueValidatorInterface}
  * against a value. Several validators (attribute rules, a hand-written message validator, rules of

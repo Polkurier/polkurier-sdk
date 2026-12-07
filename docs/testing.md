@@ -95,7 +95,7 @@ The [framework integrations](integrations/README.md) set code up this way.
 
 ### 4. Test the validator on its own
 
-A validator is a plain object with one public method, so a payload is checked without a client:
+A validator takes nothing but the message, so a payload is checked without a client:
 
 ```php
 use Polkurier\Webservice\Exception\ValidationException;

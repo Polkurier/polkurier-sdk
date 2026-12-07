@@ -11,8 +11,8 @@ use Polkurier\Webservice\Log\Attribute\Sensitive;
 
 /**
  * Hides the fields marked {@see Sensitive} in request and response bodies before they are logged:
- * the API token, passwords, PINs, two-factor codes and tokens, access tokens and a contact form's
- * nonce.
+ * the API token, passwords, PINs, two-factor codes and tokens, access tokens, a payment page's
+ * URL and a contact form's nonce.
  */
 class SensitiveDataRedactor extends FieldRedactor
 {
