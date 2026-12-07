@@ -36,7 +36,7 @@ use Polkurier\Webservice\Exception\WebserviceException;
 interface PaymentsServiceInterface
 {
     /**
-     * Registers an online payment and returns the token needed to complete it.
+     * Registers an online payment and returns the address of its payment page.
      *
      * The mode sets what is being paid for and whether the customer chooses the amount. Modes that
      * settle an existing debt charge what is owed, so send an amount only for a prepaid top-up. There
@@ -82,10 +82,10 @@ interface PaymentsServiceInterface
      * {
      *     "status": "success",
      *     "response": {
-     *         "transaction_id": "TR-2026-000123",
+     *         "transaction_id": "b13225dde46a0acb6ffde9f15ffc3811",
      *         "state": "NEW",
-     *         "access_token": "a1b2c3d4e5f60718293a4b5c6d7e8f90…",
-     *         "payment_url": "https://www.polkurier.pl/online-payments/9f2c4e1ab07d4c3e8b5a61d2f0e7c934_5b7e0c2d9a4f"
+     *         "access_token": "5f2b8c1e9a7d4036b1e8c2f9a4d7e0b3c6f1a8d2",
+     *         "payment_url": "https://www.polkurier.pl/online-payments/b13225dde…_5f2b8c1e9…"
      *     }
      * }
      * ```
@@ -159,7 +159,7 @@ interface PaymentsServiceInterface
      * {
      *     "apimethod": "get_payment_info",
      *     "authorization": {"login": "12345", "token": "…"},
-     *     "data": {"transaction_id": "TR-2026-000123"}
+     *     "data": {"transaction_id": "b13225dde46a0acb6ffde9f15ffc3811"}
      * }
      * ```
      *
@@ -168,7 +168,7 @@ interface PaymentsServiceInterface
      * {
      *     "status": "success",
      *     "response": {
-     *         "transaction_id": "TR-2026-000123",
+     *         "transaction_id": "b13225dde46a0acb6ffde9f15ffc3811",
      *         "state": "DONE"
      *     }
      * }

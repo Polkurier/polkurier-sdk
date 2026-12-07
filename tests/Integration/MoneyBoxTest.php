@@ -37,7 +37,7 @@ final class MoneyBoxTest extends IntegrationTestCase
     }
 
     /**
-     * An account the payout may not go to is refused before the balance is looked at.
+     * The account number sent has valid check digits.
      */
     public function testAPayoutToAnAccountNotOnFileIsRefused(): void
     {

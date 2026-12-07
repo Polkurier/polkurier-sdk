@@ -15,8 +15,10 @@ use Polkurier\Webservice\Dto\Request\BankAccount\SaveBankAccountMessage;
 use Polkurier\Webservice\Entity\BankAccount;
 
 /**
- * One account registered, found in the list and removed again. A number whose checksum is wrong is
- * refused by the API, which the refusal test reaches by turning the SDK's own check off.
+ * One account registered, found in the list and removed again. Without a confirmed two-factor
+ * token the API answers TWO_FACTOR_CODE_REQUIRED, which is asserted before the chain skips;
+ * POLKURIER_API_TWO_FACTOR_TOKEN is sent as that token when it holds one. A number whose checksum
+ * is wrong is refused by the API, which that test reaches by turning the SDK's own check off.
  */
 #[Group('integration')]
 #[CoversNothing]
@@ -39,7 +41,7 @@ final class BankAccountsTest extends IntegrationTestCase
         self::assertApiError(
             fn() => self::client(validatePayloads: false)->bankAccounts()->saveBankAccount(
                 new SaveBankAccountMessage(bankAccount: new BankAccount(
-                    name: 'SDK test account',
+                    name: self::NAME,
                     number: 'PL61 1090 1014 0000 0712 1981 2875',
                 )),
             ),
@@ -56,9 +58,16 @@ final class BankAccountsTest extends IntegrationTestCase
     {
         self::requireSandbox();
 
-        $account = $this->sdk->bankAccounts()->saveBankAccount(new SaveBankAccountMessage(
-            bankAccount: new BankAccount(name: self::NAME, number: self::NUMBER),
-        ));
+        $token = (string)(\getenv('POLKURIER_API_TWO_FACTOR_TOKEN') ?: '');
+
+        $account = self::completeOrAssertRefusal(
+            fn() => $this->sdk->bankAccounts()->saveBankAccount(new SaveBankAccountMessage(
+                bankAccount: new BankAccount(name: self::NAME, number: self::NUMBER),
+                twoFactorToken: $token ?: null,
+            )),
+            'TWO_FACTOR_CODE_REQUIRED',
+            'Set POLKURIER_API_TWO_FACTOR_TOKEN to a confirmed token to register an account.',
+        );
 
         self::assertNotNull($account->getId());
         self::assertSame(self::NUMBER, \str_replace(' ', '', (string)$account->getNumber()));

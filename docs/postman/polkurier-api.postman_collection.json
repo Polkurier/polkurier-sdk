@@ -17608,7 +17608,7 @@
                                 ],
                                 "body": {
                                     "mode": "raw",
-                                    "raw": "{\n    \"apimethod\": \"save_payer_address\",\n    \"authorization\": {\n        \"login\": \"{{login}}\",\n        \"token\": \"{{token}}\"\n    },\n    \"data\": {\n        \"address_type\": \"PAYER\",\n        \"user_type\": \"COMPANY\",\n        \"same_as_payer\": false,\n        \"name\": \"Acme sp. z o.o.\",\n        \"street\": \"Długa\",\n        \"building_number\": \"12\",\n        \"post_code\": \"61-001\",\n        \"city\": \"Poznań\",\n        \"country\": \"PL\",\n        \"nip_prefix\": \"PL\",\n        \"nip\": \"7791234567\",\n        \"regon\": \"630000000\"\n    }\n}",
+                                    "raw": "{\n    \"apimethod\": \"save_payer_address\",\n    \"authorization\": {\n        \"login\": \"{{login}}\",\n        \"token\": \"{{token}}\"\n    },\n    \"data\": {\n        \"address_type\": \"PAYER\",\n        \"user_type\": \"COMPANY\",\n        \"same_as_payer\": false,\n        \"name\": \"Acme sp. z o.o.\",\n        \"street\": \"Długa\",\n        \"building_number\": \"12\",\n        \"post_code\": \"61-001\",\n        \"city\": \"Poznań\",\n        \"country\": \"PL\",\n        \"nip_prefix\": \"PL\",\n        \"nip\": \"7791234501\",\n        \"regon\": \"630000009\"\n    }\n}",
                                     "options": {
                                         "raw": {
                                             "language": "json"
@@ -17639,7 +17639,7 @@
                                         ],
                                         "body": {
                                             "mode": "raw",
-                                            "raw": "{\n    \"apimethod\": \"save_payer_address\",\n    \"authorization\": {\n        \"login\": \"{{login}}\",\n        \"token\": \"{{token}}\"\n    },\n    \"data\": {\n        \"address_type\": \"PAYER\",\n        \"user_type\": \"COMPANY\",\n        \"same_as_payer\": false,\n        \"name\": \"Acme sp. z o.o.\",\n        \"street\": \"Długa\",\n        \"building_number\": \"12\",\n        \"post_code\": \"61-001\",\n        \"city\": \"Poznań\",\n        \"country\": \"PL\",\n        \"nip_prefix\": \"PL\",\n        \"nip\": \"7791234567\",\n        \"regon\": \"630000000\"\n    }\n}",
+                                            "raw": "{\n    \"apimethod\": \"save_payer_address\",\n    \"authorization\": {\n        \"login\": \"{{login}}\",\n        \"token\": \"{{token}}\"\n    },\n    \"data\": {\n        \"address_type\": \"PAYER\",\n        \"user_type\": \"COMPANY\",\n        \"same_as_payer\": false,\n        \"name\": \"Acme sp. z o.o.\",\n        \"street\": \"Długa\",\n        \"building_number\": \"12\",\n        \"post_code\": \"61-001\",\n        \"city\": \"Poznań\",\n        \"country\": \"PL\",\n        \"nip_prefix\": \"PL\",\n        \"nip\": \"7791234501\",\n        \"regon\": \"630000009\"\n    }\n}",
                                             "options": {
                                                 "raw": {
                                                     "language": "json"
@@ -17793,7 +17793,7 @@
                                 ],
                                 "body": {
                                     "mode": "raw",
-                                    "raw": "{\n    \"apimethod\": \"save_payer_address\",\n    \"authorization\": {\n        \"login\": \"{{login}}\",\n        \"token\": \"{{token}}\"\n    },\n    \"data\": {\n        \"address_type\": \"PAYER\",\n        \"same_as_payer\": false,\n        \"name\": \"Acme sp. z o.o.\",\n        \"street\": \"Długa\",\n        \"building_number\": \"12\",\n        \"post_code\": \"61-001\",\n        \"city\": \"Poznań\",\n        \"country\": \"PL\",\n        \"nip_prefix\": \"PL\",\n        \"nip\": \"7791234567\",\n        \"regon\": \"630000000\"\n    }\n}",
+                                    "raw": "{\n    \"apimethod\": \"save_payer_address\",\n    \"authorization\": {\n        \"login\": \"{{login}}\",\n        \"token\": \"{{token}}\"\n    },\n    \"data\": {\n        \"address_type\": \"PAYER\",\n        \"same_as_payer\": false,\n        \"name\": \"Acme sp. z o.o.\",\n        \"street\": \"Długa\",\n        \"building_number\": \"12\",\n        \"post_code\": \"61-001\",\n        \"city\": \"Poznań\",\n        \"country\": \"PL\",\n        \"nip_prefix\": \"PL\",\n        \"nip\": \"7791234501\",\n        \"regon\": \"630000009\"\n    }\n}",
                                     "options": {
                                         "raw": {
                                             "language": "json"
@@ -17824,7 +17824,7 @@
                                         ],
                                         "body": {
                                             "mode": "raw",
-                                            "raw": "{\n    \"apimethod\": \"save_payer_address\",\n    \"authorization\": {\n        \"login\": \"{{login}}\",\n        \"token\": \"{{token}}\"\n    },\n    \"data\": {\n        \"address_type\": \"PAYER\",\n        \"same_as_payer\": false,\n        \"name\": \"Acme sp. z o.o.\",\n        \"street\": \"Długa\",\n        \"building_number\": \"12\",\n        \"post_code\": \"61-001\",\n        \"city\": \"Poznań\",\n        \"country\": \"PL\",\n        \"nip_prefix\": \"PL\",\n        \"nip\": \"7791234567\",\n        \"regon\": \"630000000\"\n    }\n}",
+                                            "raw": "{\n    \"apimethod\": \"save_payer_address\",\n    \"authorization\": {\n        \"login\": \"{{login}}\",\n        \"token\": \"{{token}}\"\n    },\n    \"data\": {\n        \"address_type\": \"PAYER\",\n        \"same_as_payer\": false,\n        \"name\": \"Acme sp. z o.o.\",\n        \"street\": \"Długa\",\n        \"building_number\": \"12\",\n        \"post_code\": \"61-001\",\n        \"city\": \"Poznań\",\n        \"country\": \"PL\",\n        \"nip_prefix\": \"PL\",\n        \"nip\": \"7791234501\",\n        \"regon\": \"630000009\"\n    }\n}",
                                             "options": {
                                                 "raw": {
                                                     "language": "json"
@@ -23188,7 +23188,7 @@
                                             "value": "application/json"
                                         }
                                     ],
-                                    "body": "{\n    \"status\": \"success\",\n    \"response\": {\n        \"transaction_id\": \"b13225dde46a0acb6ffde9f15ffc3811\",\n        \"access_token\": \"5f2b8c1e9a7d4036b1e8c2f9a4d7e0b3c6f1a8d2e5b9c3f7a0d4e8b1c5f9a2d6\",\n        \"state\": \"NEW\",\n        \"payment_url\": \"https://www.polkurier.pl/online-payments/b13225dde46a0acb6ffde9f15ffc3811_5f2b8c1e9a7d4036b1e8c2f9a4d7e0b3c6f1a8d2e5b9c3f7a0d4e8b1c5f9a2d6\"\n    }\n}"
+                                    "body": "{\n    \"status\": \"success\",\n    \"response\": {\n        \"transaction_id\": \"b13225dde46a0acb6ffde9f15ffc3811\",\n        \"access_token\": \"5f2b8c1e9a7d4036b1e8c2f9a4d7e0b3c6f1a8d2\",\n        \"state\": \"NEW\",\n        \"payment_url\": \"https://sandbox.polkurier.pl/online-payments/b13225dde46a0acb6ffde9f15ffc3811_5f2b8c1e9a7d4036b1e8c2f9a4d7e0b3c6f1a8d2\"\n    }\n}"
                                 }
                             ]
                         },

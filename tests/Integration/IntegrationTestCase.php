@@ -108,7 +108,8 @@ abstract class IntegrationTestCase extends TestCase
      * Asserts that the API rejects a call with the given error code.
      *
      * @param callable(): mixed $call
-     * @param string|int $code `error_code`, or `status_code` for an error that has no `error_code`
+     * @param string|int|null $code `error_code`, or `status_code` for an error that has no
+     *        `error_code`; null asserts only that the refusal carries an `error_code`
      *
      * @return ErrorMessage
      */
@@ -130,6 +131,31 @@ abstract class IntegrationTestCase extends TestCase
             return $error;
         }
         self::fail('The API accepted the call.');
+    }
+
+    /**
+     * Makes a call the account may not be allowed to complete. A refusal carrying `$code` is
+     * asserted, and what the test would go on to check is skipped; any other code fails the suite
+     * instead of being passed over. An account the call is allowed for completes it, and the test
+     * carries on with the result.
+     *
+     * @template T
+     *
+     * @param callable(): T $call
+     * @param string $code the `error_code` the refusal carries
+     * @param string $reason what the rest of the test needs, as the skip reports it
+     *
+     * @return T
+     */
+    protected static function completeOrAssertRefusal(callable $call, string $code, string $reason): mixed
+    {
+        try {
+            return $call();
+        } catch (WebserviceException $e) {
+            self::assertSame($code, $e->getErrorMessage()->errorCode, $e->getMessage());
+        }
+
+        self::markTestSkipped($reason);
     }
 
     /**

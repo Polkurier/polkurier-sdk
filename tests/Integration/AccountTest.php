@@ -37,6 +37,17 @@ final class AccountTest extends IntegrationTestCase
     private const string PIN = '4729';
 
     /**
+     * A NIP whose check digit holds. The API verifies it and the SDK does not, so a value that
+     * does not add up decides the answer before the thing a test is about does.
+     */
+    private const string NIP = '7791234501';
+
+    /**
+     * A REGON whose check digit holds, for the reason {@see self::NIP} gives.
+     */
+    private const string REGON = '630000009';
+
+    /**
      * Appended to the given password for the half of the change that is put back.
      */
     private const string PASSWORD_SUFFIX = '.sdk';
@@ -139,9 +150,10 @@ final class AccountTest extends IntegrationTestCase
     }
 
     /**
-     * The code is not asserted: an account allowed to set the PIN is answered VALIDATION_ERROR, one
-     * that is not is answered FORBIDDEN before the value is looked at, and the SDK is the same
-     * either way. What is checked is that the call is refused and the refusal carries a code.
+     * The code is not asserted: the sandbox account is answered FORBIDDEN for a valid PIN, which
+     * {@see self::testThePhonePinIsSetAndReadsBack()} skips on, and what it answers for a value
+     * this short has not been seen. What is checked is that the call is refused and the refusal
+     * names a code.
      */
     public function testATooShortPinIsRefused(): void
     {
@@ -166,8 +178,8 @@ final class AccountTest extends IntegrationTestCase
                 city: 'Poznań',
                 country: 'PL',
                 nipPrefix: 'PL',
-                nip: '7791234567',
-                regon: '630000000',
+                nip: self::NIP,
+                regon: self::REGON,
             )),
             'PARAMETER_INVALID',
         );
@@ -187,21 +199,28 @@ final class AccountTest extends IntegrationTestCase
             city: 'Poznań',
             country: 'PL',
             nipPrefix: 'PL',
-            nip: '7791234567',
-            regon: '630000000',
+            nip: self::NIP,
+            regon: self::REGON,
         )));
     }
 
     /**
      * The PIN is read back through `validateUserPin()`, which is the only way to see what was
      * stored. It is not 0000, which {@see self::testAWrongPinIsReported()} expects to be wrong.
+     *
+     * Setting one is a permission the account may not have, and the sandbox account does not: the
+     * FORBIDDEN it answers is asserted, and the read-back skipped.
      */
     public function testThePhonePinIsSetAndReadsBack(): void
     {
         self::requireSandbox();
         $account = $this->sdk->account();
 
-        self::assertTrue($account->changePhonePin(new ChangePinMessage(pin: self::PIN)));
+        self::assertTrue(self::completeOrAssertRefusal(
+            fn() => $account->changePhonePin(new ChangePinMessage(pin: self::PIN)),
+            'FORBIDDEN',
+            'This account may not set a phone PIN.',
+        ));
         self::assertTrue($account->validateUserPin(new ValidatePinMessage(pin: self::PIN))->valid);
     }
 
