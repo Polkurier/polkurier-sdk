@@ -18,7 +18,9 @@ use Symfony\Component\Serializer\Attribute as Serializer;
  * For a customer who cannot receive the code the way it was first sent. The available channels are
  * listed on the token returned by registering.
  *
- * Switching sends the code over the new channel at once; the resend window doesn't apply.
+ * Switching sends the code over the new channel at once. An authenticator app works at once; a channel
+ * that sends a message waits out the resend window since the last message, see
+ * {@see \Polkurier\Webservice\Api\Service\TwoFactorTokenServiceInterface::changeTransportMethod()}.
  *
  * @api
  */

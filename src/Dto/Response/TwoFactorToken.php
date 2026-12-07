@@ -34,6 +34,7 @@ final readonly class TwoFactorToken implements MessageInterface, ParsedResponseI
     public const string FIELD_OPERATION_NUMBER = 'operation_number';
     public const string FIELD_OPERATION_DATE = 'operation_date';
     public const string FIELD_SENT_AT = 'sent_at';
+    public const string FIELD_MESSAGE_SENT_AT = 'message_sent_at';
     public const string FIELD_EXPIRES_AT = 'expires_at';
     public const string FIELD_TRANSPORT_METHOD = 'transport_method';
     public const string FIELD_AVAILABLE_METHODS = 'available_methods';
@@ -45,11 +46,17 @@ final readonly class TwoFactorToken implements MessageInterface, ParsedResponseI
      * @param string $operationTitle
      * @param int $operationNumber
      * @param \DateTimeInterface|null $operationDate
-     * @param \DateTimeInterface|null $sentAt
+     * @param \DateTimeInterface|null $sentAt when the code was last delivered. For an authenticator app,
+     *        when the app was chosen; nothing is sent then
      * @param \DateTimeInterface|null $expiresAt
      * @param TransportMethodMessage|null $transportMethod how the code was sent
-     * @param TransportMethodMessage[] $availableMethods the ways the code can be sent, the current
-     *        one included
+     * @param TransportMethodMessage[] $availableMethods the channels the customer can switch to for this
+     *        operation. The fallback e-mail channel is never listed, so the current one is missing when it
+     *        is e-mail
+     * @param \DateTimeInterface|null $messageSentAt when the last message with the code (text message,
+     *        e-mail) went out in this confirmation. The resend window counts from it. null when no
+     *        message has been sent, e.g. a confirmation on an authenticator app from the start, and
+     *        from an API older than 1.16, where null doesn't mean you can send at once
      * @param string|null $rawResponse the body of the response, as the API sent it
      */
     public function __construct(
@@ -76,7 +83,8 @@ final readonly class TwoFactorToken implements MessageInterface, ParsedResponseI
         public ?\DateTimeInterface $operationDate,
 
         /**
-         * @var \DateTimeInterface|null null if it hasn't been sent
+         * @var \DateTimeInterface|null the last delivery of the code; for an authenticator app, the moment
+         *      it was chosen. null if the code hasn't been delivered
          */
         #[Serializer\SerializedName(self::FIELD_SENT_AT)]
         #[Serializer\Context([DateTimeNormalizer::FORMAT_KEY => \DateTimeInterface::ATOM])]
@@ -96,13 +104,25 @@ final readonly class TwoFactorToken implements MessageInterface, ParsedResponseI
         public ?TransportMethodMessage $transportMethod = null,
 
         /**
-         * The ways the code can be sent, the current one included. Pass one's id to
+         * The channels the customer can switch to for this operation: an authenticator app and text
+         * messages. The fallback e-mail channel is never listed, so the current channel is missing when
+         * it is e-mail. Pass one's id to
          * {@see \Polkurier\Webservice\Api\Service\TwoFactorTokenServiceInterface::changeTransportMethod()}.
          *
          * @var TransportMethodMessage[]
          */
         #[Serializer\SerializedName(self::FIELD_AVAILABLE_METHODS)]
         public array $availableMethods = [],
+
+        /**
+         * The last message with the code (text message, e-mail). The wait before another message,
+         * `security.two_factor_resend_throttle` in get_system_info, counts from it.
+         *
+         * @var \DateTimeInterface|null null if no message has been sent, and from an API older than 1.16
+         */
+        #[Serializer\SerializedName(self::FIELD_MESSAGE_SENT_AT)]
+        #[Serializer\Context([DateTimeNormalizer::FORMAT_KEY => \DateTimeInterface::ATOM])]
+        public ?\DateTimeInterface $messageSentAt = null,
 
         #[Serializer\Ignore]
         private ?string $rawResponse = null,

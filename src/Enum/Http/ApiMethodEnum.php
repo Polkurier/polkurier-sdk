@@ -41,6 +41,7 @@ enum ApiMethodEnum: string implements ApiMethodInterface
     case IsMultiPickupAvailable = 'is_multi_pickup_available';
     case CreateMultiOrderPickup = 'create_multi_order_pickup';
     case GetOrderFile = 'get_order_file';
+    case AcceptOrderIndividualPricing = 'accept_order_individual_pricing';
 
     // AccountServiceInterface: profile, balances, preferences, credentials, phone numbers
     case GetAccountInfo = 'get_account_info';
@@ -53,6 +54,7 @@ enum ApiMethodEnum: string implements ApiMethodInterface
     case ChangeDefaultSenderPoint = 'change_default_sender_point';
     case GetRegulations = 'get_regulations';
     case AcceptRegulations = 'accept_regulations';
+    case MarkRegulationsNotificationShown = 'mark_regulations_notification_shown';
     case GetPhoneNumbers = 'get_phone_numbers';
     case SavePhoneNumber = 'save_phone_number';
     case DeletePhoneNumber = 'delete_phone_number';

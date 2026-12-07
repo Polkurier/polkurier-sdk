@@ -129,7 +129,8 @@ Requests and responses carry things that don't belong in a log by default. Befor
 logged, the SDK prepares each body:
 
 - **Secrets** are hidden: the API token, which is in every authenticated request, passwords, PINs,
-  two-factor codes and tokens, access tokens, and a contact form's `nonce`. Each such field carries
+  two-factor codes and tokens, access tokens, a payment page's URL (it carries the access token),
+  and a contact form's `nonce`. Each such field carries
   [`#[Sensitive]`](../src/Log/Attribute/Sensitive.php). The mark is the whole rule: nothing is
   hidden for what its key is called, so a body the SDK has no class for is logged as it arrived.
 - **Personal data** is hidden: names, street addresses, email addresses, phone numbers, tax and

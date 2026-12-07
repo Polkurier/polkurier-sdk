@@ -11,6 +11,7 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\Depends;
 use PHPUnit\Framework\Attributes\Group;
 use Polkurier\Webservice\Dto\Request\Account\AcceptRegulationsMessage;
+use Polkurier\Webservice\Dto\Request\Account\MarkRegulationsNotificationShownMessage;
 use Polkurier\Webservice\Dto\Request\Account\ChangeDefaultCourierMessage;
 use Polkurier\Webservice\Dto\Request\Account\ChangeDefaultSenderPointMessage;
 use Polkurier\Webservice\Dto\Request\Account\ChangePasswordMessage;
@@ -41,6 +42,18 @@ final class AccountTest extends IntegrationTestCase
         self::assertTrue($this->sdk->account()->acceptRegulations(
             new AcceptRegulationsMessage(regulationsId: $terms->id),
         ));
+    }
+
+    public function testTheNoticeAboutTheCurrentTermsIsMarkedAsShown(): void
+    {
+        $terms = $this->sdk->account()->getRegulations();
+        self::assertNotSame('', $terms->id);
+
+        self::requireSandbox();
+        self::assertTrue($this->sdk->account()->markRegulationsNotificationShown(
+            new MarkRegulationsNotificationShownMessage(regulationsId: $terms->id),
+        ));
+        self::assertFalse($this->sdk->account()->getAccountInfo()->newRegulations);
     }
 
     public function testAWrongPinIsReported(): void

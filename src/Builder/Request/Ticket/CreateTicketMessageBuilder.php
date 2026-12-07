@@ -21,7 +21,7 @@ use Polkurier\Webservice\Exception\InvalidArgumentException;
 class CreateTicketMessageBuilder extends AbstractBuilder
 {
     /**
-     * @param string $topicId required before build()
+     * @param string $topicId a topic id from getContactTopics(); leave it out to file under the subject
      *
      * @return static
      */
@@ -31,7 +31,7 @@ class CreateTicketMessageBuilder extends AbstractBuilder
     }
 
     /**
-     * @param string $content required before build()
+     * @param string $content required unless files are attached
      *
      * @return static
      */
@@ -68,6 +68,17 @@ class CreateTicketMessageBuilder extends AbstractBuilder
     public function setFiles(array $files): static
     {
         return $this->set('files', $files);
+    }
+
+    /**
+     * @param string $subject the subject when no known topic id sets it, up to
+     *        {@see CreateTicketMessage::SUBJECT_MAX_LENGTH} characters
+     *
+     * @return static
+     */
+    public function setSubject(string $subject): static
+    {
+        return $this->set('subject', $subject);
     }
 
     /**

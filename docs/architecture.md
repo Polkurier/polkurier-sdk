@@ -136,8 +136,8 @@ break code that relies only on:
   nested record under its parent (`sender.postcode`), a list entry with its index
   (`packs[1].weight`), and a record the payload inlines reporting at the top level;
 - that a logged body hides secrets unless `logSensitiveData` is on: the API token, passwords,
-  PINs, two-factor codes and tokens, access tokens, and a contact form's nonce, a set that only
-  grows. Which class does it, and how, is not promised.
+  PINs, two-factor codes and tokens, access tokens, a payment page's URL, and a contact form's
+  nonce, a set that only grows. Which class does it, and how, is not promised.
 
 Anything else can change in any release: the concrete factories, services and serializer setup, the
 normalizers and their attributes, the validation rules and the machinery behind them, the log

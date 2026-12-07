@@ -18,12 +18,15 @@ use Polkurier\Webservice\Dto\Response\Contact\ContactTopicMessage;
 use Polkurier\Webservice\Dto\Response\Contact\KnowledgeBaseLinkMessage;
 use Polkurier\Webservice\Dto\Response\Order\File;
 use Polkurier\Webservice\Dto\Response\Order\ValuationMessage;
+use Polkurier\Webservice\Dto\Response\Payment\RegisteredPaymentMessage;
 use Polkurier\Webservice\Dto\Response\Ticket\TicketFileContentMessage;
 use Polkurier\Webservice\Dto\Response\Ticket\TicketMessage;
 use Polkurier\Webservice\Dto\Response\Ticket\TicketResponseTemplateMessage;
+use Polkurier\Webservice\Dto\Response\TwoFactorToken;
 use Polkurier\Webservice\Entity\Order;
 use Polkurier\Webservice\Enum\Contact\ContactFormFieldTypeEnum;
 use Polkurier\Webservice\Enum\Contact\ContactFormSeverityEnum;
+use Polkurier\Webservice\Enum\Payment\PaymentStateEnum;
 use Polkurier\Webservice\Serializer\SerializerConfig;
 use Polkurier\Webservice\Test\Support\Responses;
 use Polkurier\Webservice\Test\Support\Sample;
@@ -323,6 +326,111 @@ final class TypedResponseTest extends TestCase
         self::assertSame('1357', $info->phonePin);
         self::assertSame('POZ01A', $info->defaultInpostSenderPoint);
         self::assertNull($info->defaultKurier48SenderPoint);
+    }
+
+    /**
+     * A registered payment gives the page to send the customer to, as API 1.16 sends it.
+     */
+    public function testARegisteredPaymentReadsItsPaymentPage(): void
+    {
+        $url = 'https://www.polkurier.pl/online-payments/9f2c4e1ab07d4c3e8b5a61d2f0e7c934_5b7e0c2d9a4f';
+        $payment = self::read(RegisteredPaymentMessage::class, [
+            'transaction_id' => '9f2c4e1ab07d4c3e8b5a61d2f0e7c934',
+            'access_token' => '5b7e0c2d9a4f',
+            'state' => 'NEW',
+            'payment_url' => $url,
+        ], strict: true);
+
+        self::assertInstanceOf(RegisteredPaymentMessage::class, $payment);
+        self::assertSame($url, $payment->paymentUrl);
+        self::assertSame(PaymentStateEnum::New, $payment->state);
+    }
+
+    /**
+     * Orders covered in full by the prepaid balance come back paid, with no page to visit. An API
+     * older than 1.16 never sends the page. Neither is a difference from what the SDK expects.
+     */
+    public function testAPaymentWithNothingLeftToPayReadsWithoutAPaymentPage(): void
+    {
+        $payment = self::read(RegisteredPaymentMessage::class, [
+            'transaction_id' => '3f1c2b4a-8d7e-4f60-9a1b-2c3d4e5f6a7b',
+            'access_token' => '5b7e0c2d9a4f',
+            'state' => 'DONE',
+        ], strict: true);
+
+        self::assertInstanceOf(RegisteredPaymentMessage::class, $payment);
+        self::assertNull($payment->paymentUrl);
+        self::assertSame(PaymentStateEnum::Done, $payment->state);
+    }
+
+    /**
+     * A two-factor token sent by text message says when the last message went out, so a resend
+     * button can wait out the window from it.
+     */
+    public function testATwoFactorTokenReadsWhenTheLastMessageWentOut(): void
+    {
+        $token = self::read(TwoFactorToken::class, self::twoFactorSession([
+            'sent_at' => '2026-09-23T09:10:13+02:00',
+            'message_sent_at' => '2026-09-23T09:10:13+02:00',
+        ]), strict: true);
+
+        self::assertInstanceOf(TwoFactorToken::class, $token);
+        self::assertSame('2026-09-23T09:10:13+02:00', $token->messageSentAt?->format(\DateTimeInterface::ATOM));
+    }
+
+    /**
+     * On an authenticator app nothing is sent: the token has a delivery time but no message time.
+     */
+    public function testATwoFactorTokenOnAnAuthenticatorAppHasNoMessageTime(): void
+    {
+        $token = self::read(TwoFactorToken::class, self::twoFactorSession([
+            'sent_at' => '2026-09-23T09:10:13+02:00',
+            'message_sent_at' => null,
+        ]), strict: true);
+
+        self::assertInstanceOf(TwoFactorToken::class, $token);
+        self::assertNull($token->messageSentAt);
+        self::assertNotNull($token->sentAt);
+    }
+
+    /**
+     * An API older than 1.16 doesn't send the message time. That isn't a difference from what the
+     * SDK expects.
+     */
+    public function testATwoFactorTokenFromAnOlderApiReadsWithoutAMessageTime(): void
+    {
+        $token = self::read(TwoFactorToken::class, self::twoFactorSession([
+            'sent_at' => '2026-09-23T09:10:13+02:00',
+        ]), strict: true);
+
+        self::assertInstanceOf(TwoFactorToken::class, $token);
+        self::assertNull($token->messageSentAt);
+    }
+
+    /**
+     * @param array<string, mixed> $times
+     *
+     * @return array<string, mixed>
+     */
+    private static function twoFactorSession(array $times): array
+    {
+        return [
+            'id' => '8f3c1e2a-5b7d-4c1e-9a2b-3c4d5e6f7a8b',
+            'phone_number' => '',
+            'transport_method' => [
+                'id' => 'a1b2c3d4e5f60718',
+                'name' => '*** *** 700',
+                'type' => 'SMS',
+                'description' => 'Kod autoryzacyjny wysyłany w wiadomości SMS',
+                'type_name' => 'Wiadomość SMS',
+            ],
+            'operation_title' => 'Zmiana numeru konta bankowego',
+            'operation_number' => 1,
+            'operation_date' => '2026-09-23T09:10:13+02:00',
+            ...$times,
+            'expires_at' => '2026-09-23T09:13:13+02:00',
+            'available_methods' => [],
+        ];
     }
 
     /**

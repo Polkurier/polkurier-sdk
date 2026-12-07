@@ -23,7 +23,8 @@ use Symfony\Component\Serializer\Attribute as Serializer;
  *
  * - `is_email_verified` and `is_delete_requested`. Orders are refused while the e-mail address is
  *   unverified or deletion has been requested.
- * - Acceptance flags. `is_new_regulations` means revised terms are waiting to be accepted.
+ * - Acceptance flags. `is_new_regulations` means revised terms are waiting to be accepted and their
+ *   notice hasn't been marked as shown.
  * - `require_agreement_verification`: the account has to complete identity verification.
  * - PIN locks: which operations take the security PIN instead of a two-factor code.
  *
@@ -84,8 +85,8 @@ final readonly class AccountInfoMessage implements MessageInterface, ParsedRespo
      * @param bool $active an inactive account cannot authenticate
      * @param bool $regulationsAccepted false once acceptance of the terms is due: none accepted yet,
      *        or the current ones unaccepted past the acceptance period
-     * @param bool $newRegulations revised terms are waiting to be accepted, reported in one response
-     *        only
+     * @param bool $newRegulations revised terms are waiting to be accepted and their notice hasn't
+     *        been marked as shown. Reading it doesn't change it
      * @param bool $pricesListAccepted always equal to $electronicInvoiceAccepted
      * @param bool $couriersRegulationsAccepted
      * @param bool $electronicInvoiceAccepted always equal to $pricesListAccepted
@@ -146,8 +147,10 @@ final readonly class AccountInfoMessage implements MessageInterface, ParsedRespo
         public bool $regulationsAccepted = false,
 
         /**
-         * Revised terms are waiting to be accepted. True in one response per version of the terms: the
-         * call that reports it marks the notice as shown, and later calls answer false, accepted or not.
+         * Revised terms are waiting to be accepted and their notice hasn't been marked as shown. Reading
+         * it doesn't change it; it stays true until
+         * {@see \Polkurier\Webservice\Api\Service\AccountServiceInterface::markRegulationsNotificationShown()}
+         * is called or the terms are accepted. An API before 1.16 answered true only once.
          */
         #[Serializer\SerializedName(self::FIELD_NEW_REGULATIONS)]
         public bool $newRegulations = false,
