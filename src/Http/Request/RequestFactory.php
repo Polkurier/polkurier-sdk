@@ -22,15 +22,15 @@ use Psr\Http\Message\RequestInterface;
  *
  * Every call is a POST to the path `/` with `apimethod` in the body, plus `authorization` and
  * `data` when the call has them, sent as `Content-Type: application/json`. The `User-Agent` header
- * names your platform and version, followed by the SDK's. The base URI is left to the HTTP client,
- * which {@see \Polkurier\Webservice\Http\ClientFactory} sets up.
+ * names the configured platform and version, followed by the SDK's. The base URI is left to the
+ * HTTP client, which {@see \Polkurier\Webservice\Http\ClientFactory} sets up.
  */
 readonly class RequestFactory implements RequestFactoryInterface
 {
     protected const string HTTP_METHOD = 'POST';
     protected const string ENDPOINT = '/';
     protected const string CONTENT_TYPE = 'application/json';
-    protected const string SDK_PRODUCT = 'polkurier-sdk/2.1.0';
+    protected const string SDK_PRODUCT = 'polkurier-sdk/2.2.0';
 
     /**
      * @param MessageSerializer $serializer the one the whole SDK writes and reads with. The SDK's
@@ -62,7 +62,7 @@ readonly class RequestFactory implements RequestFactoryInterface
         $config = $this->configProvider->getConfig();
         $requestMessage = new RequestMessage(
             $apiMethod,
-            static::resolveAuthorization($authorization, $config),
+            $this->resolveAuthorization($authorization),
             $payload,
         );
 
@@ -112,25 +112,19 @@ readonly class RequestFactory implements RequestFactoryInterface
 
     /**
      * Converts the authorization argument into what
-     * {@see \Polkurier\Webservice\Http\Request\RequestMessage} accepts.
-     *
-     * `null` means "use the configured credentials" and `false` means "send none". The request
-     * message takes no bool, so `false` becomes null here. Static, so a caller that validates the
-     * credentials before a call resolves them by the same rule rather than a copy of it.
+     * {@see \Polkurier\Webservice\Http\Request\RequestMessage} accepts: the request message
+     * takes no bool, so `false` becomes null here.
      *
      * @param AuthorizationMessage|bool|null $authorization
-     * @param ConfigInterface $config
      *
      * @return AuthorizationMessage|null
      */
-    public static function resolveAuthorization(
-        AuthorizationMessage|bool|null $authorization,
-        ConfigInterface $config,
-    ): ?AuthorizationMessage {
+    public function resolveAuthorization(AuthorizationMessage|bool|null $authorization): ?AuthorizationMessage
+    {
         return match (true) {
             $authorization instanceof AuthorizationMessage => $authorization,
             $authorization === false => null,
-            default => $config->getAuthorization(),
+            default => $this->configProvider->getConfig()->getAuthorization(),
         };
     }
 }

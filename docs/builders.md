@@ -1,14 +1,14 @@
 Builders
 ========
 
-Payloads take named arguments. That works well when you have every value up front:
+Payloads take named arguments. That works well with every value up front:
 
 ```php
 new GetPointMessage(couriers: ['INPOST_PACZKOMAT'], functions: [PointFunctionEnum::Send], limit: 50);
 ```
 
-It gets awkward when you don't, e.g. with an optional filter, a payload assembled over a few steps,
-or a form where many fields are optional. With the constructor alone you end up with a stack of
+It gets awkward otherwise, e.g. with an optional filter, a payload assembled over a few steps,
+or a form where many fields are optional. With the constructor alone that means a stack of
 ternaries feeding named arguments, or an untyped `$args` array spread in at the end.
 
 For these cases the larger payloads have builders under [`Polkurier\Webservice\Builder`](../src/Builder/).
@@ -36,7 +36,7 @@ How builders behave
 [`PackBuilder::setLength(int $length)`](../src/Builder/Entity/PackBuilder.php), not a generic [`AbstractBuilder::set(string, mixed)`](../src/Builder/AbstractBuilder.php).
 Static analysis catches a wrong type the same way it would on the constructor.
 
-**Fields you never set aren't passed to the constructor.** The builder stores values by name and
+**Fields never set aren't passed to the constructor.** The builder stores values by name and
 spreads them as named arguments, so the class's own defaults apply. The builder doesn't keep a
 copy of those defaults that could go out of date.
 
@@ -53,7 +53,7 @@ What builders do not do
 -----------------------
 
 **They don't validate.** The builder checks nothing. The payload's rules run when it's sent, and
-the checks are the same whether you used a builder or the constructor. See
+the checks are the same for a builder and for the constructor. See
 [Validation](validation.md).
 
 Which payloads have one
@@ -71,7 +71,7 @@ A message that wraps a record takes the record as one value, so its builder has 
 Nesting builders
 ----------------
 
-An order is made of several records, and you nest the builders the same way:
+An order is made of several records, and the builders nest the same way:
 
 ```php
 use Polkurier\Webservice\Builder\Entity\Order\AddressBuilder;
@@ -105,14 +105,14 @@ $order = OrderBuilder::create()
     ->build();
 ```
 
-Each [`build()`](../src/Builder/) returns a complete object, and the outer builder takes it as a value. You can pass a
-builder around before calling [`build()`](../src/Builder/), but the result has no link back to the builder: later
+Each [`build()`](../src/Builder/) returns a complete object, and the outer builder takes it as a value. A builder
+can be passed around before calling [`build()`](../src/Builder/), but the result has no link back to the builder: later
 setters on the builder don't reach it.
 
 Reusing a builder
 -----------------
 
-A builder keeps its values after [`build()`](../src/Builder/), so you can build several variants from one base:
+A builder keeps its values after [`build()`](../src/Builder/), so several variants can be built from one base:
 
 ```php
 $base = GetOrdersMessageBuilder::create()
@@ -138,8 +138,8 @@ carries them from one use to the next.
 A DTO built this way is readonly, so change what is sent through the builder and build again. A
 record has setters, so it can also be changed after `build()`.
 
-Writing your own
-----------------
+Writing a builder
+-----------------
 
 A builder contains little more than setters and a [`build()`](../src/Builder/) method. [`AbstractBuilder`](../src/Builder/AbstractBuilder.php) does the rest: it collects values, works out which fields are required
 and refuses to build without them.

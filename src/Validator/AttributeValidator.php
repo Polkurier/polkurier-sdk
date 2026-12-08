@@ -53,6 +53,8 @@ use Polkurier\Webservice\Validator\Rule\ValueValidatorInterface;
  *
  * Reflection runs once per class and is cached.
  *
+ * @todo 3.0.0 drop @api, see docs/changelog/planned.md
+ *
  * @api
  */
 class AttributeValidator implements ValidatorInterface
@@ -85,6 +87,23 @@ class AttributeValidator implements ValidatorInterface
     protected static array $declared = [];
 
     /**
+     * The objects between the message being collected from and the one the walk started at.
+     *
+     * The entities are open and the application builds the graph, so a record can be put inside
+     * one it already holds: an order among its own packs, say, since a list of packs is an array
+     * and nothing at runtime says what may go in it. Walking that would not end, and the failure
+     * is PHP running out of stack or memory, not something this class could report. An object
+     * that is already its own ancestor here is left alone, as
+     * {@see MessageFieldReader::providesProperty()} leaves a class it is already inside.
+     *
+     * It holds the path and not everything seen, so one record reached twice by different paths,
+     * such as an address used as both sender and recipient, is still reported under each.
+     *
+     * @var \SplObjectStorage<object, null>|null
+     */
+    private ?\SplObjectStorage $ancestors = null;
+
+    /**
      * @param MessageInterface $data
      *
      * @return void
@@ -104,6 +123,8 @@ class AttributeValidator implements ValidatorInterface
      * Public so a hand-written validator can apply the declared rules and then add its own, and so
      * nested structures end up in one report.
      *
+     * A message the walk is already inside is left alone, see {@see self::$ancestors}.
+     *
      * @param object $message
      * @param ViolationPool $violations
      *
@@ -111,6 +132,30 @@ class AttributeValidator implements ValidatorInterface
      * @throws InvalidArgumentException
      */
     public function collect(object $message, ViolationPool $violations): void
+    {
+        $ancestors = $this->ancestors ??= new \SplObjectStorage();
+        if (isset($ancestors[$message])) {
+            return;
+        }
+        $ancestors[$message] = null;
+
+        try {
+            $this->collectFields($message, $violations);
+        } finally {
+            unset($ancestors[$message]);
+        }
+    }
+
+    /**
+     * Collects from one message, the walk's bookkeeping done by {@see self::collect()}.
+     *
+     * @param object $message
+     * @param ViolationPool $violations
+     *
+     * @return void
+     * @throws InvalidArgumentException
+     */
+    protected function collectFields(object $message, ViolationPool $violations): void
     {
         $rules = self::readRules($message::class);
         $fields = new MessageFieldReader($message);

@@ -153,7 +153,7 @@ final class ServiceMap
         Contract\OrdersServiceInterface::class    => Concrete\OrdersService::class,
         Contract\CourierServiceInterface::class   => Concrete\CourierService::class,
         Contract\AddressesServiceInterface::class => Concrete\AddressesService::class,
-        // … add the ones you use.
+        // … add the ones in use.
     ];
 }
 ```
@@ -329,7 +329,7 @@ around a service (e.g. logging or timing every call) without wrapping it by hand
 `laminas-cli` commands
 ----------------------
 
-A reachability check you can run after a deploy:
+A reachability check to run after a deploy:
 
 ```php
 namespace App\Command;

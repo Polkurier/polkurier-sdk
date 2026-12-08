@@ -6,8 +6,8 @@
 /**
  * get_knowledge_base_index — list the help articles and their categories.
  *
- * A flat list with parent ids rather than a nested tree, so build the hierarchy yourself if you
- * need one. Entries are either categories or articles; the type says which.
+ * A flat list with parent ids rather than a nested tree, so a hierarchy has to be built from
+ * them. Entries are either categories or articles; the type says which.
  */
 declare(strict_types=1);
 

@@ -9,8 +9,8 @@ namespace Polkurier\Webservice\Dto\Response\Ticket;
 
 use Polkurier\Webservice\Api\MessageInterface;
 use Polkurier\Webservice\Api\ParsedResponseInterface;
-use Polkurier\Webservice\Http\Response\KeepsRawResponseTrait;
 use Polkurier\Webservice\Serializer\Attribute\Base64;
+use Polkurier\Webservice\Serializer\KeepsRawResponseTrait;
 use Symfony\Component\Serializer\Attribute as Serializer;
 use Symfony\Component\Serializer\Normalizer\DateTimeNormalizer;
 

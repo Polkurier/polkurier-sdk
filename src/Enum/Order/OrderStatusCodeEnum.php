@@ -8,7 +8,7 @@ declare(strict_types=1);
 namespace Polkurier\Webservice\Enum\Order;
 
 /**
- * Stable order status codes you can branch on.
+ * Stable order status codes to branch on.
  *
  * The human-readable status next to the code is localised and may change, so switch on the code.
  * The same codes are used for the `status` filter of `get_orders`.

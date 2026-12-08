@@ -17,8 +17,8 @@ use Attribute;
  * {@see \Polkurier\Webservice\Api\ConfigInterface::isPersonalDataLoggingEnabled()}.
  *
  * The mark sits on the field, so what a key means is decided by the class that declares it:
- * `number` is a bank account on {@see \Polkurier\Webservice\Entity\BankAccount} and an order
- * number elsewhere. A field that carries no mark is logged.
+ * `number` is a bank account number on one class and an order number on another. A field that
+ * carries no mark is logged.
  *
  * Identifiers are left unmarked on purpose. The login, an order number and a ticket number say
  * which call a log entry belongs to without describing the person behind it.

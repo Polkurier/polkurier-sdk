@@ -140,4 +140,25 @@ final class OrdersTest extends IntegrationTestCase
             $this->sdk->orders()->cancelOrder(new CancelOrderMessage(orderNo: $orderNumber))->cancellation,
         );
     }
+
+    /**
+     * The files are asked for with the order, because the list leaves them out by default. An
+     * order has none until the carrier issues one, which it may not have done yet.
+     */
+    #[Depends('testAnOrderIsPlaced')]
+    public function testAnOrderFileReads(string $orderNumber): void
+    {
+        $page = $this->sdk->orders()->getOrders(new GetOrdersMessage(orderNo: $orderNumber, files: true));
+        $files = $page->result[0]->getFiles() ?? [];
+        if ($files === []) {
+            self::markTestSkipped('The order carries no files.');
+        }
+
+        $file = $this->sdk->orders()->getOrderFile(
+            new GetOrderFileMessage(orderNo: $orderNumber, filename: $files[0]->name),
+        );
+
+        self::assertSame($files[0]->name, $file->name);
+        self::assertNotSame('', $file->file);
+    }
 }

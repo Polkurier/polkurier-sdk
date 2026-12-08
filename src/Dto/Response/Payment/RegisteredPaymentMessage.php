@@ -10,8 +10,8 @@ namespace Polkurier\Webservice\Dto\Response\Payment;
 use Polkurier\Webservice\Api\MessageInterface;
 use Polkurier\Webservice\Api\ParsedResponseInterface;
 use Polkurier\Webservice\Enum\Payment\PaymentStateEnum;
-use Polkurier\Webservice\Http\Response\KeepsRawResponseTrait;
 use Polkurier\Webservice\Log\Attribute\Sensitive;
+use Polkurier\Webservice\Serializer\KeepsRawResponseTrait;
 use Symfony\Component\Serializer\Attribute as Serializer;
 
 /**

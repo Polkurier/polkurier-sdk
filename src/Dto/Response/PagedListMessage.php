@@ -9,7 +9,10 @@ namespace Polkurier\Webservice\Dto\Response;
 
 use Polkurier\Webservice\Api\MessageInterface;
 use Polkurier\Webservice\Api\ParsedResponseInterface;
-use Polkurier\Webservice\Http\Response\KeepsRawResponseTrait;
+use Polkurier\Webservice\Serializer\Attribute\PagingField;
+use Polkurier\Webservice\Serializer\ClassMemberReader;
+use Polkurier\Webservice\Serializer\KeepsRawResponseTrait;
+use Polkurier\Webservice\Serializer\WireNameReader;
 use Symfony\Component\Serializer\Attribute as Serializer;
 
 /**
@@ -34,24 +37,22 @@ abstract readonly class PagedListMessage implements MessageInterface, ParsedResp
     /**-@#*/
 
     /**
-     * The keys this page's paging numbers arrive under.
+     * The keys this page's paging numbers arrive under: the wire name of every property the class
+     * and its parents mark with {@see PagingField}.
      *
-     * A list the API sends no page count for declares no `FIELD_TOTAL_PAGES`, and then there are
+     * A list the API sends no page count for declares no page-count property, and then there are
      * three of them rather than four.
      *
      * @return list<string>
      */
     public static function readPagingFields(): array
     {
-        $totalPages = static::class . '::FIELD_TOTAL_PAGES';
-        $declared = \defined($totalPages) ? \constant($totalPages) : null;
+        $fields = [];
+        foreach (ClassMemberReader::readMarkedWith(static::class, PagingField::class) as $member) {
+            $fields[] = WireNameReader::read($member);
+        }
 
-        return [
-            self::FIELD_TOTAL_ROWS,
-            self::FIELD_CURRENT_PAGE,
-            self::FIELD_PAGE_SIZE,
-            ...(\is_string($declared) ? [$declared] : []),
-        ];
+        return \array_values(\array_unique($fields));
     }
 
     /**
@@ -64,18 +65,21 @@ abstract readonly class PagedListMessage implements MessageInterface, ParsedResp
         /**
          * @var int 0 when the API sends none
          */
+        #[PagingField]
         #[Serializer\SerializedName(self::FIELD_TOTAL_ROWS)]
         public int $totalRows = 0,
 
         /**
          * @var int 0 when the API sends none
          */
+        #[PagingField]
         #[Serializer\SerializedName(self::FIELD_CURRENT_PAGE)]
         public int $currentPage = 0,
 
         /**
          * @var int 0 when the API sends none
          */
+        #[PagingField]
         #[Serializer\SerializedName(self::FIELD_PAGE_SIZE)]
         public int $pageSize = 0,
 

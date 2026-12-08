@@ -1,7 +1,7 @@
 Magento 2 / Adobe Commerce
 ==========================
 
-Polkurier has its own module for Magento, so you don't need to build an integration on the SDK. The
+Polkurier has its own module for Magento, so building an integration on the SDK is not needed. The
 module uses the SDK for every call to Polkurier.
 
 What the module does
@@ -9,15 +9,15 @@ What the module does
 
 `polkurier/magento2-shipping` (module `Polkurier_Shipping`) ships Magento orders with Polkurier:
 
-- Polkurier's carriers at checkout, at your own prices and under your own names.
+- Polkurier's carriers at checkout, at the shop's own prices and under its own names.
 - A map for customers to pick a parcel locker or pickup point.
 - Shipping from Magento's own shipment page, with the Polkurier label stored like any carrier's, or
   from a shipment screen with every option on one page.
-- Parcels packed into your pack templates automatically, by product size and weight, and orders
+- Parcels packed into the account's pack templates automatically, by product size and weight, and orders
   shipped in parts.
 - Labels and protocols, courier pickups and delivery tracking.
 - Cash on delivery tracking and payout requests.
-- Sender addresses, bank accounts and pack templates kept in step with your Polkurier account.
+- Sender addresses, bank accounts and pack templates kept in step with the Polkurier account.
 - A REST API and events for integrating other systems.
 
 Requirements
@@ -35,7 +35,7 @@ bin/magento module:enable Polkurier_Shipping
 bin/magento setup:upgrade
 ```
 
-Then enter your customer ID and API token under **Stores > Configuration > Sales > Delivery
+Then enter the customer ID and API token under **Stores > Configuration > Sales > Delivery
 Methods > Polkurier**.
 
 ### Multi-address checkout

@@ -91,7 +91,7 @@ services:
     Polkurier\Webservice\Api\Service\OrdersServiceInterface: '@Polkurier\Webservice\Service\OrdersService'
     Polkurier\Webservice\Api\Service\CourierServiceInterface: '@Polkurier\Webservice\Service\CourierService'
     Polkurier\Webservice\Api\Service\AddressesServiceInterface: '@Polkurier\Webservice\Service\AddressesService'
-    # … and the rest, as you need them.
+    # … and the rest, as needed.
 ```
 
 `config/packages/cache.yaml`:
@@ -173,7 +173,7 @@ Its other dependencies are optional and it builds them itself.
 Moving the wiring into a bundle
 -------------------------------
 
-If you reuse the setup across projects, move it from `services.yaml` into a small bundle
+To reuse the setup across projects, move it from `services.yaml` into a small bundle
 extension:
 
 ```php
@@ -329,9 +329,9 @@ final readonly class PlaceShipmentHandler
 [`Symfony\Component\Messenger\Exception\UnrecoverableMessageHandlingException`](https://github.com/symfony/symfony/blob/7.4/src/Symfony/Component/Messenger/Exception/UnrecoverableMessageHandlingException.php) stops Messenger from retrying a payload
 that will never be accepted. Without it, a bad postcode uses up 3 retries and ends up in the
 failure transport, where it looks like an outage. The guard at the top of
-`PlaceShipmentHandler::__invoke()` makes it safe to retry after a [`ConnectionException`](../../src/Exception/ConnectionException.php). There's no idempotency key, so your own
-record of the placed order is the only protection. A stricter version places the order with your
-own external ids and looks it up by them with `get_orders` (see
+`PlaceShipmentHandler::__invoke()` makes it safe to retry after a [`ConnectionException`](../../src/Exception/ConnectionException.php). There's no idempotency key, so the
+integration's own record of the placed order is the only protection. A stricter version places the
+order with external ids and looks it up by them with `get_orders` (see
 [Errors](../errors.md#retrying-safely)).
 
 A retry policy to match:
@@ -402,13 +402,13 @@ final readonly class PolkurierHealthCheck
 }
 ```
 
-[`UtilsServiceInterface::heartbeat()`](../../src/Api/Service/UtilsServiceInterface.php) doesn't send credentials. It tells you whether the API is reachable, whether or not
+[`UtilsServiceInterface::heartbeat()`](../../src/Api/Service/UtilsServiceInterface.php) doesn't send credentials. It says whether the API is reachable, whether or not
 the token is valid.
 
 Validation errors in a form
 ---------------------------
 
-[`ValidationException`](../../src/Exception/ValidationException.php) uses the wire field names, which won't match the fields in your form. One
+[`ValidationException`](../../src/Exception/ValidationException.php) uses the wire field names, which won't match the fields in a form. One
 function can map them:
 
 ```php

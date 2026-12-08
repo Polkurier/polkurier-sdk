@@ -14,6 +14,7 @@ use Polkurier\Webservice\Exception\AuthorizationException;
 use Polkurier\Webservice\Exception\ConnectionException;
 use Polkurier\Webservice\Exception\InvalidArgumentException;
 use Polkurier\Webservice\Exception\MalformedResponseException;
+use Polkurier\Webservice\Exception\TransientException;
 use Polkurier\Webservice\Exception\ValidationException;
 use Polkurier\Webservice\Exception\WebserviceException;
 
@@ -41,8 +42,8 @@ interface UtilsServiceInterface
      * It needs no credentials, so it checks connectivity, or a configured API URL before there are
      * credentials. The SDK leaves out the authorization block entirely.
      *
-     * The returned time is the server's. Compare it with your own clock to catch clock skew, which
-     * matters when you schedule a collection.
+     * The returned time is the server's. Compare it with the local clock to catch clock skew, which
+     * matters when scheduling a collection.
      *
      * Endpoint: `heartbeat`
      *
@@ -68,6 +69,7 @@ interface UtilsServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws WebserviceException
      */
     public function heartbeat(): HeartbeatMessage;
@@ -116,6 +118,7 @@ interface UtilsServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */

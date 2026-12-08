@@ -13,6 +13,8 @@ use Polkurier\Webservice\Api\Validation\ValidatorInterface;
 /**
  * A validator that accepts everything. Pass it to a service to turn its checks off.
  *
+ * @todo 3.0.0 remove, see docs/changelog/planned.md
+ *
  * @api
  */
 class NullValidator implements ValidatorInterface

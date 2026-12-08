@@ -27,6 +27,12 @@ final class OrderReaderTest extends TestCase
 {
     private const string SECRET = 'webhook-secret';
 
+    /**
+     * The limits the reader enforces on a body it is given.
+     */
+    private const int MAX_FIELDS = 20000;
+    private const int MAX_DEPTH = 32;
+
     public function testItReadsTheTypeAndTheOrderAsGetOrdersWouldHaveGivenIt(): void
     {
         $order = self::order();
@@ -109,6 +115,89 @@ final class OrderReaderTest extends TestCase
         $inCapitals = \substr($body, 0, $at) . \strtoupper(\substr($body, $at));
 
         self::assertTrue((new OrderReader())->isAuthentic($inCapitals, self::SECRET));
+    }
+
+    /**
+     * The address is public and nothing is checked before the body is taken apart, so a body
+     * nobody signed decides how much work the reader does. Both limits refuse it the way any
+     * other body that is not an event is refused, rather than ending the process.
+     *
+     * @return void
+     */
+    public function testABodyWithMoreFieldsThanAnEventHasIsRefused(): void
+    {
+        $body = \implode('&', \array_map(
+            static fn(int $i): string => \sprintf('f%d=1', $i),
+            \range(0, self::MAX_FIELDS),
+        ));
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage((string)self::MAX_FIELDS);
+
+        (new OrderReader())->read($body);
+    }
+
+    public function testAnOversizedBodyIsRefusedWithoutBeingTakenApartFirst(): void
+    {
+        // Splitting the whole body and counting afterwards reads the same, and costs one element
+        // per separator before the count is there to read: 32 MB over what this process already
+        // holds is room for the limit the reader stops at, and not for a body two hundred times
+        // longer taken apart whole. A reader that takes it apart first ends the process, so this
+        // one reports as a suite that died rather than as a test that failed.
+        $previous = \ini_get('memory_limit');
+        \ini_set('memory_limit', (string)(\memory_get_peak_usage(true) + 32 * 1024 * 1024));
+
+        try {
+            $this->expectException(InvalidArgumentException::class);
+            $this->expectExceptionMessage((string)self::MAX_FIELDS);
+
+            (new OrderReader())->read(\str_repeat('&', self::MAX_FIELDS * 200));
+        } finally {
+            \ini_set('memory_limit', $previous === false ? '-1' : $previous);
+        }
+    }
+
+    public function testAFieldNameNestedDeeperThanAnEventIsRefused(): void
+    {
+        $body = 'a' . \str_repeat('[0]', self::MAX_DEPTH + 1) . '=x';
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage((string)self::MAX_DEPTH);
+
+        (new OrderReader())->read($body);
+    }
+
+    /**
+     * Checking the hash takes the body apart as reading it does, so the limits hold there too.
+     * It is the first of the two a handler calls, and the one called before anything about the
+     * body is known.
+     *
+     * @return void
+     */
+    public function testCheckingTheHashOfAnOversizedBodyIsRefusedToo(): void
+    {
+        $body = 'a' . \str_repeat('[0]', self::MAX_DEPTH + 1) . '=x';
+
+        $this->expectException(InvalidArgumentException::class);
+
+        (new OrderReader())->isAuthentic($body, self::SECRET);
+    }
+
+    /**
+     * The hash is computed by encoding the decoded fields again, so the body has to survive the
+     * round trip byte for byte.
+     *
+     * @return void
+     */
+    public function testAFullyPopulatedEventSurvivesTheRoundTripUnchanged(): void
+    {
+        $fields = ['type' => 'UPDATED', 'data' => self::order()];
+        $encoded = \http_build_query($fields);
+
+        $reader = new OrderReader();
+        $decode = new \ReflectionMethod($reader, 'decode');
+
+        self::assertSame($encoded, \http_build_query($decode->invoke($reader, $encoded)));
     }
 
     public function testABodyThatIsNotAnOrderEventMessageIsRefused(): void

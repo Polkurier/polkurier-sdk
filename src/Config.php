@@ -21,6 +21,8 @@ use Polkurier\Webservice\Dto\Request\AuthorizationMessage;
  * Endpoint: if apiUrl is set, it is used. Otherwise the sandbox flag picks the sandbox or the
  * production host.
  *
+ * @todo 3.0.0 drop @api, see docs/changelog/planned.md
+ *
  * @api
  */
 readonly class Config implements ConfigInterface
@@ -40,14 +42,16 @@ readonly class Config implements ConfigInterface
      * @param ApiMethodInterface[] $methodsToLog
      * @param bool $validatePayloads
      * @param bool $logSensitiveData log secrets as they are instead of hiding them. Off by
-     *        default, and while it is off every field
-     *        {@see \Polkurier\Webservice\Log\SensitiveDataRedactor} names is hidden wherever it
+     *        default, and while it is off every field marked
+     *        {@see \Polkurier\Webservice\Log\Attribute\Sensitive} is hidden wherever it
      *        appears in a logged body
      * @param bool $logPersonalData log personal data as it is instead of hiding it. Off by default
      * @param bool $logFiles save files from requests and responses, and point to them from the log.
      *        Off by default
-     * @param string|null $logFilesDirectory where to save them. Defaults to a directory in the
-     *        system's temporary directory
+     * @param string|null $logFilesDirectory where to save them, which the application names.
+     *        Defaults to `polkurier-log-files` in the system's temporary directory, shared with
+     *        every other user of the machine, see
+     *        {@see \Polkurier\Webservice\Api\ConfigInterface::getLogFilesDirectory()}
      */
     public function __construct(
         /**

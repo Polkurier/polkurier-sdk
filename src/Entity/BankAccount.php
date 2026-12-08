@@ -9,9 +9,9 @@ namespace Polkurier\Webservice\Entity;
 
 use Polkurier\Webservice\Api\MessageInterface;
 use Polkurier\Webservice\Api\ParsedResponseInterface;
-use Polkurier\Webservice\Http\Response\KeepsRawResponseTrait;
 use Polkurier\Webservice\Log\Attribute\PersonalData;
 use Polkurier\Webservice\Serializer\Attribute\OmitWhenEmpty;
+use Polkurier\Webservice\Serializer\KeepsRawResponseTrait;
 use Polkurier\Webservice\Validator\Rule as Validate;
 use Symfony\Component\Serializer\Attribute as Serializer;
 
@@ -63,7 +63,7 @@ class BankAccount implements MessageInterface, ParsedResponseInterface
         private bool $default = false,
 
         #[Serializer\Ignore]
-        private ?string $rawResponse = null,
+        private readonly ?string $rawResponse = null,
     ) {}
 
     /**

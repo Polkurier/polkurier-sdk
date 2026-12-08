@@ -26,14 +26,15 @@ use Polkurier\Webservice\Exception\AuthorizationException;
 use Polkurier\Webservice\Exception\ConnectionException;
 use Polkurier\Webservice\Exception\InvalidArgumentException;
 use Polkurier\Webservice\Exception\MalformedResponseException;
+use Polkurier\Webservice\Exception\TransientException;
 use Polkurier\Webservice\Exception\ValidationException;
 use Polkurier\Webservice\Exception\WebserviceException;
 
 /**
  * Support tickets and the contact forms that feed them.
  *
- * A ticket is a conversation about a shipment, an invoice or a complaint. Usually you call
- * getContactTopics() to find the topic and createTicket() to open the ticket. Then use
+ * A ticket is a conversation about a shipment, an invoice or a complaint. Usually
+ * getContactTopics() finds the topic and createTicket() opens it. Then use
  * getTicketMessages() to read the thread and createTicketMessage() to reply.
  *
  * Attachments are sent inline as base64. `get_system_info` reports the size and count limits
@@ -54,7 +55,7 @@ interface TicketsServiceInterface
      * the account. `has_form` tells whether getContactForm() has a form for the topic, and
      * `content` is an HTML fragment.
      *
-     * Each topic lists suggested help articles and categories. You can show them to the customer
+     * Each topic lists suggested help articles and categories, which can be shown to the customer
      * before they open a ticket.
      *
      * Endpoint: `get_contact_topics`
@@ -95,6 +96,7 @@ interface TicketsServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -167,6 +169,7 @@ interface TicketsServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -237,6 +240,7 @@ interface TicketsServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -305,6 +309,7 @@ interface TicketsServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -313,7 +318,7 @@ interface TicketsServiceInterface
     /**
      * Adds a reply to an existing ticket.
      *
-     * The same attachment limits apply as for createTicket(). You can't reply to a closed ticket.
+     * The same attachment limits apply as for createTicket(). A closed ticket cannot be replied to.
      * Open a new one instead.
      *
      * When the ticket has a `response_template`, the reply must be one of its `responses`; anything
@@ -368,6 +373,7 @@ interface TicketsServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -416,6 +422,7 @@ interface TicketsServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -470,6 +477,7 @@ interface TicketsServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -480,8 +488,8 @@ interface TicketsServiceInterface
     /**
      * Fetches the definition of a contact form.
      *
-     * The definition lists the fields to render. It also has a form id and a nonce, which you must
-     * send back with the submission. Both change on every fetch. Depending on the topic, a
+     * The definition lists the fields to render. It also has a form id and a nonce, both of which
+     * the submission must send back. Both change on every fetch. Depending on the topic, a
      * submission may open a ticket on the account.
      *
      * The category is a topic id from getContactTopics(). A topic without a form, or an unknown
@@ -541,6 +549,7 @@ interface TicketsServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -620,6 +629,7 @@ interface TicketsServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */

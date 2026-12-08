@@ -14,7 +14,7 @@ use Symfony\Component\Serializer\Attribute as Serializer;
 /**
  * Changes the account's order-form defaults.
  *
- * This is a partial update: every field is optional and only the fields you send are changed. If
+ * This is a partial update: every field is optional and only the fields sent are changed. If
  * any part fails, nothing is changed.
  *
  * @api

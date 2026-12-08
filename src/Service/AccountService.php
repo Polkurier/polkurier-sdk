@@ -30,6 +30,7 @@ use Polkurier\Webservice\Exception\AuthorizationException;
 use Polkurier\Webservice\Exception\ConnectionException;
 use Polkurier\Webservice\Exception\InvalidArgumentException;
 use Polkurier\Webservice\Exception\MalformedResponseException;
+use Polkurier\Webservice\Exception\TransientException;
 use Polkurier\Webservice\Exception\ValidationException;
 use Polkurier\Webservice\Exception\WebserviceException;
 
@@ -46,6 +47,7 @@ class AccountService extends AbstractService implements AccountServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -66,6 +68,7 @@ class AccountService extends AbstractService implements AccountServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -86,6 +89,7 @@ class AccountService extends AbstractService implements AccountServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -105,6 +109,7 @@ class AccountService extends AbstractService implements AccountServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -124,6 +129,7 @@ class AccountService extends AbstractService implements AccountServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -143,6 +149,7 @@ class AccountService extends AbstractService implements AccountServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -159,6 +166,7 @@ class AccountService extends AbstractService implements AccountServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -175,6 +183,7 @@ class AccountService extends AbstractService implements AccountServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -195,6 +204,7 @@ class AccountService extends AbstractService implements AccountServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -216,6 +226,7 @@ class AccountService extends AbstractService implements AccountServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -253,6 +264,7 @@ class AccountService extends AbstractService implements AccountServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -269,6 +281,7 @@ class AccountService extends AbstractService implements AccountServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -289,6 +302,7 @@ class AccountService extends AbstractService implements AccountServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */

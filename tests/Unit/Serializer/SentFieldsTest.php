@@ -19,8 +19,8 @@ use Symfony\Component\Serializer\Attribute\SerializedName;
 /**
  * Which of an object's fields reach the payload.
  *
- * A record of yours that extends one of the SDK's sends the fields the SDK declares, and a column
- * of your own only once you name it with `#[SerializedName]`: the API rejects or misreads a key it
+ * A record that extends one of the SDK's sends the fields the SDK declares, and a further column
+ * only once it is named with `#[SerializedName]`: the API rejects or misreads a key it
  * doesn't know, and a cover address is switched on by any value in its block. A class that
  * inherits nothing from the SDK is none of its business and is written whole.
  */
@@ -76,7 +76,7 @@ final class SentFieldsTest extends TestCase
     }
 
     /**
-     * A class of your own, inheriting nothing from the SDK, keeps every field it declares, named
+     * A separate class, inheriting nothing from the SDK, keeps every field it declares, named
      * or not.
      *
      * @return void

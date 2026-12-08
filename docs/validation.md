@@ -10,7 +10,7 @@ What is checked
 The rules follow what the API documents as required, so a payload the API would accept passes.
 Validation stricter than the API would block valid calls, and the failure would look like the SDK
 doing its job. On top of that, a few
-checks catch payloads that are well-formed but can't do what you meant: a date range that runs
+checks catch payloads that are well-formed but can't do what was meant: a date range that runs
 backwards and so matches nothing, a page size above the documented maximum, or a malformed order
 number in a batch.
 
@@ -23,7 +23,7 @@ What is not checked
 Nothing that depends on the carrier or the account: which services a carrier sells, whether it
 needs a collection date, an account's PIN locks, the required PIN length, or the minimum prepaid
 top-up. All of these can be read from `available_carriers`, `get_account_info` and
-`get_system_info`. They can change between SDK releases, and the API checks them itself. Your own
+`get_system_info`. They can change between SDK releases, and the API checks them itself. Calling
 code can check them before sending:
 
 ```php
@@ -56,15 +56,15 @@ sender.postcode: must be a Polish postcode in the format NN-NNN
 packs[1].weight: must be greater than zero
 ```
 
-**Field names are wire names.** You get `sender.postcode`, not `sender.getPostcode()`. They match
+**Field names are wire names.** The report says `sender.postcode`, not `sender.getPostcode()`. They match
 the API's own validation errors and the request that would have been sent, so the same code can
 display both.
 
-**Paths are full paths.** Nested objects get a prefix and list entries get an index, so you can
-find `packs[1].weight` without counting through the payload.
+**Paths are full paths.** Nested objects get a prefix and list entries get an index, so
+`packs[1].weight` is found without counting through the payload.
 
 **Everything is reported at once.** Every rule on every field runs and all findings are collected,
-so you can fix the payload in one pass.
+so the payload is fixed in one pass.
 
 ```php
 $e->getValidationErrors();            // array<string, string[]>: every field
@@ -95,6 +95,41 @@ reasons reports a different code for each, so
 failed check digits. A rule written for one message and described by no general code reports
 [`ValidationErrorCodeEnum::Other`](../src/Enum/Validator/ValidationErrorCodeEnum.php), where
 the English is all there is; fall back to `$violation->message` for it.
+
+### The `condition` parameter
+
+A field required because of another field reports
+[`ValidationErrorCodeEnum::Blank`](../src/Enum/Validator/ValidationErrorCodeEnum.php), the same
+code as a field required on its own, so `condition` is what tells those apart. It says which test
+made the field mandatory, and `field` names the other field it was applied to:
+
+| `condition` | Reported by | The field is required because the other field | Other parameters |
+|-------------|-------------|-----------------------------------------------|------------------|
+| `set` | [`RequiredWhen`](../src/Validator/Rule/RequiredWhen.php) with `equals: true` | is identically `true` | `field` |
+| `set` | [`RequiredWith`](../src/Validator/Rule/RequiredWith.php) | is not blank | `field` |
+| `not_set` | [`RequiredWhen`](../src/Validator/Rule/RequiredWhen.php) with `equals: false` | is identically `false` | `field` |
+| `empty` | [`RequiredWhen`](../src/Validator/Rule/RequiredWhen.php) with `equals: null`, `[]` or `''` | is identical to that one value | `field` |
+| `equals` | [`RequiredWhen`](../src/Validator/Rule/RequiredWhen.php) with any other value | is identical to it | `field`, `equals` |
+| `equals` | [`RegisterPaymentMessageValidator`](../src/Validator/Message/RegisterPaymentMessageValidator.php) | is `PREPAID`, and no amount was given | `field`, `equals` |
+| `any_set` | [`ValidateCouponMessageValidator`](../src/Validator/Message/ValidateCouponMessageValidator.php) | one of the group was given and this one was not | none |
+
+Two of these need care in a catalogue entry.
+
+`set` covers two different tests. From [`RequiredWhen`](../src/Validator/Rule/RequiredWhen.php) it
+means the other field holds exactly `true`, which is how a flag such as an address becoming the
+default is written. From [`RequiredWith`](../src/Validator/Rule/RequiredWith.php) it means the
+other field holds any non-blank value. Nothing in the violation distinguishes them, so an entry
+wording `set` says "given" for both.
+
+`any_set` carries no `field`, because the three fields it covers are required together and naming
+one of the other two would claim it was the cause. An entry that interpolates `{field}` leaves the
+placeholder unfilled on it.
+
+`equals` carries the value as a scalar: a backed enum arrives as its backing value, `"SENDER"` or
+`"PREPAID"`, which is what the payload carries.
+
+A further rule, added through [`ValidatorRegistry`](../src/Validator/ValidatorRegistry.php),
+reports whatever parameters it records; these are the SDK's own.
 
 How the rules are attached
 --------------------------
@@ -164,7 +199,7 @@ The rules
 | [`NonNegative`](../src/Validator/Rule/NonNegative.php) | Zero or above. Zero is meaningful for insurance and cash on delivery |
 | [`IntegerRange(min, max)`](../src/Validator/Rule/IntegerRange.php) | A whole number within bounds, mostly for paging |
 | [`Email`](../src/Validator/Rule/Email.php) | Permissive. Only catches what clearly isn't an address |
-| [`PhoneNumber`](../src/Validator/Rule/PhoneNumber.php) | Length only, after stripping non-digits |
+| [`PhoneNumber`](../src/Validator/Rule/PhoneNumber.php) / [`PhoneNumber(minDigits: 9)`](../src/Validator/Rule/PhoneNumber.php) | Digit groups, each optionally bracketed, parted by at most one space, dash, dot or slash, then an optional extension. The number's own digits: 15 at most, and 4 at least unless the field asks for more |
 | [`Postcode`](../src/Validator/Rule/Postcode.php) / [`Postcode(country: 'DE')`](../src/Validator/Rule/Postcode.php) | The NN-NNN form. Other countries' formats are skipped |
 | [`OrderNumber`](../src/Validator/Rule/OrderNumber.php) | The documented order-number format |
 | [`Iban`](../src/Validator/Rule/Iban.php) | ISO 13616 check digits, on a full IBAN or a bare national number |
@@ -172,8 +207,11 @@ The rules
 
 Only [`NotBlank`](../src/Validator/Rule/NotBlank.php) and [`NotEmptyList`](../src/Validator/Rule/NotEmptyList.php) reject a missing value.
 Format rules pass on null, so the same postcode rule can be optional in one message and required
-in another. [`Email`](../src/Validator/Rule/Email.php) and [`PhoneNumber`](../src/Validator/Rule/PhoneNumber.php) are loose. They only reject values that are
-clearly wrong, because a stricter check would refuse recipients the carrier can deliver to.
+in another. [`Email`](../src/Validator/Rule/Email.php) only rejects values that are clearly not
+addresses. [`PhoneNumber`](../src/Validator/Rule/PhoneNumber.php) checks how a number is written
+but counts its digits against E.164 rather than against a Polish number, so a recipient abroad the
+carrier delivers to is not refused. A field whose number is the account's own asks for nine, the
+length of a Polish mobile.
 
 [`Iban`](../src/Validator/Rule/Iban.php) is stricter. It fully verifies the check digits, because the field decides where collected
 money is paid out and a typo would send it to the wrong account. For a country that isn't in its
@@ -242,18 +280,18 @@ The class names its validators, and a validator doesn't name its classes, so the
 in one place only. [`OrderValidator`](../src/Validator/Message/OrderValidator.php) is declared on [`Order`](../src/Entity/Order.php), so it runs wherever an order is
 sent: [`OrdersServiceInterface::orderValuation()`](../src/Api/Service/OrdersServiceInterface.php) as well as
 [`OrdersServiceInterface::createOrder()`](../src/Api/Service/OrdersServiceInterface.php). To write one, see
-[Add rules of your own](#2-add-rules-of-your-own).
+[Add further rules](#2-add-further-rules).
 
 Changing the rules
 ------------------
 
-Three things here are part of the public contract and a release keeps them: `validatePayloads`,
-[`ValidatorInterface`](../src/Api/Validation/ValidatorInterface.php) with its one method, and [`ValidatorRegistry`](../src/Validator/ValidatorRegistry.php) with
-[`DefaultValidatorRegistryFactory`](../src/Validator/DefaultValidatorRegistryFactory.php). The machinery the SDK writes its own rules with —
+[`ValidatorInterface`](../src/Api/Validation/ValidatorInterface.php) with its one method, [`ValidatorRegistry`](../src/Validator/ValidatorRegistry.php),
+[`DefaultValidatorRegistryFactory`](../src/Validator/DefaultValidatorRegistryFactory.php) and [`ConfigInterface`](../src/Api/ConfigInterface.php), which reports the
+`validatePayloads` setting, carry `@api`. The machinery the SDK writes its own rules with —
 [`AbstractMessageValidator`](../src/Validator/AbstractMessageValidator.php), [`MessageFieldReader`](../src/Validator/MessageFieldReader.php), [`ViolationPool`](../src/Validator/ViolationPool.php) and the
-`Validate\*` attributes — is not, and a release may change any of it, see
+`Validate\*` attributes — does not, and a release may change any of it, see
 [Architecture: what a release can change](architecture.md#what-a-release-can-change). Extending it
-is supported in the sense that it works and is documented here; it ties your code to the SDK's
+is supported in the sense that it works and is documented here; it ties the calling code to the SDK's
 minor version.
 
 ### 1. Turn everything off
@@ -264,9 +302,9 @@ new Config(/* … */, validatePayloads: false);
 
 The services then skip validation entirely.
 
-### 2. Add rules of your own
+### 2. Add further rules
 
-The registry runs every validator that applies and collects all findings. You can register
+The registry runs every validator that applies and collects all findings. Registration works
 against a class or an interface. A validator registered for a base message covers every message
 that extends it:
 
@@ -292,6 +330,11 @@ use Polkurier\Webservice\Validator\ViolationPool;
 /** @extends AbstractMessageValidator<Order> */
 final class MyOrderPolicy extends AbstractMessageValidator
 {
+    public static function readMessageClass(): string
+    {
+        return Order::class;
+    }
+
     protected function collect(MessageInterface $data, ViolationPool $violations): void
     {
         $fields = new MessageFieldReader($data);
@@ -303,14 +346,20 @@ final class MyOrderPolicy extends AbstractMessageValidator
 }
 ```
 
+[`AbstractMessageValidator::readMessageClass()`](../src/Validator/AbstractMessageValidator.php) names the message the validator was written for, so
+`collect()` can call that class's own methods. Anything else is refused with an
+[`InvalidArgumentException`](../src/Exception/InvalidArgumentException.php) naming both classes, instead of reaching a method the message does not
+have. Leaving it out accepts every message, which is how a validator written before this existed
+still behaves.
+
 [`ViolationPool`](../src/Validator/ViolationPool.php) has [`ViolationPool::add()`](../src/Validator/ViolationPool.php), [`ViolationPool::check()`](../src/Validator/ViolationPool.php) (run value validators against a value), [`ViolationPool::checkWhen()`](../src/Validator/ViolationPool.php) (run
 them only if a condition holds) and [`ViolationPool::mergeUnder()`](../src/Validator/ViolationPool.php) (add a nested report under a prefix).
 [`MessageFieldReader::readField()`](../src/Validator/MessageFieldReader.php) gives the wire name, so field names match the SDK's.
 
-### 3. Attach a rule to your own message
+### 3. Attach a rule to a message
 
 A subclassed message can declare rules of its own. The attribute engine reads
-inherited declarations, and `#[ValidatedBy]` on your subclass runs in addition to anything the
+inherited declarations, and `#[ValidatedBy]` on a subclass runs in addition to anything the
 parent declares.
 
 ### 4. Replace the validator
@@ -334,13 +383,13 @@ Where validation happens
 ------------------------
 
 In [`AbstractService`](../src/Service/AbstractService.php), before the request is built, for every service method that takes a payload.
-Methods without a message have nothing to check. A service of your own passed to the client
+Methods without a message have nothing to check. A separate service passed to the client
 through `services:` gets this behaviour if it extends [`AbstractService`](../src/Service/AbstractService.php).
 
 Testing against the rules
 -------------------------
 
-A validator is a plain object with one public method, so you can test your rules without any HTTP:
+A validator takes nothing but the message, so rules can be tested without any HTTP:
 
 ```php
 $this->expectException(ValidationException::class);

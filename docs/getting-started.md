@@ -21,15 +21,15 @@ composer require polkurier/polkurier-sdk
 Credentials
 -----------
 
-You need two values from the customer panel at <https://www.polkurier.pl>:
+Two values come from the customer panel at <https://www.polkurier.pl>:
 
-- `login`: your numeric customer id (not your email address).
+- `login`: the numeric customer id (not an email address).
 - `token`: generate one under *Settings > API token*.
 
 Both go into an [`AuthorizationMessage`](../src/Dto/Request/AuthorizationMessage.php), which is included in every authenticated request. The SDK
-hides the token in its logs unless you allow it, see [Configuration](configuration.md#logging).
+hides the token in its logs unless that is allowed, see [Configuration](configuration.md#logging).
 
-Your first call
+The first call
 ---------------
 
 ```php
@@ -55,13 +55,13 @@ foreach ($client->courier()->getAvailableCarriers() as $carrier) {
 }
 ```
 
-`platform` and `platformVersion` identify your integration in the `User-Agent` header of every
+`platform` and `platformVersion` identify the integration in the `User-Agent` header of every
 request.
 
 Checking the connection
 -----------------------
 
-These two methods tell you whether a problem is the network or the credentials:
+These two methods say whether a problem is the network or the credentials:
 
 ```php
 $client->utils()->heartbeat();        // no credentials needed: is the API reachable?
@@ -97,8 +97,8 @@ $filter = new GetOrdersMessage(
 );
 ```
 
-Methods with no parameters take no message, and an optional message defaults to `null`. If you
-need to build a payload over several steps, the larger ones have [builders](builders.md).
+Methods with no parameters take no message, and an optional message defaults to `null`. For a
+payload built over several steps, the larger ones have [builders](builders.md).
 
 **3. Call the method and use the result.**
 
@@ -111,15 +111,15 @@ foreach ($list->result as $order) {         // Order[]
 ```
 
 Methods return typed values such as `Carrier[]`, an [`Order`](../src/Entity/Order.php), or a `bool` for endpoints that only
-acknowledge. You don't need to unwrap or cast anything. If the API returns something that doesn't
-match the method's return type, you get a [`MalformedResponseException`](../src/Exception/MalformedResponseException.php) instead of an unexpected
+acknowledge. Nothing needs unwrapping or casting. If the API returns something that doesn't
+match the method's return type, the result is a [`MalformedResponseException`](../src/Exception/MalformedResponseException.php) instead of an unexpected
 null.
 
 What can go wrong
 -----------------
 
-Every exception the SDK throws extends [`Polkurier\Webservice\Exception\Exception`](../src/Exception/Exception.php), so you can catch
-them all at once, or catch the subclasses separately:
+Every exception the SDK throws extends [`Polkurier\Webservice\Exception\Exception`](../src/Exception/Exception.php), so they can all be
+caught at once, or the subclasses caught separately:
 
 ```php
 use Polkurier\Webservice\Exception\AuthorizationException;
@@ -155,8 +155,8 @@ POLKURIER_API_LOGIN=12345 POLKURIER_API_TOKEN=… php examples/available_carrier
 
 Set `POLKURIER_API_URL` to use an endpoint other than production, or `POLKURIER_API_SANDBOX=1` to
 use the sandbox. Scripts that write anything
-(placing an order, deleting an address, requesting a payout) do nothing until you add `--confirm`,
-so you can run all of them to see what each method returns. Scripts that need an identifier take it
+(placing an order, deleting an address, requesting a payout) do nothing without `--confirm`, so
+all of them can be run to see what each method returns. Scripts that need an identifier take it
 as the first argument:
 
 ```bash

@@ -29,6 +29,10 @@ use Symfony\Component\Serializer\SerializerInterface;
  * reported as drift by {@see LenientObjectDenormalizer}. No response class declares a map-valued
  * field.
  *
+ * The entries are written under the keys the payload does not already hold: the enclosing
+ * object's own keys win, and so do the entries of an inlined field moved up before this one. A
+ * losing entry is dropped without a word, see {@see InlineFields}.
+ *
  * It wraps {@see OmitEmptyNormalizer}, so a field dropped for being empty is dropped before its
  * entries would be moved up.
  *

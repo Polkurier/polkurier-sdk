@@ -8,6 +8,7 @@ declare(strict_types=1);
 namespace Polkurier\Webservice\Dto\Response\MoneyBox;
 
 use Polkurier\Webservice\Dto\Response\PagedListMessage;
+use Polkurier\Webservice\Serializer\Attribute\PagingField;
 use Symfony\Component\Serializer\Attribute as Serializer;
 
 /**
@@ -37,6 +38,7 @@ final readonly class MoneyBoxPayoutListMessage extends PagedListMessage
         /**
          * @var int 0 when the API sends none
          */
+        #[PagingField]
         #[Serializer\SerializedName(self::FIELD_TOTAL_PAGES)]
         public int $totalPages = 0,
 

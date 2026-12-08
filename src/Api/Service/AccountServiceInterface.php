@@ -28,6 +28,7 @@ use Polkurier\Webservice\Exception\AuthorizationException;
 use Polkurier\Webservice\Exception\ConnectionException;
 use Polkurier\Webservice\Exception\InvalidArgumentException;
 use Polkurier\Webservice\Exception\MalformedResponseException;
+use Polkurier\Webservice\Exception\TransientException;
 use Polkurier\Webservice\Exception\ValidationException;
 use Polkurier\Webservice\Exception\WebserviceException;
 
@@ -60,8 +61,8 @@ interface AccountServiceInterface
      * see {@see \Polkurier\Webservice\Api\Service\AccountVerificationServiceInterface}. `pin_locks`
      * says which operations take the security PIN instead of a two-factor code.
      *
-     * Balances are in PLN. The money box has 3 of them: the total held, the part you can withdraw
-     * now, and the part already committed to a payout.
+     * Balances are in PLN. The money box has 3 of them: the total held, the part available to
+     * withdraw now, and the part already committed to a payout.
      *
      * `is_new_regulations` is true while revised terms of service wait to be accepted and their notice
      * hasn't been marked as shown. Reading it doesn't change it: show the notice, then call
@@ -135,6 +136,7 @@ interface AccountServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -143,7 +145,7 @@ interface AccountServiceInterface
     /**
      * Changes the account's order-form defaults.
      *
-     * Only the fields you send are changed. A sender address id that names none of the account's
+     * Only the fields sent are changed. A sender address id that names none of the account's
      * senders is ignored. `default_sender_point` takes InPost locker, Pocztex point, DPD point and
      * UPS Access Point codes; the InPost codes share one point, as do the Pocztex and the UPS ones.
      * Other codes are ignored.
@@ -181,6 +183,7 @@ interface AccountServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -223,6 +226,7 @@ interface AccountServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -284,6 +288,7 @@ interface AccountServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -299,8 +304,8 @@ interface AccountServiceInterface
      *
      * The legal form is required on the billing address. Send it only for that one.
      *
-     * Instead of filling in the correspondence or contact address, you can mark it as the same as
-     * the billing one.
+     * The correspondence or contact address can be marked as the same as the billing one instead of
+     * being filled in.
      *
      * Endpoint: `save_payer_address`
      *
@@ -320,8 +325,8 @@ interface AccountServiceInterface
      *         "city": "Poznań",
      *         "country": "PL",
      *         "nip_prefix": "PL",
-     *         "nip": "7791234567",
-     *         "regon": "630000000"
+     *         "nip": "7791234501",
+     *         "regon": "630000009"
      *     }
      * }
      * ```
@@ -338,6 +343,12 @@ interface AccountServiceInterface
      * ```
      * The invoice lock. An invoiced account gets this whatever it sends.
      * ```json
+     * {"status": "error", "status_code": 24, "error_code": "PARAMETER_INVALID",
+     *  "response": "Błędna wartość parametru [type]. Musi zawierać się w zbiorze [COMPANY, PERSON]"}
+     * ```
+     * A billing address carrying no legal form, which reaches the API only with
+     * `validatePayloads: false`.
+     * ```json
      * {"status": "error", "status_code": 26, "error_code": "VALIDATION_ERROR",
      *  "response": "…", "validation_errors": {"nip": ["…"], "post_code": ["…"]}}
      * ```
@@ -349,6 +360,7 @@ interface AccountServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -400,6 +412,7 @@ interface AccountServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -441,6 +454,7 @@ interface AccountServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -500,6 +514,7 @@ interface AccountServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -508,8 +523,8 @@ interface AccountServiceInterface
     /**
      * Fetches the terms of service or the privacy policy.
      *
-     * The only method here that needs no credentials, so you can show the terms during registration,
-     * before an account exists. The SDK sends no credentials for this call.
+     * The only method here that needs no credentials, so the terms can be shown during
+     * registration, before an account exists. The SDK sends no credentials for this call.
      *
      * The content is an HTML fragment in Polish, ready to embed in a page.
      *
@@ -550,6 +565,7 @@ interface AccountServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -591,6 +607,7 @@ interface AccountServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -678,6 +695,7 @@ interface AccountServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -686,10 +704,10 @@ interface AccountServiceInterface
     /**
      * Adds a phone number, optionally making it the account's default.
      *
-     * The SDK checks before sending that the number has at least 9 digits. A malformed number is
-     * rejected with an error on the `number` field.
+     * The SDK checks before sending that the number holds at least 9 digits, what a Polish
+     * mobile has. A number the API rejects comes back with an error on the `number` field.
      *
-     * Adding a number needs no confirmation, but making it the default does. You need a verified
+     * Adding a number needs no confirmation, but making it the default does: it takes a verified
      * two-factor token registered under CHANGE_DEFAULT_PHONE_NUMBER, because future two-factor codes
      * go to the default number. The default must be a Polish mobile number.
      *
@@ -745,6 +763,7 @@ interface AccountServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -797,6 +816,7 @@ interface AccountServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */

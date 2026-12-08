@@ -80,7 +80,7 @@ use Psr\Log\NullLogger;
  * and one service per API area. Pass any of them to the constructor to replace it. Services are
  * created on first use and then reused.
  *
- * No I/O happens until you call a service method.
+ * No I/O happens until a service method is called.
  *
  * @api
  */
@@ -155,7 +155,7 @@ final class PolkurierWebservice
      * @param ConfigProviderInterface|null $configProvider overrides $config entirely when given
      * @param ClientFactoryInterface|null $clientFactory
      * @param ValidatorInterface|null $validator checks payloads before they are sent. Defaults to
-     *        the SDK's own rules. Pass your own to add or replace rules. Validation can also be
+     *        the SDK's own rules. Pass another to add or replace rules. Validation can also be
      *        turned off in the configuration
      * @param array<class-string, object> $services ready-made services, keyed by the class they
      *        replace. Services not given here are built on first use
@@ -281,7 +281,6 @@ final class PolkurierWebservice
     {
         return $this->service(UtilsService::class);
     }
-
 
     /**
      * Identity verification, where the account requires it before shipping.

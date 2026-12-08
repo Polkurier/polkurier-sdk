@@ -159,7 +159,7 @@ final class ResponseQuirksTest extends TestCase
     }
 
     /**
-     * An order of your own, subclassing the SDK's, reads the names as the SDK's order does.
+     * A separate order, subclassing the SDK's, reads the names as the SDK's order does.
      *
      * @return void
      */

@@ -15,9 +15,6 @@ use Symfony\Component\Serializer\Attribute as Serializer;
 /**
  * The page size and page index of a paged list request.
  *
- * An endpoint with a page size limit declares it on its message with
- * {@see \Polkurier\Webservice\Validator\Rule\PageSizeAtMost}.
- *
  * @api
  */
 abstract readonly class PagedMessage implements MessageInterface

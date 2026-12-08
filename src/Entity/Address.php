@@ -7,19 +7,18 @@ declare(strict_types=1);
 
 namespace Polkurier\Webservice\Entity;
 
-use Polkurier\Webservice\Api\MessageInterface;
 use Polkurier\Webservice\Api\ParsedResponseInterface;
 use Polkurier\Webservice\Dto\Response\CourierPoint;
 use Polkurier\Webservice\Enum\Address\AddressTypeEnum;
-use Polkurier\Webservice\Http\Response\KeepsRawResponseTrait;
 use Polkurier\Webservice\Log\Attribute\PersonalData;
 use Polkurier\Webservice\Serializer\Attribute\OmitWhenEmpty;
 use Polkurier\Webservice\Serializer\Attribute\ResponseOnly;
+use Polkurier\Webservice\Serializer\KeepsRawResponseTrait;
 use Polkurier\Webservice\Validator\Rule as Validate;
 use Symfony\Component\Serializer\Attribute as Serializer;
 
 /**
- * An address book entry, as you save it and as the API reports it.
+ * An address book entry, as saved and as the API reports it.
  *
  * Pass an id to update that entry, or leave it out to create a new one. The name is the label the
  * entry is listed under and is always required. Each entry has one role, so a place used as both
@@ -29,7 +28,7 @@ use Symfony\Component\Serializer\Attribute as Serializer;
  * stores the three as one line and splits them again on the way back, cutting at the first digit.
  * A street whose name contains a digit comes back cut at that digit, and a third part such as
  * `10/2/3` loses its tail, so an entry read back is not always the entry that was saved: compare
- * {@see self::getStreet()} against what you sent before relying on the parts.
+ * {@see self::getStreet()} against what was sent before relying on the parts.
  *
  * The street, house number and flat number together must be at least 2 words. A sender is always
  * checked; a recipient is checked unless its point is an InPost, Orlen or DPD pickup point. The
@@ -51,35 +50,24 @@ use Symfony\Component\Serializer\Attribute as Serializer;
     equals: AddressTypeEnum::Sender,
     reason: 'is required for a sender entry',
 )]
-class Address implements MessageInterface, ParsedResponseInterface
+class Address extends AbstractAddress implements ParsedResponseInterface
 {
     use KeepsRawResponseTrait;
 
     /**+@#
-     * JSON parameter keys
+     * JSON parameter keys, beside the ones {@see AbstractAddress} declares
      */
     public const string FIELD_ID = 'id';
     public const string FIELD_NAME = 'name';
     public const string FIELD_TYPE = 'type';
-    public const string FIELD_PERSON = 'person';
-    public const string FIELD_COMPANY = 'company';
-    public const string FIELD_STREET = 'street';
-    public const string FIELD_HOUSE_NUMBER = 'housenumber';
-    public const string FIELD_FLAT_NUMBER = 'flatnumber';
-    public const string FIELD_POSTCODE = 'postcode';
-    public const string FIELD_CITY = 'city';
-    public const string FIELD_PROVINCE = 'province';
-    public const string FIELD_COUNTRY = 'country';
-    public const string FIELD_EMAIL = 'email';
-    public const string FIELD_PHONE = 'phone';
-    public const string FIELD_POINT_ID = 'point_id';
     public const string FIELD_DEFAULT = 'default';
     public const string FIELD_COVER_ADDRESS = 'is_cover_address';
     public const string FIELD_SHARED = 'shared';
-    public const string FIELD_POINT = 'point';
     /**-@#*/
 
-    public const string DEFAULT_COUNTRY = 'PL';
+    /**
+     * The role an entry is saved under when it names none.
+     */
     public const AddressTypeEnum DEFAULT_TYPE = AddressTypeEnum::Sender;
 
     /**
@@ -191,7 +179,7 @@ class Address implements MessageInterface, ParsedResponseInterface
         private ?CourierPoint $point = null,
 
         #[Serializer\Ignore]
-        private ?string $rawResponse = null,
+        private readonly ?string $rawResponse = null,
     ) {}
 
     /**

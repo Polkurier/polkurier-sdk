@@ -16,9 +16,9 @@ use Polkurier\Webservice\Exception\InvalidArgumentException;
 /**
  * Assembles a coupon check.
  *
- * With only the code, the check tells you whether the coupon is valid. If you also set the carrier,
- * the shipment type and the parcels, it also checks whether the coupon applies to that order. Set
- * all 3 of them or none.
+ * With only the code, the check says whether the coupon is valid. Set with the carrier, the
+ * shipment type and the parcels, it also checks whether the coupon applies to that order. Set all
+ * 3 of them or none.
  *
  * @api
  */

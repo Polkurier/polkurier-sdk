@@ -20,8 +20,8 @@ use Polkurier\Webservice\Exception\InvalidArgumentException;
 /**
  * Assembles an order, for pricing or for placing.
  *
- * This is the largest payload in the SDK. The builder lets you set the parcels, addresses and
- * extras separately as you collect them.
+ * This is the largest payload in the SDK. The builder takes the parcels, addresses and extras
+ * separately, as they are collected.
  *
  * @api
  */
@@ -148,8 +148,8 @@ class OrderBuilder extends AbstractBuilder
     }
 
     /**
-     * UUID of your application. Set it together with externalOrderId() to link the order to your
-     * own record.
+     * UUID of the calling application. Set it together with {@see self::setExternalOrderId()} to
+     * link the order to the caller's own record.
      *
      * @param string|null $externalApplicationId
      *
@@ -161,7 +161,7 @@ class OrderBuilder extends AbstractBuilder
     }
 
     /**
-     * Your own id for the order. Needs externalApplicationId().
+     * The caller's own id for the order. Needs {@see self::setExternalApplicationId()}.
      *
      * @param string|null $externalOrderId
      *
@@ -173,7 +173,7 @@ class OrderBuilder extends AbstractBuilder
     }
 
     /**
-     * Your own order number, e.g. the one the customer sees.
+     * The caller's own order number, e.g. the one the customer sees.
      *
      * @param string|null $externalOrderNumber
      *

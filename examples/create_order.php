@@ -9,7 +9,7 @@
  * The two methods share one payload, but a payload that gets a quote can still be rejected when
  * placed, so this example does both in turn.
  *
- * Nothing is placed unless you pass --confirm, so the script is safe to run as-is.
+ * Nothing is placed without --confirm, so the script is safe to run as-is.
  */
 declare(strict_types=1);
 
@@ -64,7 +64,7 @@ $order = new Order(
     courierService: [AdditionalServiceEnum::SmsOnDispatch],
     // Required to place the order. Cut to fit {@see Order::DESCRIPTION_MAX_LENGTH} bytes.
     description: 'Books',
-    // Your own ids for the order, to find it again with get_orders, e.g. after a timeout.
+    // The caller's own ids for the order, to find it again with get_orders, e.g. after a timeout.
     externalApplicationId: '6f1c2b9e-0d4a-4c3e-9b8f-1a2b3c4d5e6f',
     externalOrderId: 'EXAMPLE-' . \date('YmdHis'),
 );

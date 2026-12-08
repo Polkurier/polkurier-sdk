@@ -13,12 +13,16 @@ use PHPUnit\Framework\TestCase;
 use Polkurier\Webservice\Test\Support\SourceClasses;
 
 /**
- * What the SDK promises is marked, and only what it promises.
+ * What the SDK promises is marked, and the mark is what promises it.
  *
  * A release may change anything that is not part of the public contract, so the line between the
- * two decides what a version number means. `@api` on the type is where that line is written down,
- * and this walks it in both directions: every type under the contract's namespaces carries the
- * tag, and no type outside them does.
+ * two decides what a version number means. `@api` on the type is that line: a type carries it and
+ * is promised, or it does not and is free to change. Publishing a type is one edit, in the type,
+ * where the reader and the IDE see it.
+ *
+ * A namespace whose every type is contract still says so on each type, which is what
+ * PUBLIC_NAMESPACES checks: a file put there and left untagged fails here, rather than staying
+ * out of the contract unnoticed.
  *
  * @see docs/architecture.md
  */
@@ -26,7 +30,8 @@ use Polkurier\Webservice\Test\Support\SourceClasses;
 final class PublicContractTest extends TestCase
 {
     /**
-     * Namespaces whose every type is part of the contract, relative to the SDK's root namespace.
+     * Namespaces that hold contract types only, so every type there carries the tag. Relative
+     * to the SDK's root namespace.
      *
      * @var list<string>
      */
@@ -42,44 +47,19 @@ final class PublicContractTest extends TestCase
     ];
 
     /**
-     * Contract types that sit outside those namespaces: the facade, its configuration, and the
-     * types a public method hands out or takes.
-     *
-     * @var list<string>
-     */
-    private const array PUBLIC_CLASSES = [
-        'Config',
-        'ConfigProvider',
-        'PolkurierWebservice',
-        'Serializer\\ReadResponse',
-        'Serializer\\ResponseDrift',
-        'Serializer\\SerializerConfig',
-        'Validator\\AttributeValidator',
-        'Validator\\DefaultValidatorRegistryFactory',
-        'Validator\\NullValidator',
-        'Validator\\RuleFailure',
-        'Validator\\ValidatorRegistry',
-        'Validator\\Violation',
-    ];
-
-    /**
      * Where the shape of the contract is written down.
      */
     private const string SURFACE = __DIR__ . '/../Support/contract-surface.txt';
 
     /**
-     * @return array<string, array{class-string, bool}> the type, and whether it is contract
+     * @return array<string, array{class-string, bool, string}> the type, whether it declares
+     *         itself contract, and its name without the SDK's root namespace
      */
     public static function sourceTypes(): array
     {
         $types = [];
         foreach (SourceClasses::under() as $name => $class) {
-            $namespace = \explode('\\', $name)[0];
-            $types[$name] = [
-                $class,
-                \in_array($namespace, self::PUBLIC_NAMESPACES, true)
-                    || \in_array($name, self::PUBLIC_CLASSES, true),
-            ];
+            $types[$name] = [$class, self::declaresItselfContract($class), $name];
         }
         self::assertNotEmpty($types);
 
@@ -87,31 +67,55 @@ final class PublicContractTest extends TestCase
     }
 
     /**
+     * Whether the type says it is part of the contract.
+     *
      * The tag is read the way a reader and an IDE read it: from the type's own docblock, the one
      * PHP reports, not whatever block happens to sit above it in the file.
      *
      * @param class-string $class
+     *
+     * @return bool false for a name nothing declares, which is reported as its own failure
+     */
+    private static function declaresItselfContract(string $class): bool
+    {
+        if (
+            !\class_exists($class) && !\interface_exists($class)
+            && !\trait_exists($class) && !\enum_exists($class)
+        ) {
+            return false;
+        }
+
+        $docBlock = (new \ReflectionClass($class))->getDocComment();
+
+        return \is_string($docBlock) && \preg_match('~^\s*\* @api\s*$~m', $docBlock) === 1;
+    }
+
+    /**
+     * A file is put under one of those namespaces to be published, so it has to carry the tag.
+     * The other direction is not checked and has nothing to check against: a type is contract
+     * because it carries the tag, there and everywhere else, and for no other reason.
+     *
+     * @param class-string $class
      * @param bool $public
+     * @param string $name
      *
      * @return void
      */
     #[DataProvider('sourceTypes')]
-    public function testTheContractIsMarkedAndNothingElseIs(string $class, bool $public): void
+    public function testEveryTypeInAContractNamespaceIsMarked(string $class, bool $public, string $name): void
     {
         self::assertTrue(
             \class_exists($class) || \interface_exists($class) || \trait_exists($class) || \enum_exists($class),
             $class . ' does not match the file it is declared in',
         );
 
-        $docBlock = (new \ReflectionClass($class))->getDocComment();
-        $tagged = \is_string($docBlock) && \preg_match('~^\s*\* @api\s*$~m', $docBlock) === 1;
+        if (!\in_array(\explode('\\', $name)[0], self::PUBLIC_NAMESPACES, true)) {
+            return;
+        }
 
-        self::assertSame(
+        self::assertTrue(
             $public,
-            $tagged,
-            $public
-                ? $class . ' is part of the public contract and its docblock has no @api tag'
-                : $class . ' is not part of the public contract but is tagged @api',
+            $class . ' is in a namespace that holds contract types only and carries no @api tag',
         );
     }
 
@@ -119,7 +123,7 @@ final class PublicContractTest extends TestCase
      * A named argument is how an integrator calls a constructor with many optional parameters,
      * and some frameworks pass every argument by name, so a renamed parameter breaks callers at
      * runtime and no static analysis sees it. A method that disappears, a narrowed parameter
-     * type, a dropped default, a changed return type, a changed constant and a class that stops
+     * type, a dropped default, a changed return type, a renamed constant and a class that stops
      * implementing an interface break them just as quietly. Everything a caller can write against
      * is therefore recorded, and a change to any of it has to be made here as well.
      *
@@ -160,6 +164,9 @@ final class PublicContractTest extends TestCase
     /**
      * Every line one type contributes: what it is, then its constants, properties and methods.
      *
+     * A subclass sees the `protected` members too, so those are promised as well. A `final` class
+     * has none to promise: `protected` there is `private` spelled longer, and recording it says so.
+     *
      * @param \ReflectionClass<object> $reflection
      *
      * @return list<string>
@@ -168,8 +175,11 @@ final class PublicContractTest extends TestCase
     {
         $name = $reflection->getName();
         $lines = [\sprintf('%s: %s', $name, self::kindOf($reflection))];
+        $visibleConstants = \ReflectionClassConstant::IS_PUBLIC | \ReflectionClassConstant::IS_PROTECTED;
+        $visibleProperties = \ReflectionProperty::IS_PUBLIC | \ReflectionProperty::IS_PROTECTED;
+        $visibleMethods = \ReflectionMethod::IS_PUBLIC | \ReflectionMethod::IS_PROTECTED;
 
-        foreach ($reflection->getReflectionConstants(\ReflectionClassConstant::IS_PUBLIC) as $constant) {
+        foreach ($reflection->getReflectionConstants($visibleConstants) as $constant) {
             if ($constant->getDeclaringClass()->getName() !== $name) {
                 continue;
             }
@@ -179,25 +189,32 @@ final class PublicContractTest extends TestCase
             $rendered = $value instanceof \UnitEnum && $value::class === $name
                 ? self::render($value instanceof \BackedEnum ? $value->value : $value->name)
                 : self::render($value);
-            $lines[] = \sprintf('%s::%s = %s', $name, $constant->getName(), $rendered);
+            $lines[] = \sprintf(
+                '%s::%s%s = %s',
+                $name,
+                $constant->isProtected() ? 'protected ' : '',
+                $constant->getName(),
+                $rendered,
+            );
         }
 
-        foreach ($reflection->getProperties(\ReflectionProperty::IS_PUBLIC) as $property) {
+        foreach ($reflection->getProperties($visibleProperties) as $property) {
             if ($property->getDeclaringClass()->getName() !== $name
                 || ($reflection->isEnum() && \in_array($property->getName(), ['name', 'value'], true))
             ) {
                 continue;
             }
             $lines[] = \sprintf(
-                '%s::$%s: %s%s',
+                '%s::$%s: %s%s%s',
                 $name,
                 $property->getName(),
+                $property->isProtected() ? 'protected ' : '',
                 $property->isReadOnly() ? 'readonly ' : '',
                 self::typeOf($property->getType(), $reflection),
             );
         }
 
-        foreach ($reflection->getMethods(\ReflectionMethod::IS_PUBLIC) as $method) {
+        foreach ($reflection->getMethods($visibleMethods) as $method) {
             if ($method->getDeclaringClass()->getName() !== $name
                 || ($reflection->isEnum() && \in_array($method->getName(), ['cases', 'from', 'tryFrom'], true))
             ) {
@@ -208,8 +225,9 @@ final class PublicContractTest extends TestCase
                 $method->getParameters(),
             );
             $lines[] = \sprintf(
-                '%s::%s%s(%s)%s',
+                '%s::%s%s%s(%s)%s',
                 $name,
+                $method->isProtected() ? 'protected ' : '',
                 $method->isStatic() ? 'static ' : '',
                 $method->getName(),
                 \implode(', ', $parameters),
@@ -242,6 +260,7 @@ final class PublicContractTest extends TestCase
         $words[] = match (true) {
             $reflection->isInterface() => 'interface',
             $reflection->isEnum() => 'enum',
+            $reflection->isTrait() => 'trait',
             default => 'class',
         };
 

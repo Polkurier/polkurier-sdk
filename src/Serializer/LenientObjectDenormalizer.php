@@ -45,6 +45,11 @@ class LenientObjectDenormalizer implements NormalizerInterface, DenormalizerInte
     /**
      * The declared fields of each class read so far.
      *
+     * Held per instance, not per process: a field's wire name and ignored flag come from this
+     * denormalizer's own metadata factory and its item type from its own extractor, so a class
+     * name alone does not say which answer an entry holds. There is one denormalizer per
+     * serializer, and a serializer is meant to be shared, see {@see SerializerProvider}.
+     *
      * @var array<class-string, list<array{
      *     name: string,
      *     wire: string,
@@ -56,7 +61,7 @@ class LenientObjectDenormalizer implements NormalizerInterface, DenormalizerInte
      *     items: array{types: list<string>, nullable: bool, items: mixed}|null,
      * }>>
      */
-    protected static array $fields = [];
+    protected array $fields = [];
 
     /**
      * @param NormalizerInterface&DenormalizerInterface $inner
@@ -491,8 +496,8 @@ class LenientObjectDenormalizer implements NormalizerInterface, DenormalizerInte
      */
     protected function readFields(string $class): array
     {
-        if (isset(static::$fields[$class])) {
-            return static::$fields[$class];
+        if (isset($this->fields[$class])) {
+            return $this->fields[$class];
         }
 
         $mapping = $this->metadata->getMetadataFor($class)->getAttributesMetadata();
@@ -524,7 +529,7 @@ class LenientObjectDenormalizer implements NormalizerInterface, DenormalizerInte
             ];
         }
 
-        return static::$fields[$class] = $fields;
+        return $this->fields[$class] = $fields;
     }
 
     /**

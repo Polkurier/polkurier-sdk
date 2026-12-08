@@ -19,7 +19,7 @@ release of the SDK.
 Responses that differ from the SDK
 ----------------------------------
 
-A response the API changed after your SDK version was released still reads, so an application
+A response the API changed after the SDK version was released still reads, so an application
 that hasn't updated the SDK keeps working. The exception is a field typed as an object or an enum
 that the response drops or sends as something else: there is no empty value to put there, so the
 read fails with the difference recorded.
@@ -53,8 +53,8 @@ read this way.
 
 This needs a [`ResponseDriftCollector`](../src/Serializer/ResponseDriftCollector.php) in the denormalization context, under
 [`ResponseDriftCollector::CONTEXT_KEY`](../src/Serializer/ResponseDriftCollector.php). [`SerializerInterface::readResponse()`](../src/Api/SerializerInterface.php) puts one there.
-Without one, as when you read a stored payload with [`SerializerInterface::decode()`](../src/Api/SerializerInterface.php) or call
-Symfony's serializer yourself, Symfony's own rules apply: a value of another type, or a missing
+Without one, as when a stored payload is read with [`SerializerInterface::decode()`](../src/Api/SerializerInterface.php) or Symfony's
+serializer is called directly, Symfony's own rules apply: a value of another type, or a missing
 field that can't be null, fails, and an unknown field or a missing field that can be null is
 ignored unless `strictResponses` is on.
 
@@ -160,7 +160,7 @@ denormalizer converts the int to a float **only when it knows the data came from
 
 ### Why objects are built through their constructors
 
-A response is built in full, so you never get an object whose getters throw. A field the response
+A response is built in full, so no object with throwing getters is returned. A field the response
 lacks is filled as [Responses that differ from the SDK](#responses-that-differ-from-the-sdk) describes, or with `strictResponses` on,
 reading fails straight away and names it.
 
@@ -229,11 +229,11 @@ whatever its value:
 private ?float $priceGross = null,
 ```
 
-### Fields a subclass of yours adds
+### Fields a subclass adds
 
 [`SentFieldsNormalizer`](../src/Serializer/SentFieldsNormalizer.php) sends what the SDK declares, plus what a subclass declares with
-`#[SerializedName]`. A property of your own without it — a primary key, an ORM column, a value you
-cache on the object — stays on your side:
+`#[SerializedName]`. A property without it — a primary key, an ORM column, a cached value on the
+object — is not sent:
 
 ```php
 use Polkurier\Webservice\Entity\Order;
@@ -259,7 +259,7 @@ filter. A record it holds is filtered like any other object on its way through; 
 are not, since their keys aren't known in advance.
 
 The API rejects or misreads a key it doesn't know, and it prints and charges for a cover address
-as soon as any value in that block is non-empty. A class of your own that inherits nothing from
+as soon as any value in that block is non-empty. A separate class that inherits nothing from
 the SDK is written whole, so this never touches a payload the SDK doesn't own.
 
 ### Fields written at the enclosing level
@@ -267,10 +267,18 @@ the SDK is written whole, so this never touches a payload the SDK doesn't own.
 [`#[InlineFields]`](../src/Serializer/Attribute/InlineFields.php) writes a field's own entries into the object that holds it, instead of under its
 key. [`CreateOrderMessage`](../src/Dto/Request/Order/CreateOrderMessage.php) uses it for the [`Order`](../src/Entity/Order.php) it carries, so the order's fields and the
 request-only `coupon_code` land side by side in `data`. The same attribute carries a map whose
-keys aren't known in advance, such as the answers to a contact form. An inlined entry never
-replaces a key the enclosing object already writes.
+keys aren't known in advance, such as the answers to a contact form.
 [`SerializerInterface::decode()`](../src/Api/SerializerInterface.php) puts both back: a record takes the keys it writes, however many
 levels of inlining they came from, and a map takes the rest.
+
+An inlined entry never replaces a key already in the payload: not one the enclosing object writes
+itself, and not one an earlier inlined field wrote. The entry is dropped, and nothing reports it —
+no exception, no log line, and drift covers reading rather than writing. For a field holding a
+record this is settled by the two classes and is visible in the SDK's own tests; no SDK message
+has such a clash. It is live only where the keys come from data:
+[`SaveContactFormMessage`](../src/Dto/Request/Contact/SaveContactFormMessage.php) writes `category`, `form_id` and `nonce` itself, so a form definition
+naming a field one of those three would have that answer left out of the request. Read the
+definition's field names before filling `fields` when certainty is needed.
 
 ### Dates on the way out
 
@@ -328,7 +336,7 @@ Configuring the serializer
 [`Api\SerializerConfigInterface`](../src/Api/SerializerConfigInterface.php) is the whole of what an application sets: metadata caching,
 JSON flags, the timezone and whether a response that differs from the SDK is an error.
 [`SerializerConfig`](../src/Serializer/SerializerConfig.php) implements it, taking the four as constructor arguments; implement the
-interface to read them from wherever your application keeps them. [`PolkurierWebservice`](../src/PolkurierWebservice.php),
+interface to read them from wherever the application keeps them. [`PolkurierWebservice`](../src/PolkurierWebservice.php),
 [`OrderReader`](../src/Webhook/OrderReader.php) and [`SerializerProvider`](../src/Serializer/SerializerProvider.php) all take the interface. See
 [Configuration](configuration.md#serializerconfig).
 
@@ -344,7 +352,7 @@ A field the API has and the SDK does not goes out by declaring it with `#[Serial
 subclass of an open record ([Messages: extending a message](messages.md#extending-a-message)), and
 comes back in the body itself ([Messages: the raw response](messages.md#the-raw-response)).
 
-### Using the serializer yourself
+### Using the serializer directly
 
 [`SerializerInterface::encode()`](../src/Api/SerializerInterface.php) writes a message the way the client would send it, so a payload
 can be recorded before the call that sends it:
@@ -399,7 +407,7 @@ Debugging a mapping problem
 
 ```php
 // Log the full exchange for one method. Secrets, personal data and files are left out of the log
-// unless you allow them, see Configuration: logging.
+// unless allowed, see Configuration: logging.
 new Config(/* … */, methodsToLog: [ApiMethodEnum::CreateOrder]);
 ```
 

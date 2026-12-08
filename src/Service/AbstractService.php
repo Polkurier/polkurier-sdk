@@ -22,9 +22,9 @@ use Polkurier\Webservice\Exception\AuthorizationException;
 use Polkurier\Webservice\Exception\ConnectionException;
 use Polkurier\Webservice\Exception\InvalidArgumentException;
 use Polkurier\Webservice\Exception\MalformedResponseException;
+use Polkurier\Webservice\Exception\TransientException;
 use Polkurier\Webservice\Exception\ValidationException;
 use Polkurier\Webservice\Exception\WebserviceException;
-use Polkurier\Webservice\Http\Request\RequestFactory;
 use Polkurier\Webservice\Http\Request\RequestFactoryInterface;
 use Polkurier\Webservice\Http\Request\RequestMessage;
 use Polkurier\Webservice\Http\Response\LastResponseHolder;
@@ -70,6 +70,8 @@ abstract class AbstractService
      *        services to see the last call made through any of them
      * @param LogSanitizer $logSanitizer prepares bodies for the log: takes files out and hides
      *        secrets and personal data, as the configuration says
+     *
+     * @todo 3.0.0 $validator becomes required, see docs/changelog/planned.md
      */
     public function __construct(
         /**
@@ -143,6 +145,7 @@ abstract class AbstractService
      * @throws AuthorizationException
      * @throws ConnectionException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException when the payload is rejected before anything is sent
      * @throws WebserviceException
      * @throws InvalidArgumentException
@@ -161,7 +164,7 @@ abstract class AbstractService
             }
             // The credentials are a message with rules of its own, and they are what every
             // authenticated call sends, so blank ones are caught here rather than by the API.
-            $credentials = RequestFactory::resolveAuthorization($authorization, $this->getConfig());
+            $credentials = $this->requestFactory->resolveAuthorization($authorization);
             if ($credentials !== null) {
                 $this->validator->validate($credentials);
             }
@@ -218,6 +221,7 @@ abstract class AbstractService
      * @throws AuthorizationException
      * @throws ConnectionException
      * @throws MalformedResponseException when the API returns something else
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      * @throws InvalidArgumentException
@@ -259,6 +263,7 @@ abstract class AbstractService
      * @throws AuthorizationException
      * @throws ConnectionException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      * @throws InvalidArgumentException
@@ -298,6 +303,7 @@ abstract class AbstractService
      * @throws AuthorizationException
      * @throws ConnectionException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      * @throws InvalidArgumentException
@@ -354,6 +360,7 @@ abstract class AbstractService
      * @throws AuthorizationException
      * @throws ConnectionException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      * @throws InvalidArgumentException
@@ -408,6 +415,7 @@ abstract class AbstractService
      * @throws AuthorizationException
      * @throws ConnectionException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      * @throws InvalidArgumentException
@@ -447,6 +455,7 @@ abstract class AbstractService
      * @throws AuthorizationException
      * @throws ConnectionException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      * @throws InvalidArgumentException
@@ -508,10 +517,18 @@ abstract class AbstractService
         $isAuthorizationError =
             ($statusCode !== null && AuthorizationException::isAuthorizationErrorStatus($statusCode))
             || ($errorCode !== null && AuthorizationException::isAuthorizationErrorCode($errorCode));
+        $isTransient =
+            ($statusCode !== null && TransientException::isTransientStatus($statusCode))
+            || ($errorCode !== null && TransientException::isTransientCode($errorCode));
 
-        return $isAuthorizationError
-            ? new AuthorizationException($errorMessage, $request, $response)
-            : new WebserviceException($errorMessage, $request, $response);
+        // An envelope whose two codes disagree, a transient status with a code that rejects the
+        // credentials, is reported as the authorization failure: retrying those would not get
+        // past it however long the caller waits.
+        return match (true) {
+            $isAuthorizationError => new AuthorizationException($errorMessage, $request, $response),
+            $isTransient => new TransientException($errorMessage, $request, $response),
+            default => new WebserviceException($errorMessage, $request, $response),
+        };
     }
 
     /**

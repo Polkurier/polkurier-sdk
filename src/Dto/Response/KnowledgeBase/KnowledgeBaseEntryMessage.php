@@ -14,8 +14,8 @@ use Symfony\Component\Serializer\Attribute as Serializer;
 /**
  * One node of the knowledge base tree: a category or an article.
  *
- * The index is a flat list of these. The hierarchy comes from the parent id, not from nesting, so to
- * build a tree you group the entries by it yourself. A null parent marks a top-level entry.
+ * The index is a flat list of these. The hierarchy comes from the parent id, not from nesting, so a
+ * tree is built by grouping the entries on it. A null parent marks a top-level entry.
  *
  * The id is an opaque key that parent ids refer to. An article's slug is what
  * {@see \Polkurier\Webservice\Api\Service\KnowledgeBaseServiceInterface::getArticle()} takes.

@@ -30,6 +30,7 @@ use Polkurier\Webservice\Exception\AuthorizationException;
 use Polkurier\Webservice\Exception\ConnectionException;
 use Polkurier\Webservice\Exception\InvalidArgumentException;
 use Polkurier\Webservice\Exception\MalformedResponseException;
+use Polkurier\Webservice\Exception\TransientException;
 use Polkurier\Webservice\Exception\ValidationException;
 use Polkurier\Webservice\Exception\WebserviceException;
 
@@ -57,6 +58,10 @@ interface OrdersServiceInterface
      * Takes the same payload as createOrder(). A priced payload can still be rejected by
      * createOrder(): pricing doesn't check the carrier code, the addresses, cash on delivery or the
      * pickup.
+     *
+     * In 3.0.0 the order and the carrier code are replaced by one
+     * {@see \Polkurier\Webservice\Dto\Request\Order\OrderValuationMessage}, matching every other
+     * call, and the carrier becomes a nullable field on it.
      *
      * Endpoint: `order_valuation_v2`
      *
@@ -141,8 +146,12 @@ interface OrdersServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
+     *
+     * @todo 3.0.0 new signature: orderValuation(OrderValuationMessage $orderValuationMessage): array,
+     *       see docs/changelog/planned.md
      */
     public function orderValuation(CreateOrderMessage $createOrderMessage, ?string $courier = null): array;
 
@@ -263,7 +272,7 @@ interface OrdersServiceInterface
      * {"status": "error", "status_code": 10, "error_code": "NO_INPUT_OBJECT",
      *  "response": "Brak parametru: [pickupdate]"}
      * ```
-     * The carrier needs a collection date and none was given. `available_carriers` tells you which
+     * The carrier needs a collection date and none was given. `available_carriers` says which
      * carriers need one.
      * ```json
      * {"status": "error", "status_code": 23, "error_code": "ADDITIONAL_SERVICE_UNAVAILABLE",
@@ -291,6 +300,7 @@ interface OrdersServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -305,7 +315,7 @@ interface OrdersServiceInterface
      *
      * Orders come newest first. Filters combine with AND. The date range applies to the order's
      * creation date and includes both days. The free-text search matches order numbers, waybills,
-     * your external order ids and the recipient's name, company, address, phone, email and point.
+     * external order ids and the recipient's name, company, address, phone, email and point.
      *
      * Each address has `streetname`, `housenumber` and `flatnumber` split from `street`. They're
      * empty when the street can't be split, so rely on `street`. A cover address, when the order has
@@ -315,7 +325,7 @@ interface OrdersServiceInterface
      * is `[]`. The SDK reads both as null.
      *
      * `external_application_id` lists only the orders placed with that application id, and
-     * `external_order_id` narrows it to the one with your id. Both match exactly. The order id only
+     * `external_order_id` narrows it to the one with that id. Both match exactly. The order id only
      * works together with the application id, and the SDK refuses it alone. No match gives an empty
      * page.
      *
@@ -416,6 +426,7 @@ interface OrdersServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -471,6 +482,7 @@ interface OrdersServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -480,11 +492,11 @@ interface OrdersServiceInterface
      * Fetches shipping labels as one document.
      *
      * Takes one or more order numbers, and the SDK checks the format of each before sending.
-     * Several come back as one base64-encoded PDF holding the labels of those that are on your
+     * Several come back as one base64-encoded PDF holding the labels of those that are on the
      * account and not cancelled. The response doesn't say which are missing. A single order number
      * can ask for a printer language instead of PDF, if the carrier supports it.
      *
-     * Carriers stop serving labels for old shipments. When that happens you get a generic
+     * Carriers stop serving labels for old shipments. When that happens the answer is a generic
      * UNKNOWN_ERROR.
      *
      * Endpoint: `get_label`
@@ -556,6 +568,7 @@ interface OrdersServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -626,6 +639,7 @@ interface OrdersServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -688,7 +702,7 @@ interface OrdersServiceInterface
      * ```json
      * {"status": "error", "response": "Zamówienie anulowane"}
      * ```
-     * The last one is what you get for a cancelled order.
+     * The last one comes back for a cancelled order.
      *
      * @param GetStatusMessage $getStatusMessage
      *
@@ -698,6 +712,7 @@ interface OrdersServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -709,7 +724,7 @@ interface OrdersServiceInterface
      * The answer depends on the shipment, chiefly its carrier and parcels, so ask for each shipment
      * before offering one collection for several. Which carriers and shipments qualify can change.
      *
-     * It describes a shipment, not an order you've already placed. To book a collective pickup,
+     * It describes a shipment, not an order already placed. To book a collective pickup,
      * place the order with {@see \Polkurier\Webservice\Entity\Order\Pickup::$multiPickup}
      * set, then pass its number to createMultiOrderPickup().
      *
@@ -749,6 +764,7 @@ interface OrdersServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -837,6 +853,7 @@ interface OrdersServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -894,6 +911,7 @@ interface OrdersServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -965,6 +983,7 @@ interface OrdersServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */

@@ -78,8 +78,7 @@ enum ApiErrorCodeEnum: string
     /**
      * Whether this condition means the credentials were rejected.
      *
-     * Retrying does not help; the credentials have to change. The SDK raises
-     * {@see \Polkurier\Webservice\Exception\AuthorizationException} for exactly these.
+     * Retrying does not help; the credentials have to change.
      *
      * @return bool
      */
@@ -92,6 +91,30 @@ enum ApiErrorCodeEnum: string
             self::InvalidAuthData,
             self::TokenNotActive,
             self::InvalidAuthMethod => true,
+            default => false,
+        };
+    }
+
+    /**
+     * Whether this condition is expected to clear on its own.
+     *
+     * The rate limit, the maintenance window and a server-side failure: the three the API reports
+     * about itself rather than about the call. A code outside them can still clear on a second
+     * attempt — the chapter on retrying in `docs/errors.md` names the PIN check being busy — and
+     * this does not report those.
+     *
+     * This says the fault may clear, not that repeating the call is safe. A write has no
+     * idempotency key, so one that failed this way may still have gone through; see the chapter
+     * on retrying in `docs/errors.md`.
+     *
+     * @return bool
+     */
+    public function isTransient(): bool
+    {
+        return match ($this) {
+            self::TooManyRequests,
+            self::MaintenanceMode,
+            self::InternalServerError => true,
             default => false,
         };
     }

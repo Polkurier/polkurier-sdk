@@ -12,6 +12,8 @@ use Polkurier\Webservice\Enum\Serializer\ResponseDriftTypeEnum;
 /**
  * One way a response differed from what the SDK expects, and was read anyway.
  *
+ * @todo 3.0.0 make final, see docs/changelog/planned.md
+ *
  * @api
  */
 readonly class ResponseDrift

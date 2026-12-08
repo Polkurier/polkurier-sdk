@@ -34,6 +34,14 @@ use Polkurier\Webservice\Validator\ViolationPool;
 class RegisterPaymentMessageValidator extends AbstractMessageValidator
 {
     /**
+     * @return class-string<MessageInterface>
+     */
+    public static function readMessageClass(): string
+    {
+        return RegisterPaymentMessage::class;
+    }
+
+    /**
      * @param RegisterPaymentMessage $data
      * @param ViolationPool $violations
      *

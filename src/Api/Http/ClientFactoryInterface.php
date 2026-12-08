@@ -12,8 +12,8 @@ use Psr\Http\Client\ClientInterface;
 /**
  * Supplies the PSR-18 client the services send requests through.
  *
- * The client is built once the configuration is known. You can supply your own client, e.g. one
- * with retries, connection pooling or request tracing.
+ * The client is built once the configuration is known. A replacement can add retries, connection
+ * pooling or request tracing.
  *
  * Requests carry only the path `/`, so the client must resolve it against
  * {@see \Polkurier\Webservice\Api\ConfigInterface::getApiUrl()}, as

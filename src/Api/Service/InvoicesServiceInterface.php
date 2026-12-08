@@ -17,6 +17,7 @@ use Polkurier\Webservice\Exception\AuthorizationException;
 use Polkurier\Webservice\Exception\ConnectionException;
 use Polkurier\Webservice\Exception\InvalidArgumentException;
 use Polkurier\Webservice\Exception\MalformedResponseException;
+use Polkurier\Webservice\Exception\TransientException;
 use Polkurier\Webservice\Exception\ValidationException;
 use Polkurier\Webservice\Exception\WebserviceException;
 
@@ -94,6 +95,7 @@ interface InvoicesServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -104,7 +106,7 @@ interface InvoicesServiceInterface
      *
      * Pass the number from getInvoices() as returned, slashes included.
      *
-     * The response includes a suggested filename, which you can use in a download header as is.
+     * The response includes a suggested filename, usable in a download header as is.
      *
      * Endpoint: `get_invoice_pdf`
      *
@@ -154,6 +156,7 @@ interface InvoicesServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -166,7 +169,8 @@ interface InvoicesServiceInterface
      * against individual orders.
      *
      * Pass the invoice number, as for getInvoicePdf(), and the format: PDF to read or print, CSV to
-     * import. The SDK sends PDF unless you choose otherwise. The API takes the format in any case.
+     * import. The SDK sends PDF unless another format is chosen. The API takes the format in
+     * any case.
      *
      * Endpoint: `get_invoice_summary_list`
      *
@@ -220,6 +224,7 @@ interface InvoicesServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */

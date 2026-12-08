@@ -17,6 +17,7 @@ use Polkurier\Webservice\Exception\AuthorizationException;
 use Polkurier\Webservice\Exception\ConnectionException;
 use Polkurier\Webservice\Exception\InvalidArgumentException;
 use Polkurier\Webservice\Exception\MalformedResponseException;
+use Polkurier\Webservice\Exception\TransientException;
 use Polkurier\Webservice\Exception\ValidationException;
 use Polkurier\Webservice\Exception\WebserviceException;
 
@@ -45,7 +46,7 @@ interface TwoFactorTokenServiceInterface
     /**
      * Starts a confirmation and sends a code to the customer.
      *
-     * The token is bound to the namespace you register it under, and only that operation accepts
+     * The token is bound to the namespace it is registered under, and only that operation accepts
      * it.
      *
      * The code goes to the first channel the namespace takes: authenticator app, text message to
@@ -126,6 +127,7 @@ interface TwoFactorTokenServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -138,7 +140,7 @@ interface TwoFactorTokenServiceInterface
      * the resend window has passed since the last message of this confirmation, `message_sent_at`,
      * the one sent on registering included. Sooner, the call fails with TWO_FACTOR_ALREADY_SENT.
      * `get_system_info` reports the window in seconds under `security.two_factor_resend_throttle`,
-     * so you can disable a resend button until `message_sent_at` plus that many seconds.
+     * so a resend button can be disabled for that long.
      *
      * On an authenticator app nothing is sent: the call returns the token at once, never with
      * TWO_FACTOR_ALREADY_SENT.
@@ -179,6 +181,7 @@ interface TwoFactorTokenServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -190,8 +193,8 @@ interface TwoFactorTokenServiceInterface
      * A wrong code, or an unknown or expired token, does not throw. It comes back as a successful
      * response with `valid` set to false.
      *
-     * Verifying doesn't use up the token. The confirmed operation does, so you pass the token and
-     * code to it afterwards. Verifying twice does no harm. `get_system_info` reports the length of
+     * Verifying doesn't use up the token. The confirmed operation does, so the token and code go to
+     * it afterwards. Verifying twice does no harm. `get_system_info` reports the length of
      * the codes the API sends.
      *
      * Endpoint: `two_factor_token_verify`
@@ -229,6 +232,7 @@ interface TwoFactorTokenServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */
@@ -291,6 +295,7 @@ interface TwoFactorTokenServiceInterface
      * @throws ConnectionException
      * @throws InvalidArgumentException
      * @throws MalformedResponseException
+     * @throws TransientException
      * @throws ValidationException
      * @throws WebserviceException
      */

@@ -54,8 +54,7 @@ readonly class ResponseFactory implements ResponseFactoryInterface
 
         try {
             $contents = $body->getContents();
-            // Left where it was found, so an application that reads the body itself through
-            // {@see \Polkurier\Webservice\PolkurierWebservice::getLastHttpResponse()} is not
+            // Left where it was found, so an application that reads the body itself is not
             // handed an empty string by a stream this method moved to the end.
             if ($body->isSeekable()) {
                 $body->rewind();

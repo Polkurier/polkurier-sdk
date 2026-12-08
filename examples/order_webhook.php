@@ -4,10 +4,10 @@
  * Licensed under the MIT License, see LICENSE.md
  */
 /**
- * order_webhook — check and read an order event Polkurier posted to your webhook address.
+ * order_webhook — check and read an order event Polkurier posted to the webhook address.
  *
  * Takes the path of a file holding the request body as it came, or reads it from standard input,
- * and the webhook's secret from POLKURIER_WEBHOOK_SECRET. In your endpoint, pass
+ * and the webhook's secret from POLKURIER_WEBHOOK_SECRET. In the endpoint, pass
  * file_get_contents('php://input') instead, and answer with HTTP 200 and "OK".
  *
  * This makes no API call.
@@ -26,12 +26,13 @@ $secret = (string)\getenv('POLKURIER_WEBHOOK_SECRET');
 
 $reader = new OrderReader();
 
-if (!$reader->isAuthentic($body, $secret)) {
-    \fwrite(STDERR, "The event isn't signed with the webhook's secret. Set POLKURIER_WEBHOOK_SECRET.\n");
-    exit(1);
-}
-
+// Both calls take the body apart, so both refuse one too large to be an event.
 try {
+    if (!$reader->isAuthentic($body, $secret)) {
+        \fwrite(STDERR, "The event isn't signed with the webhook's secret. Set POLKURIER_WEBHOOK_SECRET.\n");
+        exit(1);
+    }
+
     $event = $reader->read($body)->event;
 } catch (InvalidArgumentException $e) {
     \fwrite(STDERR, $e->getMessage() . "\n");

@@ -84,9 +84,28 @@ final class RuleTest extends TestCase
             'a Polish IBAN under foreign: false' => [new Iban(foreign: false), 'PL34102010260000000000000001'],
             'a phone number' => [new PhoneNumber(), '500600700'],
             'a phone number with a country code' => [new PhoneNumber(), '+48 500 600 700'],
+            'a phone number written with dashes' => [new PhoneNumber(), '500-600-700'],
+            'a phone number with a bracketed country code' => [new PhoneNumber(), '(48) 500 600 700'],
+            'a foreign phone number grouped with dots' => [new PhoneNumber(), '+1 (555) 123.4567'],
+            'a phone number with an international prefix' => [new PhoneNumber(), '0048 500-600-700'],
+            'a phone number with a trailing space' => [new PhoneNumber(), '500 600 700 '],
+            'a foreign number at the longest E.164 allows' => [new PhoneNumber(), '+43 1 234567890123'],
+            'the same number written with 00 instead of +' => [new PhoneNumber(), '0043 1 234567890123'],
+            // The API stores all three as they are written, checked against the sandbox.
+            'a Polish landline grouped with a slash' => [new PhoneNumber(), '22/1234567'],
+            'a number with an extension' => [new PhoneNumber(), '500 600 700 wew. 12'],
+            'a number whose extension follows the marker at once' => [
+                new PhoneNumber(), '+48 (22) 123-45-67 wew.12',
+            ],
+            // The extension is not dialled with the number, so its digits are not counted with
+            // the number's: this one is at the ceiling before the extension is written down.
+            'a number at the ceiling carrying an extension' => [
+                new PhoneNumber(), '+43 1 234567890123 wew. 4567',
+            ],
             // A Danish number is 8 digits and an Icelandic one 7, so a Polish length would reject
             // a recipient the carrier delivers to.
             'a foreign phone number, shorter than a Polish one' => [new PhoneNumber(), '12345678'],
+            'a Polish number where nine digits are asked for' => [new PhoneNumber(minDigits: 9), '500600700'],
             'a positive integer' => [new Positive(), 1],
             'a positive float' => [new Positive(), 0.5],
             'zero, where zero is allowed' => [new NonNegative(), 0],
@@ -141,6 +160,10 @@ final class RuleTest extends TestCase
             'an IBAN whose check digits do not hold' => [new Iban(), 'DE89370400440532013001', ValidationErrorCodeEnum::BankAccountBadChecksum],
             'a foreign IBAN under foreign: false' => [new Iban(foreign: false), 'DE89370400440532013000', ValidationErrorCodeEnum::BankAccountWrongCountry],
             'a phone number that is too short' => [new PhoneNumber(), '12', ValidationErrorCodeEnum::PhoneNumberTooShort],
+            // The API refuses a short number on the account itself, so the field asks for nine.
+            'a foreign-length number where nine digits are asked for' => [
+                new PhoneNumber(minDigits: 9), '12345678', ValidationErrorCodeEnum::PhoneNumberTooShort,
+            ],
             'zero, where it must be positive' => [new Positive(), 0, ValidationErrorCodeEnum::OutOfRange],
             'a negative number' => [new Positive(), -1, ValidationErrorCodeEnum::OutOfRange],
             'a negative number where zero is the floor' => [new NonNegative(), -0.01, ValidationErrorCodeEnum::OutOfRange],
@@ -227,11 +250,91 @@ final class RuleTest extends TestCase
                 ValidationErrorCodeEnum::NotAPhoneNumber,
                 [],
             ],
+            'a phone number of separators and digits in no order' => [
+                new PhoneNumber(),
+                '++))()()(008922-----323....38922++9))',
+                ValidationErrorCodeEnum::NotAPhoneNumber,
+                [],
+            ],
+            'a phone number with two separators between groups' => [
+                new PhoneNumber(),
+                '500--600-700',
+                ValidationErrorCodeEnum::NotAPhoneNumber,
+                [],
+            ],
+            'a phone number opening a bracket it never closes' => [
+                new PhoneNumber(),
+                '(48 500 600 700',
+                ValidationErrorCodeEnum::NotAPhoneNumber,
+                [],
+            ],
+            'a phone number ending on a separator' => [
+                new PhoneNumber(),
+                '500600700/',
+                ValidationErrorCodeEnum::NotAPhoneNumber,
+                [],
+            ],
+            'an extension with no number in front of it' => [
+                new PhoneNumber(),
+                'wew. 12',
+                ValidationErrorCodeEnum::NotAPhoneNumber,
+                [],
+            ],
+            'an extension marker with no digits after it' => [
+                new PhoneNumber(),
+                '500600700 wew.',
+                ValidationErrorCodeEnum::NotAPhoneNumber,
+                [],
+            ],
+            // Every form the API took wrote the extension after a space, so letters against the
+            // digits are the junk they were before the extension was allowed at all.
+            'letters written against the digits' => [
+                new PhoneNumber(),
+                '500600700wew12',
+                ValidationErrorCodeEnum::NotAPhoneNumber,
+                [],
+            ],
+            'a phone number starting with a separator' => [
+                new PhoneNumber(),
+                '-500600700',
+                ValidationErrorCodeEnum::NotAPhoneNumber,
+                [],
+            ],
+            'a phone number that is dots' => [
+                new PhoneNumber(),
+                '...',
+                ValidationErrorCodeEnum::NotAPhoneNumber,
+                [],
+            ],
+            'a phone number carrying words beside its digits' => [
+                new PhoneNumber(),
+                'drop table users; 123456789',
+                ValidationErrorCodeEnum::NotAPhoneNumber,
+                [],
+            ],
+            'a phone number with markup around enough digits' => [
+                new PhoneNumber(),
+                '<script>alert(1)</script>123456789',
+                ValidationErrorCodeEnum::NotAPhoneNumber,
+                [],
+            ],
+            'a phone number with letters among its digits' => [
+                new PhoneNumber(),
+                '122poih2345sn crew2cdc322',
+                ValidationErrorCodeEnum::NotAPhoneNumber,
+                [],
+            ],
             'a phone number that is not a string' => [
                 new PhoneNumber(),
                 Arguments::widen(500600700),
                 ValidationErrorCodeEnum::NotAPhoneNumber,
                 [],
+            ],
+            'a phone number of more digits than E.164 allows' => [
+                new PhoneNumber(),
+                '+43 1 2345678901234',
+                ValidationErrorCodeEnum::PhoneNumberTooLong,
+                ['maximum' => 15],
             ],
             'a phone number with too few digits' => [
                 new PhoneNumber(),
@@ -295,6 +398,27 @@ final class RuleTest extends TestCase
         self::assertCount(1, $failures);
         self::assertSame($code, $failures[0]->code);
         self::assertSame($parameters, $failures[0]->parameters);
+    }
+
+    /**
+     * A number is refused by reading it to its end, not by the engine giving up part way.
+     *
+     * A pattern that can read a run of digits as one group or as several tries every split before
+     * refusing a run that ends in something else, and PCRE stops at its backtrack limit instead.
+     * The verdict is the same either way, so the error the engine reports is what says which
+     * happened.
+     *
+     * @return void
+     */
+    public function testALongRunOfDigitsIsRefusedWithoutTheEngineGivingUp(): void
+    {
+        // preg_last_error() reports the most recent call, and validate() makes none after the one
+        // that refuses the value.
+        $failures = (new PhoneNumber())->validate(\str_repeat('1', 40) . 'x');
+
+        self::assertSame(\PREG_NO_ERROR, \preg_last_error());
+        self::assertCount(1, $failures);
+        self::assertSame(ValidationErrorCodeEnum::NotAPhoneNumber, $failures[0]->code);
     }
 
     /**

@@ -17,7 +17,7 @@ use Symfony\Component\Serializer\Attribute as Serializer;
  * The payload for `create_order` and `order_valuation_v2`.
  *
  * Both methods take the same message, but a payload that prices successfully can still be rejected
- * when you place the order.
+ * when the order is placed.
  *
  * @api
  */
