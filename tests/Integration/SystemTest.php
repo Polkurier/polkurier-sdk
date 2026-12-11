@@ -24,6 +24,19 @@ final class SystemTest extends IntegrationTestCase
         self::assertNotNull($info->security);
     }
 
+    public function testAServiceThatKnowsBankAccountVerificationPublishesTheStatement(): void
+    {
+        $info = $this->sdk->system()->getSystemInfo();
+
+        if (!\array_key_exists('bank_account_verification', $info->features)) {
+            self::markTestSkipped('The service does not know bank account verification.');
+        }
+
+        self::assertNotNull($info->ownershipStatement);
+        self::assertNotSame('', $info->ownershipStatement->text);
+        self::assertGreaterThan(0, $info->ownershipStatement->version);
+    }
+
     public function testCarrierNoticesRead(): void
     {
         $this->assertReads(fn() => $this->sdk->system()->getCouriersMessages());

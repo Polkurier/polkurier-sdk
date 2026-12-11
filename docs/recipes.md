@@ -13,6 +13,7 @@ method.
 - [Tracking](#tracking)
 - [Paging through a list](#paging-through-a-list)
 - [Two-factor confirmation](#two-factor-confirmation)
+- [Declaring a bank account holder](#declaring-a-bank-account-holder)
 - [Paying out collected money](#paying-out-collected-money)
 - [Retrying safely](#retrying-safely)
 - [Caching what does not change](#caching-what-does-not-change)
@@ -541,6 +542,48 @@ A bank account save takes the security PIN as well, not instead, while
 editing, the token confirms the change, and a save can need both. The one operation where the PIN
 replaces the code is a money order to an address other than the account's saved one. The SDK does
 not guess: a wrong guess means either a refused call or a code sent to the customer for no reason.
+
+---
+
+Declaring a bank account holder
+-------------------------------
+
+Where the API enforces it, a cash-on-delivery return only reaches an account whose owner has
+declared themselves its holder. [`BankAccount::isVerified()`](../src/Entity/BankAccount.php) says
+where each account stands, and null there means the API said nothing, which is not the same as
+false.
+
+The declaration goes out with a save, under the wording the service publishes. It is the account
+owner's own act: send `ownershipStatementAccepted` only for one that person made after reading
+that wording. Unset, it stays out of the request and the account saves undeclared.
+
+```php
+use Polkurier\Webservice\Dto\Request\BankAccount\SaveBankAccountMessage;
+use Polkurier\Webservice\Dto\Request\TwoFactorToken\RegisterMessage;
+use Polkurier\Webservice\Enum\TwoFactorToken\TwoFactorNamespaceEnum;
+
+$statement = $client->system()->getSystemInfo()->ownershipStatement;
+
+// Show $statement->text word for word; $statement->version rises whenever that wording changes.
+
+$token = $client->twoFactorToken()->register(
+    new RegisterMessage(namespace: TwoFactorNamespaceEnum::ChangeBankAccountNumber),
+);
+
+$account = $client->bankAccounts()->saveBankAccount(new SaveBankAccountMessage(
+    bankAccount: $existing,                    // unchanged name and number declare the one on file
+    twoFactorToken: $token->id,
+    twoFactorCode: $entered,
+    ownershipStatementAccepted: true,
+));
+
+$account->isVerified();                        // true once the declaration is on file
+```
+
+Declaring a number the account has not verified yet needs the code even when the number itself is
+unchanged. Registering an account or changing its number without the declaration is refused with
+`BANK_ACCOUNT_OWNERSHIP_STATEMENT_REQUIRED` before the code is checked, so the same code still
+works on the retry that carries it.
 
 ---
 

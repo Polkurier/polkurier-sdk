@@ -11,6 +11,7 @@ use Polkurier\Webservice\Api\MessageInterface;
 use Polkurier\Webservice\Api\ParsedResponseInterface;
 use Polkurier\Webservice\Log\Attribute\PersonalData;
 use Polkurier\Webservice\Serializer\Attribute\OmitWhenEmpty;
+use Polkurier\Webservice\Serializer\Attribute\ResponseOnly;
 use Polkurier\Webservice\Serializer\KeepsRawResponseTrait;
 use Polkurier\Webservice\Validator\Rule as Validate;
 use Symfony\Component\Serializer\Attribute as Serializer;
@@ -20,6 +21,9 @@ use Symfony\Component\Serializer\Attribute as Serializer;
  *
  * Saving one without an id registers it, with an id updates that account. Setting `default` makes it
  * the default account and removes the flag from the previous one.
+ *
+ * An account the owner has declared themselves the holder of is verified. Where the API enforces
+ * verification, only a verified account takes a cash-on-delivery return.
  *
  * @api
  */
@@ -34,6 +38,7 @@ class BankAccount implements MessageInterface, ParsedResponseInterface
     public const string FIELD_NAME = 'name';
     public const string FIELD_NUMBER = 'number';
     public const string FIELD_DEFAULT = 'default';
+    public const string FIELD_VERIFIED = 'verified';
     /**-@#*/
 
     /**
@@ -42,6 +47,7 @@ class BankAccount implements MessageInterface, ParsedResponseInterface
      *        back as the national number, digits only
      * @param string|null $id null for an account not registered yet
      * @param bool $default
+     * @param bool|null $verified
      * @param string|null $rawResponse the body of the response, as the API sent it
      */
     public function __construct(
@@ -61,6 +67,17 @@ class BankAccount implements MessageInterface, ParsedResponseInterface
 
         #[Serializer\SerializedName(self::FIELD_DEFAULT)]
         private bool $default = false,
+
+        /**
+         * A subaccount's own declaration is what counts for it; the parent account's does not carry
+         * over.
+         *
+         * @var bool|null null when the response carried no such field. Distinct from false, which is
+         *      the API saying the account is unverified
+         */
+        #[Serializer\SerializedName(self::FIELD_VERIFIED)]
+        #[ResponseOnly]
+        private readonly ?bool $verified = null,
 
         #[Serializer\Ignore]
         private readonly ?string $rawResponse = null,
@@ -144,5 +161,13 @@ class BankAccount implements MessageInterface, ParsedResponseInterface
         $this->default = $default;
 
         return $this;
+    }
+
+    /**
+     * @return bool|null
+     */
+    public function isVerified(): ?bool
+    {
+        return $this->verified;
     }
 }

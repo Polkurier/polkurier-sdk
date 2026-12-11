@@ -20,8 +20,9 @@ use Symfony\Component\Serializer\Attribute as Serializer;
  *
  * Two of them, decided independently of each other, so a save can need both. The access PIN,
  * while `get_account_info` reports the bank-account PIN lock on, unlocks editing. A confirmed
- * two-factor token is what registering an account, changing its number or changing the default
- * flag each need. Renaming alone needs no token.
+ * two-factor token is what registering an account, changing its number, changing the default flag,
+ * or declaring the account holder for a number this account has not verified yet each need.
+ * Renaming alone needs no token.
  *
  * @api
  */
@@ -31,6 +32,7 @@ final readonly class SaveBankAccountMessage implements MessageInterface, TwoFact
      * JSON parameter keys
      */
     public const string FIELD_ACCESS_PIN = 'access_pin';
+    public const string FIELD_OWNERSHIP_STATEMENT_ACCEPTED = 'ownership_statement_accepted';
     /**-@#*/
 
     /**
@@ -38,6 +40,8 @@ final readonly class SaveBankAccountMessage implements MessageInterface, TwoFact
      * @param string|null $twoFactorToken
      * @param string|null $twoFactorCode
      * @param string|null $accessPin required only while the bank-account PIN lock is engaged
+     * @param bool|null $ownershipStatementAccepted true declares the owner to be the holder or a
+     *        joint holder of the account, which is what verifies it
      */
     public function __construct(
         #[InlineFields]
@@ -57,5 +61,20 @@ final readonly class SaveBankAccountMessage implements MessageInterface, TwoFact
         #[OmitWhenEmpty]
         #[Sensitive]
         public ?string $accessPin = null,
+
+        /**
+         * The owner's declaration that they hold, or jointly hold, the account.
+         *
+         * Send it only for a declaration the owner made themselves, having read the statement
+         * `get_system_info` returns. Left unset it stays out of the request, and the API reads both
+         * a missing field and false as no declaration.
+         *
+         * Where the API enforces verification, registering an account or changing its number
+         * without this is refused with BANK_ACCOUNT_OWNERSHIP_STATEMENT_REQUIRED, before the
+         * two-factor code is checked, so a refused call does not spend the code.
+         */
+        #[Serializer\SerializedName(self::FIELD_OWNERSHIP_STATEMENT_ACCEPTED)]
+        #[OmitWhenEmpty]
+        public ?bool $ownershipStatementAccepted = null,
     ) {}
 }

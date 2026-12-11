@@ -44,6 +44,10 @@ interface BankAccountsServiceInterface
      *
      * Reading is not behind the PIN lock. Numbers are digits only.
      *
+     * The list holds the calling account's own accounts, and `verified` reports only what that
+     * account declared itself. A subaccount sees neither its parent's accounts nor the parent's
+     * declarations.
+     *
      * Endpoint: `get_bank_accounts`
      *
      * Request:
@@ -63,7 +67,8 @@ interface BankAccountsServiceInterface
      *             "id": "ZQB",
      *             "number": "34102010260000000000000001",
      *             "name": "",
-     *             "default": false
+     *             "default": false,
+     *             "verified": true
      *         }
      *     ]
      * }
@@ -83,14 +88,24 @@ interface BankAccountsServiceInterface
     /**
      * Registers a bank account, or updates the one the message's id names.
      *
-     * Registering an account, or changing its number or default flag, needs one of:
+     * Two confirmations, decided independently of each other, so a save can need both:
      *
-     * - If bank account editing is PIN-locked, send the PIN with the request. `get_account_info`
-     *   reports the lock state under `pin_locks.BANK_ACCOUNTS_EDIT`.
-     * - Otherwise, send a confirmed two-factor token registered under the CHANGE_BANK_ACCOUNT_NUMBER
-     *   namespace. This call uses up the token.
+     * - The PIN, while bank account editing is PIN-locked. `get_account_info` reports the lock
+     *   state under `pin_locks.BANK_ACCOUNTS_EDIT`. The PIN unlocks editing and nothing else.
+     * - A confirmed two-factor token registered under the CHANGE_BANK_ACCOUNT_NUMBER namespace,
+     *   for registering an account, changing its number, changing the default flag, or declaring
+     *   the account holder for a number this account has not verified yet. This call uses up the
+     *   token.
      *
-     * Renaming needs no two-factor confirmation; the PIN lock still applies.
+     * Renaming alone needs no token.
+     *
+     * Where the API enforces verification, registering an account or changing its number also
+     * needs the account-holder declaration. Without it the call is refused with
+     * BANK_ACCOUNT_OWNERSHIP_STATEMENT_REQUIRED before the two-factor code is checked, so the code
+     * survives a refusal and the same one works on the retry that carries the declaration.
+     *
+     * The returned account's `verified` is read fresh on every save, so a rename of an already
+     * verified number comes back verified.
      *
      * The number must be a Polish account number, and not one of ZUS or a tax office. The SDK checks
      * its check digits before sending.
@@ -98,8 +113,9 @@ interface BankAccountsServiceInterface
      * An id that names none of the account's bank accounts gets an empty response, which the SDK
      * throws as {@see \Polkurier\Webservice\Exception\MalformedResponseException}. Here that
      * exception means the id, not a reply the SDK could not read: a bad number is answered
-     * PARAMETER_INVALID and a missing confirmation TWO_FACTOR_CODE_REQUIRED, so neither reaches
-     * here.
+     * PARAMETER_INVALID, a missing confirmation TWO_FACTOR_CODE_REQUIRED and a missing declaration
+     * BANK_ACCOUNT_OWNERSHIP_STATEMENT_REQUIRED, so none of them reaches here. A foreign id is
+     * refused the same way a missing one is, and after the same confirmations.
      *
      * Endpoint: `save_bank_account`
      *
@@ -115,7 +131,8 @@ interface BankAccountsServiceInterface
      *         "default": true,
      *         "access_pin": "1234",
      *         "two_factor_token": "…",
-     *         "two_factor_code": "123456"
+     *         "two_factor_code": "123456",
+     *         "ownership_statement_accepted": true
      *     }
      * }
      * ```
@@ -125,7 +142,7 @@ interface BankAccountsServiceInterface
      * {
      *     "status": "success",
      *     "response": {"id": "ZQB", "number": "58102039580000920202228609",
-     *                  "name": "Konto firmowe", "default": true}
+     *                  "name": "Konto firmowe", "default": true, "verified": true}
      * }
      * ```
      *
@@ -159,6 +176,13 @@ interface BankAccountsServiceInterface
      *  "response": "Wymagany kod weryfikacyjny"}
      * ```
      * ```json
+     * {"status": "error", "status_code": 34,
+     *  "error_code": "BANK_ACCOUNT_OWNERSHIP_STATEMENT_REQUIRED",
+     *  "response": "Wymagane oświadczenie o posiadaczu rachunku [ownership_statement_accepted]"}
+     * ```
+     * Thrown where verification is enforced, for a new account or a changed number saved without
+     * the declaration. Checked before the two-factor code, which therefore survives.
+     * ```json
      * {"status": "error", "status_code": 506005, "error_code": "TWO_FACTOR_INVALID_CODE",
      *  "response": "Błędny kod weryfikacyjny lub kod utracił ważność"}
      * ```
@@ -183,7 +207,9 @@ interface BankAccountsServiceInterface
      * The same PIN lock as for saving applies: while it is on, send the PIN. Deleting does not need
      * two-factor confirmation.
      *
-     * Deleting an id that does not exist also succeeds.
+     * Deleting an id that does not exist also succeeds, and so does deleting one that belongs to
+     * another account. Only an account's own, existing bank account is weighed against the four
+     * refusals below.
      *
      * Endpoint: `delete_bank_account`
      *
@@ -217,6 +243,24 @@ interface BankAccountsServiceInterface
      *  "response": "Trwa weryfikacja PIN-u. Spróbuj ponownie za chwilę."}
      * ```
      * Thrown while another check of the same account's PIN runs. Retry at once: it wasn't counted.
+     * ```json
+     * {"status": "error", "status_code": 39, "error_code": "BANK_ACCOUNT_DEFAULT_MONEY_BOX_PAYOUT",
+     *  "response": "Nie można usunąć rachunku ustawionego jako domyślny do wypłat z salda pobrań (skarbonki). Zmień rachunek w ustawieniach salda pobrań."}
+     * ```
+     * ```json
+     * {"status": "error", "status_code": 37, "error_code": "BANK_ACCOUNT_IN_USE",
+     *  "response": "Nie można usunąć rachunku — jest użyty w zamówieniu z pobraniem, które jest w realizacji lub czeka na wypłatę pobrania."}
+     * ```
+     * ```json
+     * {"status": "error", "status_code": 38, "error_code": "BANK_ACCOUNT_PENDING_PAYOUT",
+     *  "response": "Nie można usunąć rachunku — zlecono na niego wypłatę z salda pobrań (skarbonki), która nie została jeszcze zrealizowana."}
+     * ```
+     * ```json
+     * {"status": "error", "status_code": 40, "error_code": "BANK_ACCOUNT_LAST_WITH_MONEY_BOX_FUNDS",
+     *  "response": "Nie można usunąć ostatniego rachunku, gdy na saldzie pobrań (w skarbonce) są środki. Dodaj inny rachunek albo wypłać środki."}
+     * ```
+     * The four are weighed in the order above and the first match answers, so an account that is
+     * both the money box default and in use is refused as the default.
      *
      * @param DeleteBankAccountMessage $deleteMessage
      *

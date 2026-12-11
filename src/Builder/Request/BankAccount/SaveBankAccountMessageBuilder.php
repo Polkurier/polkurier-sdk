@@ -63,6 +63,17 @@ class SaveBankAccountMessageBuilder extends AbstractBuilder
     }
 
     /**
+     * @param bool|null $ownershipStatementAccepted true only for a declaration the owner made
+     *        themselves, having read the statement `get_system_info` returns
+     *
+     * @return static
+     */
+    public function setOwnershipStatementAccepted(?bool $ownershipStatementAccepted): static
+    {
+        return $this->set('ownershipStatementAccepted', $ownershipStatementAccepted);
+    }
+
+    /**
      * @return SaveBankAccountMessage
      * @throws InvalidArgumentException
      */

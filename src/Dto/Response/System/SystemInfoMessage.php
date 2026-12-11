@@ -9,6 +9,7 @@ namespace Polkurier\Webservice\Dto\Response\System;
 
 use Polkurier\Webservice\Api\MessageInterface;
 use Polkurier\Webservice\Api\ParsedResponseInterface;
+use Polkurier\Webservice\Dto\Response\BankAccount\OwnershipStatementMessage;
 use Polkurier\Webservice\Serializer\KeepsRawResponseTrait;
 use Symfony\Component\Serializer\Attribute as Serializer;
 
@@ -32,6 +33,7 @@ final readonly class SystemInfoMessage implements MessageInterface, ParsedRespon
     public const string FIELD_TICKETS = 'tickets';
     public const string FIELD_SECURITY = 'security';
     public const string FIELD_FEATURES = 'features';
+    public const string FIELD_BANK_ACCOUNT_STATEMENTS = 'bank_accounts';
     /**-@#*/
 
     /**
@@ -44,6 +46,7 @@ final readonly class SystemInfoMessage implements MessageInterface, ParsedRespon
      * @param TicketLimitsMessage|null $tickets
      * @param SecurityLimitsMessage|null $security
      * @param array<string, bool> $features feature flags the service reports, keyed by name
+     * @param OwnershipStatementMessage|null $ownershipStatement
      * @param string|null $rawResponse the body of the response, as the API sent it
      */
     public function __construct(
@@ -78,6 +81,12 @@ final readonly class SystemInfoMessage implements MessageInterface, ParsedRespon
          */
         #[Serializer\SerializedName(self::FIELD_FEATURES)]
         public array $features = [],
+
+        /**
+         * @var OwnershipStatementMessage|null null if the response leaves it out
+         */
+        #[Serializer\SerializedName(self::FIELD_BANK_ACCOUNT_STATEMENTS)]
+        public ?OwnershipStatementMessage $ownershipStatement = null,
 
         #[Serializer\Ignore]
         private ?string $rawResponse = null,
