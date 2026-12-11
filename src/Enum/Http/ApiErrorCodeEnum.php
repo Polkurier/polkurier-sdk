@@ -55,6 +55,29 @@ enum ApiErrorCodeEnum: string
     case PinAttemptsExceeded = 'PIN_ATTEMPTS_EXCEEDED';
     /** Another check of the same PIN is in progress. Retry: this attempt wasn't counted. */
     case PinVerificationBusy = 'PIN_VERIFICATION_BUSY';
+    /**
+     * `save_bank_account` on an account under the verification obligation: a new account, or a
+     * changed number, without the account-holder statement. Raised before the two-factor code is
+     * checked, so the code is not spent.
+     */
+    case BankAccountOwnershipStatementRequired = 'BANK_ACCOUNT_OWNERSHIP_STATEMENT_REQUIRED';
+    /**
+     * The bank account the money would reach is not verified: `create_order` with a cash-on-delivery
+     * return, or `create_money_box_payout`. Only the order names the numbers it refused over.
+     */
+    case BankAccountNotVerified = 'BANK_ACCOUNT_NOT_VERIFIED';
+    /** `create_order` returning cash on delivery to the money box, on an account with no bank account at all. */
+    case BankAccountRequired = 'BANK_ACCOUNT_REQUIRED';
+    /** `delete_bank_account`: the number is on an active order with cash on delivery. */
+    case BankAccountInUse = 'BANK_ACCOUNT_IN_USE';
+    /** `delete_bank_account`: a money box payout to this account is ordered and not paid out yet. */
+    case BankAccountPendingPayout = 'BANK_ACCOUNT_PENDING_PAYOUT';
+    /** `delete_bank_account`: the account is the one money box payouts default to. */
+    case BankAccountDefaultMoneyBoxPayout = 'BANK_ACCOUNT_DEFAULT_MONEY_BOX_PAYOUT';
+    /** `delete_bank_account`: the account's last one, while the money box still holds funds. */
+    case BankAccountLastWithMoneyBoxFunds = 'BANK_ACCOUNT_LAST_WITH_MONEY_BOX_FUNDS';
+    /** `create_money_box_payout`: another payout of this account is being saved. Retry: nothing was ordered. */
+    case MoneyBoxPayoutInProgress = 'MONEY_BOX_PAYOUT_IN_PROGRESS';
     case MethodNotAllowed = 'METHOD_NOT_ALLOWED';
     case TooManyRequests = 'TOO_MANY_REQUESTS';
     case UnsupportedMediaType = 'UNSUPPORTED_MEDIA_TYPE';
@@ -156,6 +179,14 @@ enum ApiErrorCodeEnum: string
             self::TwoFactorAlreadySent => 31,
             self::PinAttemptsExceeded => 32,
             self::PinVerificationBusy => 33,
+            self::BankAccountOwnershipStatementRequired => 34,
+            self::BankAccountNotVerified => 35,
+            self::BankAccountRequired => 36,
+            self::BankAccountInUse => 37,
+            self::BankAccountPendingPayout => 38,
+            self::BankAccountDefaultMoneyBoxPayout => 39,
+            self::BankAccountLastWithMoneyBoxFunds => 40,
+            self::MoneyBoxPayoutInProgress => 41,
             self::InvalidOrderNumber => 400,
             self::Forbidden => 403,
             self::NotFound => 404,
