@@ -585,6 +585,28 @@ unchanged. Registering an account or changing its number without the declaration
 `BANK_ACCOUNT_OWNERSHIP_STATEMENT_REQUIRED` before the code is checked, so the same code still
 works on the retry that carries it.
 
+An order refused over this names the numbers that stood in its way:
+
+```php
+use Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum;
+use Polkurier\Webservice\Exception\WebserviceException;
+
+try {
+    $client->orders()->createOrder($message);
+} catch (WebserviceException $e) {
+    $error = $e->getErrorMessage();
+    if ($error->errorCode === ApiErrorCodeEnum::BankAccountNotVerified->value) {
+        // list<string>|null, at the top level of the body, absent when there are none.
+        // Strip spaces, dashes and a leading PL before matching them against your own records.
+        $toVerify = $error->unverifiedBankAccountNumbers ?? [];
+    }
+}
+```
+
+`BANK_ACCOUNT_REQUIRED` is the other refusal: a return to the money box on an account with no bank
+account at all, which a declaration cannot fix. Both arise only where the service requires a
+declared holder, so with `features.bank_account_verification` off no order meets either.
+
 ---
 
 Paying out collected money

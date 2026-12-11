@@ -55,7 +55,8 @@ final readonly class CreateMoneyBoxPayoutMessage implements MessageInterface, Tw
      * @param MoneyBoxPayoutTypeEnum|null $payoutType delivery method, ACCOUNT when left out
      * @param MoneyBoxFeePaymentTypeEnum|null $feePaymentType how to pay the handling fee, one of those
      *        `get_money_box_config` lists as available
-     * @param string|null $bankAccountNumber for a bank transfer, one of the account's saved bank accounts
+     * @param string|null $bankAccountNumber for a bank transfer, one of the account's saved bank
+     *        accounts, and a verified one where the API enforces verification
      * @param string|null $company for a postal money order
      * @param string|null $person for a postal money order
      * @param string|null $street for a postal money order

@@ -1294,14 +1294,16 @@ Polkurier\Webservice\Dto\Response\ErrorMessage::$nonce: readonly ?string
 Polkurier\Webservice\Dto\Response\ErrorMessage::$response: readonly string
 Polkurier\Webservice\Dto\Response\ErrorMessage::$status: readonly Polkurier\Webservice\Enum\Http\ResponseStatusEnum
 Polkurier\Webservice\Dto\Response\ErrorMessage::$statusCode: readonly ?int
+Polkurier\Webservice\Dto\Response\ErrorMessage::$unverifiedBankAccountNumbers: readonly ?array
 Polkurier\Webservice\Dto\Response\ErrorMessage::$validationErrors: readonly ?array
 Polkurier\Webservice\Dto\Response\ErrorMessage::FIELD_ERROR_CODE = 'error_code'
 Polkurier\Webservice\Dto\Response\ErrorMessage::FIELD_NONCE = 'nonce'
 Polkurier\Webservice\Dto\Response\ErrorMessage::FIELD_RESPONSE = 'response'
 Polkurier\Webservice\Dto\Response\ErrorMessage::FIELD_STATUS = 'status'
 Polkurier\Webservice\Dto\Response\ErrorMessage::FIELD_STATUS_CODE = 'status_code'
+Polkurier\Webservice\Dto\Response\ErrorMessage::FIELD_UNVERIFIED_BANK_ACCOUNT_NUMBERS = 'unverified_bank_accounts'
 Polkurier\Webservice\Dto\Response\ErrorMessage::FIELD_VALIDATION_ERRORS = 'validation_errors'
-Polkurier\Webservice\Dto\Response\ErrorMessage::__construct(status: Polkurier\Webservice\Enum\Http\ResponseStatusEnum, response: string, statusCode: ?int = null, errorCode: ?string = null, validationErrors: ?array = null, nonce: ?string = null)
+Polkurier\Webservice\Dto\Response\ErrorMessage::__construct(status: Polkurier\Webservice\Enum\Http\ResponseStatusEnum, response: string, statusCode: ?int = null, errorCode: ?string = null, validationErrors: ?array = null, nonce: ?string = null, unverifiedBankAccountNumbers: ?array = null)
 Polkurier\Webservice\Dto\Response\Geo\CityMessage: final readonly class implements Polkurier\Webservice\Api\MessageInterface
 Polkurier\Webservice\Dto\Response\Geo\CityMessage::$name: readonly string
 Polkurier\Webservice\Dto\Response\Geo\CityMessage::FIELD_NAME = 'name'
