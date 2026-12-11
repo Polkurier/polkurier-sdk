@@ -26,7 +26,7 @@ use Symfony\Component\Serializer\Attribute as Serializer;
  * - Acceptance flags. `is_new_regulations` means revised terms are waiting to be accepted and their
  *   notice hasn't been marked as shown.
  * - `require_agreement_verification`: the account has to complete identity verification.
- * - PIN locks: which operations take the security PIN instead of a two-factor code.
+ * - PIN locks: which operations take the security PIN.
  *
  * Balances are in PLN. The money box has 3 of them: the total held, the part available to withdraw
  * now, and the part already committed to a payout.

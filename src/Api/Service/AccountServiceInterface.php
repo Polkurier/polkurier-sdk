@@ -36,7 +36,7 @@ use Polkurier\Webservice\Exception\WebserviceException;
  * The account: profile, balances, preferences, credentials and phone numbers.
  *
  * Most integrations call getAccountInfo() first. Its flags say whether the account can place orders
- * and which operations take the security PIN instead of a two-factor code.
+ * and which operations take the security PIN.
  *
  * Errors come back with HTTP 200 and `status: "error"`, so check the envelope, not the HTTP status.
  * `status_code` and `error_code` are both optional: an error may have both, one or neither:
@@ -59,7 +59,7 @@ interface AccountServiceInterface
      * Orders are refused while `is_email_verified` is false or `is_delete_requested` is true.
      * With `require_agreement_verification` true, the account has to complete identity verification,
      * see {@see \Polkurier\Webservice\Api\Service\AccountVerificationServiceInterface}. `pin_locks`
-     * says which operations take the security PIN instead of a two-factor code.
+     * says which operations take the security PIN.
      *
      * Balances are in PLN. The money box has 3 of them: the total held, the part available to
      * withdraw now, and the part already committed to a payout.

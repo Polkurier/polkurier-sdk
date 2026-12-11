@@ -536,9 +536,11 @@ $canResend = $token->messageSentAt === null   // no message yet: nothing to wait
 On an API older than 1.16 `messageSentAt` is always null, and null doesn't mean you can send at
 once there.
 
-A bank account change takes the security PIN instead while
-[`AccountInfoMessage::$pinLocks`](../src/Dto/Response/Account/AccountInfoMessage.php) reports bank account editing as locked. The SDK does not
-guess: a wrong guess means either a refused call or a code sent to the customer for no reason.
+A bank account save takes the security PIN as well, not instead, while
+[`AccountInfoMessage::$pinLocks`](../src/Dto/Response/Account/AccountInfoMessage.php) reports bank account editing as locked: the PIN unlocks
+editing, the token confirms the change, and a save can need both. The one operation where the PIN
+replaces the code is a money order to an address other than the account's saved one. The SDK does
+not guess: a wrong guess means either a refused call or a code sent to the customer for no reason.
 
 ---
 

@@ -16,11 +16,12 @@ use Polkurier\Webservice\Serializer\Attribute\OmitWhenEmpty;
 use Symfony\Component\Serializer\Attribute as Serializer;
 
 /**
- * Registers or updates a bank account, with the confirmation the API may require.
+ * Registers or updates a bank account, with the confirmations the API may require.
  *
- * While `get_account_info` reports the bank-account PIN lock on, every save needs the access PIN.
- * Otherwise registering, or changing the number or default flag, needs a confirmed two-factor
- * token; renaming needs none.
+ * Two of them, decided independently of each other, so a save can need both. The access PIN,
+ * while `get_account_info` reports the bank-account PIN lock on, unlocks editing. A confirmed
+ * two-factor token is what registering an account, changing its number or changing the default
+ * flag each need. Renaming alone needs no token.
  *
  * @api
  */
