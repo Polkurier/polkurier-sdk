@@ -260,16 +260,6 @@ final class PersonalDataRedactorTest extends TestCase
     }
 
     /**
-     * The fields as a logged body carries them: under one key, walked beside the class that wrote
-     * them. A class map names the keys of the level below the body's own, and which key that is
-     * belongs to the caller, not to the redactor.
-     *
-     * @param class-string $class
-     * @param array<string, mixed> $fields
-     *
-     * @return array<array-key, mixed>
-     */
-    /**
      * A contact form names its own fields, so a field name can be anything the form chooses,
      * including something that spells a number. `json_decode` reads the key of `{"17": …}` as the
      * integer 17, and a mark is keyed by the wire name as written, so a level whose keys a class
