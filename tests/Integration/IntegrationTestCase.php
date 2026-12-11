@@ -313,7 +313,7 @@ abstract class IntegrationTestCase extends TestCase
     /**
      * @return string
      */
-    private static function url(): string
+    protected static function url(): string
     {
         return (string)(\getenv('POLKURIER_API_URL') ?: '');
     }

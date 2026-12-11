@@ -36,9 +36,7 @@ final class TwoFactorTokenTest extends IntegrationTestCase
     public function testATokenIsRegistered(): TwoFactorToken
     {
         self::requireDisposableData();
-        if (\getenv('POLKURIER_API_SEND_CODES') !== '1') {
-            self::markTestSkipped('Sends a code; set POLKURIER_API_SEND_CODES=1 to run it.');
-        }
+        self::requireCodeSending();
 
         $token = $this->sdk->twoFactorToken()->register(
             new RegisterMessage(namespace: TwoFactorNamespaceEnum::ChangeDefaultPhoneNumber),
