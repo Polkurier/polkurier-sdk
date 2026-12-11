@@ -39,6 +39,9 @@ abstract class IntegrationTestCase extends TestCase
     /** Set to 1 for a service whose every account is test data, so tests that change data may run. */
     private const string DISPOSABLE_DATA = 'POLKURIER_API_DISPOSABLE_DATA';
 
+    /** Set to 1 to allow calls that send a two-factor code over the account's own transport. */
+    private const string SEND_CODES = 'POLKURIER_API_SEND_CODES';
+
     protected PolkurierWebservice $sdk;
 
     protected function setUp(): void
@@ -80,6 +83,18 @@ abstract class IntegrationTestCase extends TestCase
             ),
             serializerConfig: new SerializerConfig(strictResponses: true),
         );
+    }
+
+    /**
+     * A two-factor code valid at the moment of the run, from POLKURIER_API_TWO_FACTOR_CODE. A code
+     * lives for one short window, so it is read per call and never kept. Verifying a token on its own
+     * does not spend the requirement: the call the token belongs to is refused without a code too.
+     *
+     * @return string the code, or '' when none is set
+     */
+    protected static function twoFactorCode(): string
+    {
+        return (string)(\getenv('POLKURIER_API_TWO_FACTOR_CODE') ?: '');
     }
 
     /**
@@ -134,6 +149,23 @@ abstract class IntegrationTestCase extends TestCase
         }
 
         return \strtolower((string)\parse_url($url, \PHP_URL_HOST));
+    }
+
+    /**
+     * Skips a test that registers or resends a two-factor token unless POLKURIER_API_SEND_CODES=1.
+     *
+     * Registering puts a code on the account's transport: an SMS or an e-mail goes out, reaching a
+     * real phone or inbox, while an authenticator is only marked as delivered and nothing leaves
+     * the service. Having a code to send with the request says nothing about which it is, since an
+     * operator can read one from any of them, so the gate covers the call rather than the account.
+     *
+     * @return void
+     */
+    protected static function requireCodeSending(): void
+    {
+        if (\getenv(self::SEND_CODES) !== '1') {
+            self::markTestSkipped('Sends a code; set ' . self::SEND_CODES . '=1 to run it.');
+        }
     }
 
     /**

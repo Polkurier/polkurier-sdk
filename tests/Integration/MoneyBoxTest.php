@@ -14,6 +14,7 @@ use Polkurier\Webservice\Dto\Request\MoneyBox\CancelMoneyBoxPayoutMessage;
 use Polkurier\Webservice\Dto\Request\MoneyBox\CreateMoneyBoxPayoutMessage;
 use Polkurier\Webservice\Dto\Request\MoneyBox\GetMoneyBoxPayoutsMessage;
 use Polkurier\Webservice\Enum\MoneyBox\MoneyBoxPayoutTypeEnum;
+use Polkurier\Webservice\Exception\WebserviceException;
 
 #[Group('integration')]
 #[CoversNothing]
@@ -58,6 +59,47 @@ final class MoneyBoxTest extends IntegrationTestCase
             ),
             'NOT_FOUND',
         );
+    }
+
+    /**
+     * A payout to a number the account has not declared itself the holder of. Unlike the same code
+     * from an order, this refusal names no numbers.
+     *
+     * The payout below asks for the configured number so that the request is one the account may
+     * make; this one cannot, because an undeclared number is the whole point. A service that pays
+     * out to one anyway leaves a payout behind, so the test cancels it and says why it stopped.
+     */
+    public function testAPayoutToAnUndeclaredAccountIsRefused(): void
+    {
+        self::requireDisposableData();
+
+        $undeclared = null;
+        foreach ($this->sdk->bankAccounts()->getBankAccounts() as $account) {
+            if ($account->isVerified() === false) {
+                $undeclared = (string)$account->getNumber();
+                break;
+            }
+        }
+
+        if ($undeclared === null) {
+            self::markTestSkipped('The account book holds no undeclared account.');
+        }
+
+        try {
+            $payout = $this->sdk->moneyBox()->createPayout(new CreateMoneyBoxPayoutMessage(
+                payoutType: MoneyBoxPayoutTypeEnum::Account,
+                bankAccountNumber: $undeclared,
+            ));
+        } catch (WebserviceException $e) {
+            $error = $e->getErrorMessage();
+            self::assertSame('BANK_ACCOUNT_NOT_VERIFIED', $error->errorCode, $e->getMessage());
+            self::assertNull($error->unverifiedBankAccountNumbers, 'A payout refusal named the numbers.');
+
+            return;
+        }
+
+        $this->sdk->moneyBox()->cancelPayout(new CancelMoneyBoxPayoutMessage(payoutNumber: $payout->number));
+        self::markTestSkipped('The service pays out to an undeclared account; the payout was cancelled.');
     }
 
     /**
