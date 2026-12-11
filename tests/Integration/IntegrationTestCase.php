@@ -36,6 +36,9 @@ use Polkurier\Webservice\Serializer\SerializerConfig;
  */
 abstract class IntegrationTestCase extends TestCase
 {
+    /** Set to 1 for a service whose every account is test data, so tests that change data may run. */
+    private const string DISPOSABLE_DATA = 'POLKURIER_API_DISPOSABLE_DATA';
+
     protected PolkurierWebservice $sdk;
 
     protected function setUp(): void
@@ -80,14 +83,70 @@ abstract class IntegrationTestCase extends TestCase
     }
 
     /**
-     * Skips a test that changes data unless the suite runs against the sandbox.
+     * Skips a test that changes data unless the service holds data that may be changed: the sandbox,
+     * or a service POLKURIER_API_DISPOSABLE_DATA marks as holding test data only. A URL on the
+     * production host is refused whatever that variable says, whichever scheme, port or path it
+     * carries, so a stray export cannot point a writing test at a real account.
+     *
+     * @return void
+     */
+    protected static function requireDisposableData(): void
+    {
+        $url = \rtrim(self::url(), '/');
+        if ($url === Config::SANDBOX_API_URL) {
+            return;
+        }
+
+        if (!self::isHostOf($url, Config::API_URL) && \getenv(self::DISPOSABLE_DATA) === '1') {
+            return;
+        }
+
+        self::markTestSkipped(
+            'Changes data, so it runs against ' . Config::SANDBOX_API_URL . ' or a service '
+            . self::DISPOSABLE_DATA . '=1 marks as holding test data only.',
+        );
+    }
+
+    /**
+     * Whether a URL names the same host as another, so that a different scheme, port or path does
+     * not read as a different service. A URL without a scheme is taken as a bare host.
+     *
+     * @param string $url
+     * @param string $other
+     *
+     * @return bool
+     */
+    private static function isHostOf(string $url, string $other): bool
+    {
+        return \strcasecmp(self::hostOf($url), self::hostOf($other)) === 0;
+    }
+
+    /**
+     * @param string $url
+     *
+     * @return string the host alone, lowercased, or '' when the URL names none
+     */
+    private static function hostOf(string $url): string
+    {
+        $url = \trim($url);
+        if ($url !== '' && \preg_match('#^[a-z][a-z0-9+.\-]*://#i', $url) !== 1) {
+            $url = 'https://' . $url;
+        }
+
+        return \strtolower((string)\parse_url($url, \PHP_URL_HOST));
+    }
+
+    /**
+     * Skips a test that depends on the sandbox answering as it does, rather than merely needing a
+     * service whose data may be changed. A call that reaches people or systems outside the service
+     * belongs here: the sandbox refuses it, and another service may carry it out.
      *
      * @return void
      */
     protected static function requireSandbox(): void
     {
         if (\rtrim(self::url(), '/') !== Config::SANDBOX_API_URL) {
-            self::markTestSkipped('Changes data, so it runs only against ' . Config::SANDBOX_API_URL . '.');
+            self::markTestSkipped('Checks how ' . Config::SANDBOX_API_URL . ' answers, so it runs only there.');
         }
     }
 
@@ -142,17 +201,18 @@ abstract class IntegrationTestCase extends TestCase
      * @template T
      *
      * @param callable(): T $call
-     * @param string $code the `error_code` the refusal carries
+     * @param list<string> $codes the `error_code` values a refusal may carry, one per service state
+     *        the call is legitimately refused in
      * @param string $reason what the rest of the test needs, as the skip reports it
      *
      * @return T
      */
-    protected static function completeOrAssertRefusal(callable $call, string $code, string $reason): mixed
+    protected static function completeOrAssertRefusal(callable $call, array $codes, string $reason): mixed
     {
         try {
             return $call();
         } catch (WebserviceException $e) {
-            self::assertSame($code, $e->getErrorMessage()->errorCode, $e->getMessage());
+            self::assertContains($e->getErrorMessage()->errorCode, $codes, $e->getMessage());
         }
 
         self::markTestSkipped($reason);

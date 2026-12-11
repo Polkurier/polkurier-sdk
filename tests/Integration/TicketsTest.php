@@ -72,7 +72,7 @@ final class TicketsTest extends IntegrationTestCase
      */
     public function testAContactFormIsSubmitted(): void
     {
-        self::requireSandbox();
+        self::requireDisposableData();
 
         $invoices = $this->sdk->invoices()->getInvoices(new GetInvoicesMessage(type: InvoiceTypeEnum::Invoice));
         if ($invoices->result === []) {
@@ -98,7 +98,7 @@ final class TicketsTest extends IntegrationTestCase
 
     public function testATicketIsOpenedWithAFile(): string
     {
-        self::requireSandbox();
+        self::requireDisposableData();
 
         $ticket = $this->sdk->tickets()->createTicket(new CreateTicketMessage(
             topicId: self::TOPIC,

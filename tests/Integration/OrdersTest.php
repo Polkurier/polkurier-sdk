@@ -48,7 +48,7 @@ final class OrdersTest extends IntegrationTestCase
 
     public function testAnOrderIsPlaced(): string
     {
-        self::requireSandbox();
+        self::requireDisposableData();
 
         $created = $this->sdk->orders()->createOrder(self::order());
 

@@ -66,7 +66,7 @@ final class MoneyBoxTest extends IntegrationTestCase
      */
     public function testAPayoutIsCreated(): string
     {
-        self::requireSandbox();
+        self::requireDisposableData();
 
         $configured = $this->sdk->moneyBox()->getMoneyBoxConfig()->bankAccountNumber;
         if ($configured === '') {

@@ -56,7 +56,7 @@ final class BankAccountsTest extends IntegrationTestCase
 
     public function testAnAccountIsRegistered(): string
     {
-        self::requireSandbox();
+        self::requireDisposableData();
 
         $token = (string)(\getenv('POLKURIER_API_TWO_FACTOR_TOKEN') ?: '');
 
@@ -65,8 +65,9 @@ final class BankAccountsTest extends IntegrationTestCase
                 bankAccount: new BankAccount(name: self::NAME, number: self::NUMBER),
                 twoFactorToken: $token ?: null,
             )),
-            'TWO_FACTOR_CODE_REQUIRED',
-            'Set POLKURIER_API_TWO_FACTOR_TOKEN to a confirmed token to register an account.',
+            ['TWO_FACTOR_CODE_REQUIRED', 'BANK_ACCOUNT_OWNERSHIP_STATEMENT_REQUIRED'],
+            'Registering needs POLKURIER_API_TWO_FACTOR_TOKEN set to a confirmed token, and a holder '
+            . 'declaration where the service requires one.',
         );
 
         self::assertNotNull($account->getId());
