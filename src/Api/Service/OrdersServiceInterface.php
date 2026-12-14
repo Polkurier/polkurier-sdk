@@ -306,8 +306,21 @@ interface OrdersServiceInterface
      * ```
      * A cash-on-delivery return to the money box, on an account with no bank account at all.
      *
-     * Both arise only where the service requires a declared account holder. With
+     * Both arise only where the service requires a declared account holder, and four kinds of order
+     * stand outside the rule even there: a sandbox order, one sent or delivered at a point, one on
+     * your own carrier agreement, and one whose cash-on-delivery amount is zero. With
      * `features.bank_account_verification` off in `get_system_info`, no order meets either.
+     *
+     * A return to the money box weighs the whole account book rather than one number: it passes once
+     * any account in the book is verified, and where an automatic payout is set, that payout account
+     * is the one that has to be. An account book holding nothing raises BANK_ACCOUNT_REQUIRED, which
+     * no declaration answers. A subaccount counts the main account's book beside its own.
+     *
+     * A failure the order creator reports carries `status_code` and `error_code` in two shapes only:
+     * the bank-account ones above, and a validation failure naming at least one field. Everything
+     * else it reports, a validation failure whose field map comes out empty included, answers with
+     * code 0 and an empty symbol, and the API drops both keys from the body rather than sending them
+     * zero and empty.
      *
      * @param CreateOrderMessage $createOrderMessage
      *

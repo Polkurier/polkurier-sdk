@@ -341,7 +341,10 @@ interface AccountServiceInterface
      * {"status": "error", "status_code": 403, "error_code": "FORBIDDEN",
      *  "response": "W celu zmiany danych prosimy o kontakt poprzez formularz kontaktowy na stronie www.polkurier.pl"}
      * ```
-     * The invoice lock. An invoiced account gets this whatever it sends.
+     * The invoice lock, raised by four account states: a subaccount, an account on an agreement, one
+     * whose automatic price-list proposal is accepted, and one that has had invoices issued. All four
+     * answer FORBIDDEN; a subaccount is told the main account holds the data, the other three share
+     * the message above, so the state behind a refusal is not readable from it.
      * ```json
      * {"status": "error", "status_code": 24, "error_code": "PARAMETER_INVALID",
      *  "response": "Błędna wartość parametru [type]. Musi zawierać się w zbiorze [COMPANY, PERSON]"}
