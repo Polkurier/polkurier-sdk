@@ -291,6 +291,36 @@ interface OrdersServiceInterface
      * ```
      * Some validation failures come with this code instead, the first failing field in brackets and
      * the field errors in `validation_errors`.
+     * ```json
+     * {"status": "error", "status_code": 35, "error_code": "BANK_ACCOUNT_NOT_VERIFIED",
+     *  "response": "Rachunek bankowy do zwrotu pobrania wymaga oświadczenia o posiadaczu rachunku.",
+     *  "unverified_bank_accounts": ["61109010140000071219812874"]}
+     * ```
+     * The cash-on-delivery return would reach an account whose holder has not been declared. The
+     * numbers sit at the top level of the body, beside `error_code` and not inside `response`, and
+     * are left out when there are none;
+     * {@see \Polkurier\Webservice\Exception\WebserviceException::getErrorMessage()} carries them.
+     * ```json
+     * {"status": "error", "status_code": 36, "error_code": "BANK_ACCOUNT_REQUIRED",
+     *  "response": "Zamówienie ze zwrotem pobrania na saldo pobrań (do skarbonki) wymaga numeru rachunku bankowego na koncie. Dodaj rachunek w zakładce Ustawienia → Konta bankowe."}
+     * ```
+     * A cash-on-delivery return to the money box, on an account with no bank account at all.
+     *
+     * Both arise only where the service requires a declared account holder, and four kinds of order
+     * stand outside the rule even there: a sandbox order, one sent or delivered at a point, one on
+     * your own carrier agreement, and one whose cash-on-delivery amount is zero. With
+     * `features.bank_account_verification` off in `get_system_info`, no order meets either.
+     *
+     * A return to the money box weighs the whole account book rather than one number: it passes once
+     * any account in the book is verified, and where an automatic payout is set, that payout account
+     * is the one that has to be. An account book holding nothing raises BANK_ACCOUNT_REQUIRED, which
+     * no declaration answers. A subaccount counts the main account's book beside its own.
+     *
+     * A failure the order creator reports carries `status_code` and `error_code` in two shapes only:
+     * the bank-account ones above, and a validation failure naming at least one field. Everything
+     * else it reports, a validation failure whose field map comes out empty included, answers with
+     * code 0 and an empty symbol, and the API drops both keys from the body rather than sending them
+     * zero and empty.
      *
      * @param CreateOrderMessage $createOrderMessage
      *

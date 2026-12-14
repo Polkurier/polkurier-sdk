@@ -37,7 +37,10 @@ use Symfony\Component\Serializer\Attribute as Serializer;
  * `default` is for senders only: it makes this the preselected sender, or the preselected
  * alternative return address.
  *
- * A sender entry needs an email address, a recipient entry does not.
+ * A sender entry needs an email address, a recipient entry does not. Delivery to an InPost parcel
+ * locker is the exception: the recipient's address has to be one that parses, or the order is
+ * refused. Where it is unknown, the sender's own address stands in, and InPost's notices about
+ * the parcel then reach the sender rather than the recipient.
  *
  * `shared` and `point` are reported by the API and not sent.
  *

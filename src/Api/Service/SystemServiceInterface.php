@@ -47,7 +47,12 @@ interface SystemServiceInterface
      * size limits, the minimum coupon length, the bank verification transfer amount, and how long a
      * customer has to accept revised terms. These values can change without an API version bump.
      *
-     * `features` holds feature flags keyed by name.
+     * `features` holds feature flags keyed by name; a key the response does not carry tells nothing
+     * about the feature. `bank_account_verification` carries the service-wide switch for requiring a
+     * declared account holder on cash-on-delivery returns, and is sent whether it is on or off. Off,
+     * no account is asked to declare; on, an account is asked unless the service exempts it.
+     *
+     * `bank_accounts` holds the wording of that declaration, to show word for word.
      *
      * The response has no account data, so it can be cached and shared across a process.
      *
@@ -75,7 +80,12 @@ interface SystemServiceInterface
      *             "user_pin_max_length": 8,
      *             "two_factor_code_length": 6,
      *             "two_factor_resend_throttle": 60
-     *         }
+     *         },
+     *         "bank_accounts": {
+     *             "ownership_statement": "…",
+     *             "ownership_statement_version": 1
+     *         },
+     *         "features": {"fcm_multi_account": true, "bank_account_verification": true}
      *     }
      * }
      * ```

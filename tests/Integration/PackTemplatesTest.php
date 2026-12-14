@@ -19,7 +19,7 @@ final class PackTemplatesTest extends IntegrationTestCase
 {
     public function testATemplateIsSaved(): string
     {
-        self::requireSandbox();
+        self::requireDisposableData();
 
         $template = $this->sdk->packTemplates()->savePackTemplates(new PackTemplate(
             name: 'SDK box ' . \bin2hex(\random_bytes(3)),

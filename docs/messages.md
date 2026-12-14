@@ -196,7 +196,7 @@ and writes the record's fields at the top level of the payload
 | Message | Holds | Plus |
 |---------|-------|------|
 | [`Dto\Request\Order\CreateOrderMessage`](../src/Dto/Request/Order/CreateOrderMessage.php) | [`Order`](../src/Entity/Order.php) | `couponCode` |
-| [`Dto\Request\BankAccount\SaveBankAccountMessage`](../src/Dto/Request/BankAccount/SaveBankAccountMessage.php) | [`BankAccount`](../src/Entity/BankAccount.php) | `twoFactorToken`, `twoFactorCode`, `accessPin` |
+| [`Dto\Request\BankAccount\SaveBankAccountMessage`](../src/Dto/Request/BankAccount/SaveBankAccountMessage.php) | [`BankAccount`](../src/Entity/BankAccount.php) | `twoFactorToken`, `twoFactorCode`, `accessPin`, `ownershipStatementAccepted` |
 | [`Dto\Request\Account\SavePhoneNumberMessage`](../src/Dto/Request/Account/SavePhoneNumberMessage.php) | [`PhoneNumber`](../src/Entity/PhoneNumber.php) | `twoFactorToken`, `twoFactorCode` |
 
 [`AddressesServiceInterface::saveAddress()`](../src/Api/Service/AddressesServiceInterface.php) and

@@ -177,4 +177,25 @@ final class ApiCodeEnumTest extends TestCase
         self::assertFalse(ApiErrorCodeEnum::PinAttemptsExceeded->rejectsCredentials());
         self::assertFalse(ApiErrorCodeEnum::PinVerificationBusy->rejectsCredentials());
     }
+
+    public function testRecognisesTheCodesApi118Documents(): void
+    {
+        $byStatusCode = [
+            34 => ApiErrorCodeEnum::BankAccountOwnershipStatementRequired,
+            35 => ApiErrorCodeEnum::BankAccountNotVerified,
+            36 => ApiErrorCodeEnum::BankAccountRequired,
+            37 => ApiErrorCodeEnum::BankAccountInUse,
+            38 => ApiErrorCodeEnum::BankAccountPendingPayout,
+            39 => ApiErrorCodeEnum::BankAccountDefaultMoneyBoxPayout,
+            40 => ApiErrorCodeEnum::BankAccountLastWithMoneyBoxFunds,
+            41 => ApiErrorCodeEnum::MoneyBoxPayoutInProgress,
+        ];
+
+        foreach ($byStatusCode as $statusCode => $case) {
+            self::assertSame($statusCode, $case->getStatusCode());
+            self::assertSame($case, ApiErrorCodeEnum::findByStatusCode($statusCode));
+            self::assertSame($case, ApiErrorCodeEnum::from($case->value));
+            self::assertFalse($case->rejectsCredentials());
+        }
+    }
 }

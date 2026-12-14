@@ -116,7 +116,8 @@ interface CourierServiceInterface
      * `pickupdate` says whether the carrier can collect that day; `time` lists its windows.
      * Carriers without windows return an empty list, so check the flag, not the list.
      *
-     * getCourierPickupTime() lists the coming days the carrier can collect on.
+     * getCourierPickupTime() lists the coming days the carrier can collect on, and carries the rule
+     * by which SUUS and the Raben international services answer differently either side of noon.
      *
      * Endpoint: `pickup_courier`
      *
@@ -220,11 +221,18 @@ interface CourierServiceInterface
      * }
      * ```
      *
+     * Three carriers set their earliest date by the hour the call is made. SUUS takes a pickup on
+     * the current day until 12:00:00 inclusive, and from the next working day after that. Raben
+     * Export and Raben Import never take the current day: the first working day after today until
+     * 12:00:00 inclusive, the second after it. Raben's domestic service has no such hour and always
+     * offers the first working day after today. Asking either side of noon therefore answers
+     * differently on the same day.
+     *
      * Common errors:
      * ```json
      * {"status": "error", "response": "Brak kodu pocztowego nadawcy"}
      * ```
-     * `shipfrom` is missing.
+     * `shipfrom` is missing. This refusal carries neither `status_code` nor `error_code`.
      *
      * @param GetPickupTimeMessage $getPickupTimeMessage
      *

@@ -36,7 +36,7 @@ use Polkurier\Webservice\Exception\WebserviceException;
  * The account: profile, balances, preferences, credentials and phone numbers.
  *
  * Most integrations call getAccountInfo() first. Its flags say whether the account can place orders
- * and which operations take the security PIN instead of a two-factor code.
+ * and which operations take the security PIN.
  *
  * Errors come back with HTTP 200 and `status: "error"`, so check the envelope, not the HTTP status.
  * `status_code` and `error_code` are both optional: an error may have both, one or neither:
@@ -59,7 +59,7 @@ interface AccountServiceInterface
      * Orders are refused while `is_email_verified` is false or `is_delete_requested` is true.
      * With `require_agreement_verification` true, the account has to complete identity verification,
      * see {@see \Polkurier\Webservice\Api\Service\AccountVerificationServiceInterface}. `pin_locks`
-     * says which operations take the security PIN instead of a two-factor code.
+     * says which operations take the security PIN.
      *
      * Balances are in PLN. The money box has 3 of them: the total held, the part available to
      * withdraw now, and the part already committed to a payout.
@@ -341,7 +341,10 @@ interface AccountServiceInterface
      * {"status": "error", "status_code": 403, "error_code": "FORBIDDEN",
      *  "response": "W celu zmiany danych prosimy o kontakt poprzez formularz kontaktowy na stronie www.polkurier.pl"}
      * ```
-     * The invoice lock. An invoiced account gets this whatever it sends.
+     * The invoice lock, raised by four account states: a subaccount, an account on an agreement, one
+     * whose automatic price-list proposal is accepted, and one that has had invoices issued. All four
+     * answer FORBIDDEN; a subaccount is told the main account holds the data, the other three share
+     * the message above, so the state behind a refusal is not readable from it.
      * ```json
      * {"status": "error", "status_code": 24, "error_code": "PARAMETER_INVALID",
      *  "response": "Błędna wartość parametru [type]. Musi zawierać się w zbiorze [COMPANY, PERSON]"}

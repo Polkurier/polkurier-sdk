@@ -170,7 +170,8 @@ interface MoneyBoxServiceInterface
      * The payout type, ACCOUNT by default, decides the destination fields. Nothing is filled in
      * from getMoneyBoxConfig():
      *
-     * - bank transfer: an account number from the saved bank accounts, otherwise FORBIDDEN;
+     * - bank transfer: an account number from the saved bank accounts, otherwise FORBIDDEN. Where
+     *   the API enforces verification, the account must also be verified;
      * - postal money order: the postal address.
      *
      * Without a fee payment type, the fee is deducted from the money box, or added to an invoice
@@ -248,6 +249,17 @@ interface MoneyBoxServiceInterface
      *  "response": "Brak środków do wypłaty [cods]", "validation_errors": {"cods": ["Brak środków do wypłaty"]}}
      * ```
      * Nothing to pay out among the selected orders.
+     * ```json
+     * {"status": "error", "status_code": 35, "error_code": "BANK_ACCOUNT_NOT_VERIFIED",
+     *  "response": "Rachunek do wypłaty wymaga oświadczenia o posiadaczu rachunku. Złóż je w zakładce Ustawienia → Konta bankowe, w edycji rachunku."}
+     * ```
+     * The account is saved but not verified, on an account the API enforces verification for.
+     * Unlike the same code from an order, this one names no numbers.
+     * ```json
+     * {"status": "error", "status_code": 41, "error_code": "MONEY_BOX_PAYOUT_IN_PROGRESS",
+     *  "response": "Trwa zapisywanie innej wypłaty z salda pobrań — spróbuj ponownie za chwilę."}
+     * ```
+     * Another payout of this account is being saved. Nothing was ordered, so retry.
      *
      * @param CreateMoneyBoxPayoutMessage $createMoneyBoxPayoutMessage
      *

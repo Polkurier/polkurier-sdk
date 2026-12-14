@@ -14,6 +14,7 @@ use Polkurier\Webservice\Dto\Request\Account\SavePayerAddressMessage;
 use Polkurier\Webservice\Dto\Request\BankAccount\SaveBankAccountMessage;
 use Polkurier\Webservice\Dto\Request\Contact\SaveContactFormMessage;
 use Polkurier\Webservice\Dto\Response\Account\AccountInfoMessage;
+use Polkurier\Webservice\Dto\Response\ErrorMessage;
 use Polkurier\Webservice\Dto\Response\Invoice\InvoiceMessage;
 use Polkurier\Webservice\Dto\Response\MoneyBox\MoneyBoxConfigMessage;
 use Polkurier\Webservice\Dto\Response\Ticket\TicketListMessage;
@@ -259,16 +260,6 @@ final class PersonalDataRedactorTest extends TestCase
     }
 
     /**
-     * The fields as a logged body carries them: under one key, walked beside the class that wrote
-     * them. A class map names the keys of the level below the body's own, and which key that is
-     * belongs to the caller, not to the redactor.
-     *
-     * @param class-string $class
-     * @param array<string, mixed> $fields
-     *
-     * @return array<array-key, mixed>
-     */
-    /**
      * A contact form names its own fields, so a field name can be anything the form chooses,
      * including something that spells a number. `json_decode` reads the key of `{"17": …}` as the
      * integer 17, and a mark is keyed by the wire name as written, so a level whose keys a class
@@ -282,6 +273,37 @@ final class PersonalDataRedactorTest extends TestCase
             ['17' => PersonalDataRedactor::MASK, 'name' => PersonalDataRedactor::MASK],
             self::redacted(SaveContactFormMessage::class, ['17' => 'Jan Kowalski', 'name' => 'Jan Kowalski']),
         );
+    }
+
+    /**
+     * The numbers an order's refusal names sit at the top level of the body, beside `error_code`
+     * rather than inside the data a request would carry, so the mark has to reach a field of the
+     * envelope itself.
+     *
+     * @return void
+     */
+    public function testTheAccountsAnOrderWasRefusedOverAreMasked(): void
+    {
+        $body = \json_encode([
+            'status' => 'error',
+            'status_code' => 35,
+            'error_code' => 'BANK_ACCOUNT_NOT_VERIFIED',
+            'response' => 'Rachunek bankowy do zwrotu pobrania wymaga oświadczenia o posiadaczu rachunku.',
+            ErrorMessage::FIELD_UNVERIFIED_BANK_ACCOUNT_NUMBERS => [self::NUMBER],
+        ], \JSON_THROW_ON_ERROR);
+
+        $redacted = \json_decode(
+            new PersonalDataRedactor()->redactJson($body, [], ErrorMessage::class),
+            true,
+            flags: \JSON_THROW_ON_ERROR,
+        );
+
+        self::assertIsArray($redacted);
+        self::assertSame(
+            PersonalDataRedactor::MASK,
+            $redacted[ErrorMessage::FIELD_UNVERIFIED_BANK_ACCOUNT_NUMBERS],
+        );
+        self::assertSame('BANK_ACCOUNT_NOT_VERIFIED', $redacted['error_code']);
     }
 
     /**

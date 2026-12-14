@@ -55,7 +55,7 @@ final class UtilsTest extends IntegrationTestCase
             authorization: new AuthorizationMessage(token: '', login: ''),
             platform: 'polkurier-sdk-tests',
             platformVersion: '2.0.0',
-            apiUrl: (string)\getenv('POLKURIER_API_URL'),
+            apiUrl: self::url(),
             validatePayloads: false,
         ));
 
