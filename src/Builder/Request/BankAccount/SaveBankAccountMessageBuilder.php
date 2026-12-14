@@ -13,10 +13,10 @@ use Polkurier\Webservice\Entity\BankAccount;
 use Polkurier\Webservice\Exception\InvalidArgumentException;
 
 /**
- * Assembles a bank account to register or update.
+ * Assembles a save of a bank account, with the confirmations the API may require.
  *
- * While `get_account_info` reports the bank-account PIN lock on, every save needs the security PIN.
- * Otherwise registering, or changing the number or default flag, needs the two-factor fields.
+ * The access PIN, while `get_account_info` reports the bank-account PIN lock on, and the two-factor
+ * fields are decided independently of each other, so a save can need both.
  *
  * @api
  */
@@ -60,6 +60,17 @@ class SaveBankAccountMessageBuilder extends AbstractBuilder
     public function setAccessPin(?string $accessPin): static
     {
         return $this->set('accessPin', $accessPin);
+    }
+
+    /**
+     * @param bool|null $ownershipStatementAccepted true only for a declaration the owner made
+     *        themselves, having read the statement `get_system_info` returns
+     *
+     * @return static
+     */
+    public function setOwnershipStatementAccepted(?bool $ownershipStatementAccepted): static
+    {
+        return $this->set('ownershipStatementAccepted', $ownershipStatementAccepted);
     }
 
     /**

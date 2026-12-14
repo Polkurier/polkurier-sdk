@@ -9,6 +9,7 @@ namespace Polkurier\Webservice\Dto\Response;
 
 use Polkurier\Webservice\Api\MessageInterface;
 use Polkurier\Webservice\Enum\Http\ResponseStatusEnum;
+use Polkurier\Webservice\Log\Attribute\PersonalData;
 use Polkurier\Webservice\Log\Attribute\Sensitive;
 use Symfony\Component\Serializer\Attribute as Serializer;
 
@@ -28,6 +29,7 @@ final readonly class ErrorMessage implements MessageInterface
     public const string FIELD_ERROR_CODE = 'error_code';
     public const string FIELD_VALIDATION_ERRORS = 'validation_errors';
     public const string FIELD_NONCE = 'nonce';
+    public const string FIELD_UNVERIFIED_BANK_ACCOUNT_NUMBERS = 'unverified_bank_accounts';
     /**-@#*/
 
     /**
@@ -37,6 +39,7 @@ final readonly class ErrorMessage implements MessageInterface
      * @param string|null $errorCode
      * @param array<string, string[]>|null $validationErrors
      * @param string|null $nonce
+     * @param list<string>|null $unverifiedBankAccountNumbers
      */
     public function __construct(
         #[Serializer\SerializedName(self::FIELD_STATUS)]
@@ -80,5 +83,19 @@ final readonly class ErrorMessage implements MessageInterface
         #[Serializer\SerializedName(self::FIELD_NONCE)]
         #[Sensitive]
         public ?string $nonce = null,
+
+        /**
+         * The bank account numbers an order's cash-on-delivery return could not reach.
+         *
+         * Sent with BANK_ACCOUNT_NOT_VERIFIED, and only from an order: the same code from a money
+         * box payout carries no list. The numbers come as the account holds them, so strip spaces,
+         * dashes and a leading `PL` before matching them against your own.
+         *
+         * @var list<string>|null null for any other error, and when every number was verified: the
+         *      API drops empty fields
+         */
+        #[Serializer\SerializedName(self::FIELD_UNVERIFIED_BANK_ACCOUNT_NUMBERS)]
+        #[PersonalData]
+        public ?array $unverifiedBankAccountNumbers = null,
     ) {}
 }

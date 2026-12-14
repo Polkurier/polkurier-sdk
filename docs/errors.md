@@ -175,7 +175,7 @@ function fieldErrors(\Throwable $e): array
 
 ### The code enums
 
-[`Enum\Http\ApiErrorCodeEnum`](../src/Enum/Http/ApiErrorCodeEnum.php) holds the 48 conditions the API is known to report. Each case's
+[`Enum\Http\ApiErrorCodeEnum`](../src/Enum/Http/ApiErrorCodeEnum.php) holds the conditions the API is known to report. Each case's
 value is the `error_code` string, [`ApiErrorCodeEnum::getStatusCode()`](../src/Enum/Http/ApiErrorCodeEnum.php) gives the numeric `status_code`,
 and [`ApiErrorCodeEnum::findByStatusCode()`](../src/Enum/Http/ApiErrorCodeEnum.php) maps a number back. A few status codes stand for more
 than one condition (the two-factor 506006, for one), and those map back to null, so the
@@ -234,7 +234,7 @@ ApiErrorCodeEnum::TooManyRequests->isTransient();
 
 Every other [`WebserviceException`](../src/Exception/WebserviceException.php) usually reports something the next attempt will hit
 again, so the request, the account or the data has to change first. `PIN_VERIFICATION_BUSY` (33)
-is one exception the next section names.
+and `MONEY_BOX_PAYOUT_IN_PROGRESS` (41) are the two exceptions the next section names.
 
 The fault clearing is not the same as the call being safe to repeat. A read can go again after a
 wait. A write has no idempotency key, so one that failed this way may still have gone through, and
@@ -254,7 +254,8 @@ MalformedResponseException ...................... rarely: maybe after a proxy gl
                                                   an unexpected payload
 WebserviceException ............................. usually no: the request, the account or the
                                                   data has to change first. PIN_VERIFICATION_BUSY
-                                                  is one exception below
+                                                  and MONEY_BOX_PAYOUT_IN_PROGRESS are the two
+                                                  exceptions below
 TransientException
 ├── on a read ................................... yes, after a wait
 └── on a write .................................. only after checking it didn't go through
@@ -267,6 +268,10 @@ Two error codes of the PIN check say it outright. `PIN_VERIFICATION_BUSY` (33) m
 of the same account's PIN was running: retry at once, the attempt wasn't counted.
 `PIN_ATTEMPTS_EXCEEDED` (32) means too many wrong PINs: checking is blocked for a while, even for
 the right PIN, so don't retry.
+
+A third says it as plainly. `MONEY_BOX_PAYOUT_IN_PROGRESS` (41) means another payout of the same
+account was being saved, and that nothing was ordered, so the retry is safe even though the call
+is a write.
 
 The risky case is a [`ConnectionException`](../src/Exception/ConnectionException.php) or a [`TransientException`](../src/Exception/TransientException.php) on a write. A write such as
 [`OrdersServiceInterface::createOrder()`](../src/Api/Service/OrdersServiceInterface.php), [`MoneyBoxServiceInterface::createPayout()`](../src/Api/Service/MoneyBoxServiceInterface.php) or [`AddressesServiceInterface::saveAddress()`](../src/Api/Service/AddressesServiceInterface.php) without an id may already have gone through,

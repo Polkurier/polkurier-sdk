@@ -13,7 +13,8 @@ use Symfony\Component\Serializer\Attribute as Serializer;
 /**
  * Which operations the account has put behind its security PIN.
  *
- * When a lock is on, the matching operation takes the security PIN instead of a two-factor code.
+ * A lock means the matching operation takes the security PIN. It does not mean the PIN stands in
+ * for a two-factor code: only `COD_MONEY_BOX` does that, and only on the one payout it covers.
  *
  * @api
  */
@@ -30,8 +31,11 @@ final readonly class PinLocksMessage implements MessageInterface
     /**
      * @param bool $pinSettings changing which operations are locked is itself locked; true whenever
      *        the account has a security PIN
-     * @param bool $bankAccountsEdit adding, changing or removing a bank account is locked
-     * @param bool $codMoneyBox money box settings and payouts are locked
+     * @param bool $bankAccountsEdit adding, changing or removing a bank account is locked. The PIN
+     *        unlocks editing; whether the save also needs a two-factor token is decided on its own
+     * @param bool $codMoneyBox money box payouts are locked. The API weighs it on one payout only,
+     *        a money order to an address other than the account's saved one, and there the PIN
+     *        replaces the two-factor token and code
      */
     public function __construct(
         #[Serializer\SerializedName(self::FIELD_PIN_SETTINGS)]

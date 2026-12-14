@@ -20,6 +20,7 @@ use Polkurier\Webservice\Dto\Request\Ticket\GetTicketsMessage;
 use Polkurier\Webservice\Dto\Request\Ticket\SetTicketStatusMessage;
 use Polkurier\Webservice\Dto\Request\Ticket\TicketAttachmentMessage;
 use Polkurier\Webservice\Dto\Request\Ticket\TicketIdMessage;
+use Polkurier\Webservice\Dto\Response\Contact\ContactFormMessage;
 use Polkurier\Webservice\Enum\Contact\ContactFormResultStatusEnum;
 use Polkurier\Webservice\Enum\Invoice\InvoiceTypeEnum;
 use Polkurier\Webservice\Enum\Ticket\TicketStatusEnum;
@@ -43,14 +44,14 @@ final class TicketsTest extends IntegrationTestCase
 
     public function testAContactFormReads(): void
     {
-        $form = $this->sdk->tickets()->getContactForm(new GetContactFormMessage(category: self::TOPIC));
+        $form = $this->formFor(self::TOPIC);
 
         self::assertNotSame('', $form->nonce);
     }
 
     public function testARejectedContactFormAnswerIsReported(): void
     {
-        $form = $this->sdk->tickets()->getContactForm(new GetContactFormMessage(category: self::INVOICE_TOPIC));
+        $form = $this->formFor(self::INVOICE_TOPIC);
 
         $error = self::assertApiError(
             fn() => $this->sdk->tickets()->saveContactForm(new SaveContactFormMessage(
@@ -72,14 +73,14 @@ final class TicketsTest extends IntegrationTestCase
      */
     public function testAContactFormIsSubmitted(): void
     {
-        self::requireSandbox();
+        self::requireDisposableData();
 
         $invoices = $this->sdk->invoices()->getInvoices(new GetInvoicesMessage(type: InvoiceTypeEnum::Invoice));
         if ($invoices->result === []) {
             self::markTestSkipped('The account has no invoice to name on the form.');
         }
 
-        $form = $this->sdk->tickets()->getContactForm(new GetContactFormMessage(category: self::INVOICE_TOPIC));
+        $form = $this->formFor(self::INVOICE_TOPIC);
 
         $result = $this->sdk->tickets()->saveContactForm(new SaveContactFormMessage(
             category: self::INVOICE_TOPIC,
@@ -91,6 +92,28 @@ final class TicketsTest extends IntegrationTestCase
         self::assertSame(ContactFormResultStatusEnum::Success, $result->status);
     }
 
+    /**
+     * The topic's form, or a skip when the service has none for it.
+     *
+     * The ids above are one service's data: another names its topics differently, and the API
+     * answers an id it does not know with `has_form` false, the same answer a real topic without a
+     * form gives. Either way there is no form to submit, so the test says so rather than sending
+     * an empty id and nonce.
+     *
+     * @param string $topic
+     *
+     * @return ContactFormMessage
+     */
+    private function formFor(string $topic): ContactFormMessage
+    {
+        $form = $this->sdk->tickets()->getContactForm(new GetContactFormMessage(category: $topic));
+        if (!$form->hasForm) {
+            self::markTestSkipped('The service publishes no contact form under ' . $topic . '.');
+        }
+
+        return $form;
+    }
+
     public function testTicketsReadAsAPage(): void
     {
         $this->assertReads(fn() => $this->sdk->tickets()->getTickets(new GetTicketsMessage(pageSize: 100, page: 1)));
@@ -98,7 +121,7 @@ final class TicketsTest extends IntegrationTestCase
 
     public function testATicketIsOpenedWithAFile(): string
     {
-        self::requireSandbox();
+        self::requireDisposableData();
 
         $ticket = $this->sdk->tickets()->createTicket(new CreateTicketMessage(
             topicId: self::TOPIC,

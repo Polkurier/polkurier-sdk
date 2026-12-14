@@ -69,7 +69,7 @@ final class AccountTest extends IntegrationTestCase
         $terms = $this->sdk->account()->getRegulations();
         self::assertNotSame('', $terms->id);
 
-        self::requireSandbox();
+        self::requireDisposableData();
         self::assertTrue($this->sdk->account()->acceptRegulations(
             new AcceptRegulationsMessage(regulationsId: $terms->id),
         ));
@@ -80,7 +80,7 @@ final class AccountTest extends IntegrationTestCase
         $terms = $this->sdk->account()->getRegulations();
         self::assertNotSame('', $terms->id);
 
-        self::requireSandbox();
+        self::requireDisposableData();
         self::assertTrue($this->sdk->account()->markRegulationsNotificationShown(
             new MarkRegulationsNotificationShownMessage(regulationsId: $terms->id),
         ));
@@ -99,7 +99,7 @@ final class AccountTest extends IntegrationTestCase
 
     public function testANumberIsAdded(): PhoneNumber
     {
-        self::requireSandbox();
+        self::requireDisposableData();
 
         $number = $this->sdk->account()->savePhoneNumber(
             new SavePhoneNumberMessage(phoneNumber: new PhoneNumber(number: '500600700', name: 'SDK test')),
@@ -120,7 +120,7 @@ final class AccountTest extends IntegrationTestCase
 
     public function testTheDefaultsAreChanged(): void
     {
-        self::requireSandbox();
+        self::requireDisposableData();
         $account = $this->sdk->account();
 
         $settings = $account->saveAccountSettings(new SaveAccountSettingsMessage(
@@ -187,7 +187,7 @@ final class AccountTest extends IntegrationTestCase
 
     public function testTheBillingAddressIsSaved(): void
     {
-        self::requireSandbox();
+        self::requireDisposableData();
 
         self::assertTrue($this->sdk->account()->savePayerAddress(new SavePayerAddressMessage(
             addressType: PayerAddressTypeEnum::Payer,
@@ -213,12 +213,12 @@ final class AccountTest extends IntegrationTestCase
      */
     public function testThePhonePinIsSetAndReadsBack(): void
     {
-        self::requireSandbox();
+        self::requireDisposableData();
         $account = $this->sdk->account();
 
         self::assertTrue(self::completeOrAssertRefusal(
             fn() => $account->changePhonePin(new ChangePinMessage(pin: self::PIN)),
-            'FORBIDDEN',
+            ['FORBIDDEN'],
             'This account may not set a phone PIN.',
         ));
         self::assertTrue($account->validateUserPin(new ValidatePinMessage(pin: self::PIN))->valid);
@@ -234,7 +234,7 @@ final class AccountTest extends IntegrationTestCase
      */
     public function testThePasswordIsChangedAndPutBack(): void
     {
-        self::requireSandbox();
+        self::requireDisposableData();
         $password = (string)(\getenv('POLKURIER_API_PASSWORD') ?: '');
         if ($password === '') {
             self::markTestSkipped('Set POLKURIER_API_PASSWORD to the sandbox account password to run this.');

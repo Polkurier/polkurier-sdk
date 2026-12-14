@@ -291,6 +291,23 @@ interface OrdersServiceInterface
      * ```
      * Some validation failures come with this code instead, the first failing field in brackets and
      * the field errors in `validation_errors`.
+     * ```json
+     * {"status": "error", "status_code": 35, "error_code": "BANK_ACCOUNT_NOT_VERIFIED",
+     *  "response": "Rachunek bankowy do zwrotu pobrania wymaga oświadczenia o posiadaczu rachunku.",
+     *  "unverified_bank_accounts": ["61109010140000071219812874"]}
+     * ```
+     * The cash-on-delivery return would reach an account whose holder has not been declared. The
+     * numbers sit at the top level of the body, beside `error_code` and not inside `response`, and
+     * are left out when there are none;
+     * {@see \Polkurier\Webservice\Exception\WebserviceException::getErrorMessage()} carries them.
+     * ```json
+     * {"status": "error", "status_code": 36, "error_code": "BANK_ACCOUNT_REQUIRED",
+     *  "response": "Zamówienie ze zwrotem pobrania na saldo pobrań (do skarbonki) wymaga numeru rachunku bankowego na koncie. Dodaj rachunek w zakładce Ustawienia → Konta bankowe."}
+     * ```
+     * A cash-on-delivery return to the money box, on an account with no bank account at all.
+     *
+     * Both arise only where the service requires a declared account holder. With
+     * `features.bank_account_verification` off in `get_system_info`, no order meets either.
      *
      * @param CreateOrderMessage $createOrderMessage
      *

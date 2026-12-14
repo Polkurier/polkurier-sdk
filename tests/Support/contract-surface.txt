@@ -250,6 +250,7 @@ Polkurier\Webservice\Builder\Request\BankAccount\SaveBankAccountMessageBuilder: 
 Polkurier\Webservice\Builder\Request\BankAccount\SaveBankAccountMessageBuilder::build(): Polkurier\Webservice\Dto\Request\BankAccount\SaveBankAccountMessage
 Polkurier\Webservice\Builder\Request\BankAccount\SaveBankAccountMessageBuilder::setAccessPin(accessPin: ?string): static
 Polkurier\Webservice\Builder\Request\BankAccount\SaveBankAccountMessageBuilder::setBankAccount(bankAccount: Polkurier\Webservice\Entity\BankAccount): static
+Polkurier\Webservice\Builder\Request\BankAccount\SaveBankAccountMessageBuilder::setOwnershipStatementAccepted(ownershipStatementAccepted: ?bool): static
 Polkurier\Webservice\Builder\Request\BankAccount\SaveBankAccountMessageBuilder::setTwoFactorCode(twoFactorCode: ?string): static
 Polkurier\Webservice\Builder\Request\BankAccount\SaveBankAccountMessageBuilder::setTwoFactorToken(twoFactorToken: ?string): static
 Polkurier\Webservice\Builder\Request\Contact\SaveContactFormMessageBuilder: class extends Polkurier\Webservice\Builder\AbstractBuilder
@@ -492,10 +493,12 @@ Polkurier\Webservice\Dto\Request\BankAccount\DeleteBankAccountMessage::__constru
 Polkurier\Webservice\Dto\Request\BankAccount\SaveBankAccountMessage: final readonly class implements Polkurier\Webservice\Api\MessageInterface, Polkurier\Webservice\Dto\Request\Common\TwoFactorFieldsInterface
 Polkurier\Webservice\Dto\Request\BankAccount\SaveBankAccountMessage::$accessPin: readonly ?string
 Polkurier\Webservice\Dto\Request\BankAccount\SaveBankAccountMessage::$bankAccount: readonly Polkurier\Webservice\Entity\BankAccount
+Polkurier\Webservice\Dto\Request\BankAccount\SaveBankAccountMessage::$ownershipStatementAccepted: readonly ?bool
 Polkurier\Webservice\Dto\Request\BankAccount\SaveBankAccountMessage::$twoFactorCode: readonly ?string
 Polkurier\Webservice\Dto\Request\BankAccount\SaveBankAccountMessage::$twoFactorToken: readonly ?string
 Polkurier\Webservice\Dto\Request\BankAccount\SaveBankAccountMessage::FIELD_ACCESS_PIN = 'access_pin'
-Polkurier\Webservice\Dto\Request\BankAccount\SaveBankAccountMessage::__construct(bankAccount: Polkurier\Webservice\Entity\BankAccount, twoFactorToken: ?string = null, twoFactorCode: ?string = null, accessPin: ?string = null)
+Polkurier\Webservice\Dto\Request\BankAccount\SaveBankAccountMessage::FIELD_OWNERSHIP_STATEMENT_ACCEPTED = 'ownership_statement_accepted'
+Polkurier\Webservice\Dto\Request\BankAccount\SaveBankAccountMessage::__construct(bankAccount: Polkurier\Webservice\Entity\BankAccount, twoFactorToken: ?string = null, twoFactorCode: ?string = null, accessPin: ?string = null, ownershipStatementAccepted: ?bool = null)
 Polkurier\Webservice\Dto\Request\Common\DeleteMessage: final readonly class extends Polkurier\Webservice\Dto\Request\Common\IdMessage implements Polkurier\Webservice\Api\MessageInterface
 Polkurier\Webservice\Dto\Request\Common\IdMessage: readonly abstract class implements Polkurier\Webservice\Api\MessageInterface
 Polkurier\Webservice\Dto\Request\Common\IdMessage::$id: readonly string
@@ -939,6 +942,12 @@ Polkurier\Webservice\Dto\Response\Account\RegulationsMessage::FIELD_ID = 'id'
 Polkurier\Webservice\Dto\Response\Account\RegulationsMessage::FIELD_TITLE = 'title'
 Polkurier\Webservice\Dto\Response\Account\RegulationsMessage::__construct(id: string = '', title: string = '', content: string = '', date: ?DateTimeInterface = null, rawResponse: ?string = null)
 Polkurier\Webservice\Dto\Response\Account\RegulationsMessage::getRawResponse(): ?string
+Polkurier\Webservice\Dto\Response\BankAccount\OwnershipStatementMessage: final readonly class implements Polkurier\Webservice\Api\MessageInterface
+Polkurier\Webservice\Dto\Response\BankAccount\OwnershipStatementMessage::$text: readonly string
+Polkurier\Webservice\Dto\Response\BankAccount\OwnershipStatementMessage::$version: readonly int
+Polkurier\Webservice\Dto\Response\BankAccount\OwnershipStatementMessage::FIELD_TEXT = 'ownership_statement'
+Polkurier\Webservice\Dto\Response\BankAccount\OwnershipStatementMessage::FIELD_VERSION = 'ownership_statement_version'
+Polkurier\Webservice\Dto\Response\BankAccount\OwnershipStatementMessage::__construct(text: string = '', version: int = 0)
 Polkurier\Webservice\Dto\Response\Carrier: final readonly class implements Polkurier\Webservice\Api\MessageInterface
 Polkurier\Webservice\Dto\Response\Carrier::$additionalData: readonly ?Polkurier\Webservice\Dto\Response\Carrier\AdditionalData
 Polkurier\Webservice\Dto\Response\Carrier::$foreignShipments: readonly bool
@@ -1285,14 +1294,16 @@ Polkurier\Webservice\Dto\Response\ErrorMessage::$nonce: readonly ?string
 Polkurier\Webservice\Dto\Response\ErrorMessage::$response: readonly string
 Polkurier\Webservice\Dto\Response\ErrorMessage::$status: readonly Polkurier\Webservice\Enum\Http\ResponseStatusEnum
 Polkurier\Webservice\Dto\Response\ErrorMessage::$statusCode: readonly ?int
+Polkurier\Webservice\Dto\Response\ErrorMessage::$unverifiedBankAccountNumbers: readonly ?array
 Polkurier\Webservice\Dto\Response\ErrorMessage::$validationErrors: readonly ?array
 Polkurier\Webservice\Dto\Response\ErrorMessage::FIELD_ERROR_CODE = 'error_code'
 Polkurier\Webservice\Dto\Response\ErrorMessage::FIELD_NONCE = 'nonce'
 Polkurier\Webservice\Dto\Response\ErrorMessage::FIELD_RESPONSE = 'response'
 Polkurier\Webservice\Dto\Response\ErrorMessage::FIELD_STATUS = 'status'
 Polkurier\Webservice\Dto\Response\ErrorMessage::FIELD_STATUS_CODE = 'status_code'
+Polkurier\Webservice\Dto\Response\ErrorMessage::FIELD_UNVERIFIED_BANK_ACCOUNT_NUMBERS = 'unverified_bank_accounts'
 Polkurier\Webservice\Dto\Response\ErrorMessage::FIELD_VALIDATION_ERRORS = 'validation_errors'
-Polkurier\Webservice\Dto\Response\ErrorMessage::__construct(status: Polkurier\Webservice\Enum\Http\ResponseStatusEnum, response: string, statusCode: ?int = null, errorCode: ?string = null, validationErrors: ?array = null, nonce: ?string = null)
+Polkurier\Webservice\Dto\Response\ErrorMessage::__construct(status: Polkurier\Webservice\Enum\Http\ResponseStatusEnum, response: string, statusCode: ?int = null, errorCode: ?string = null, validationErrors: ?array = null, nonce: ?string = null, unverifiedBankAccountNumbers: ?array = null)
 Polkurier\Webservice\Dto\Response\Geo\CityMessage: final readonly class implements Polkurier\Webservice\Api\MessageInterface
 Polkurier\Webservice\Dto\Response\Geo\CityMessage::$name: readonly string
 Polkurier\Webservice\Dto\Response\Geo\CityMessage::FIELD_NAME = 'name'
@@ -1761,17 +1772,19 @@ Polkurier\Webservice\Dto\Response\System\SecurityLimitsMessage::__construct(user
 Polkurier\Webservice\Dto\Response\System\SystemInfoMessage: final readonly class implements Polkurier\Webservice\Api\MessageInterface, Polkurier\Webservice\Api\ParsedResponseInterface
 Polkurier\Webservice\Dto\Response\System\SystemInfoMessage::$coupons: readonly ?Polkurier\Webservice\Dto\Response\System\CouponLimitsMessage
 Polkurier\Webservice\Dto\Response\System\SystemInfoMessage::$features: readonly array
+Polkurier\Webservice\Dto\Response\System\SystemInfoMessage::$ownershipStatement: readonly ?Polkurier\Webservice\Dto\Response\BankAccount\OwnershipStatementMessage
 Polkurier\Webservice\Dto\Response\System\SystemInfoMessage::$regulationsAcceptancePeriod: readonly int
 Polkurier\Webservice\Dto\Response\System\SystemInfoMessage::$security: readonly ?Polkurier\Webservice\Dto\Response\System\SecurityLimitsMessage
 Polkurier\Webservice\Dto\Response\System\SystemInfoMessage::$tickets: readonly ?Polkurier\Webservice\Dto\Response\System\TicketLimitsMessage
 Polkurier\Webservice\Dto\Response\System\SystemInfoMessage::$verificationTransferAmountPln: readonly float
+Polkurier\Webservice\Dto\Response\System\SystemInfoMessage::FIELD_BANK_ACCOUNT_STATEMENTS = 'bank_accounts'
 Polkurier\Webservice\Dto\Response\System\SystemInfoMessage::FIELD_COUPONS = 'coupons'
 Polkurier\Webservice\Dto\Response\System\SystemInfoMessage::FIELD_FEATURES = 'features'
 Polkurier\Webservice\Dto\Response\System\SystemInfoMessage::FIELD_REGULATIONS_ACCEPTANCE_PERIOD = 'regulations_acceptance_period'
 Polkurier\Webservice\Dto\Response\System\SystemInfoMessage::FIELD_SECURITY = 'security'
 Polkurier\Webservice\Dto\Response\System\SystemInfoMessage::FIELD_TICKETS = 'tickets'
 Polkurier\Webservice\Dto\Response\System\SystemInfoMessage::FIELD_VERIFICATION_TRANSFER_AMOUNT_PLN = 'verification_transfer_amount_pln'
-Polkurier\Webservice\Dto\Response\System\SystemInfoMessage::__construct(verificationTransferAmountPln: float = 0, regulationsAcceptancePeriod: int = 0, coupons: ?Polkurier\Webservice\Dto\Response\System\CouponLimitsMessage = null, tickets: ?Polkurier\Webservice\Dto\Response\System\TicketLimitsMessage = null, security: ?Polkurier\Webservice\Dto\Response\System\SecurityLimitsMessage = null, features: array = [], rawResponse: ?string = null)
+Polkurier\Webservice\Dto\Response\System\SystemInfoMessage::__construct(verificationTransferAmountPln: float = 0, regulationsAcceptancePeriod: int = 0, coupons: ?Polkurier\Webservice\Dto\Response\System\CouponLimitsMessage = null, tickets: ?Polkurier\Webservice\Dto\Response\System\TicketLimitsMessage = null, security: ?Polkurier\Webservice\Dto\Response\System\SecurityLimitsMessage = null, features: array = [], ownershipStatement: ?Polkurier\Webservice\Dto\Response\BankAccount\OwnershipStatementMessage = null, rawResponse: ?string = null)
 Polkurier\Webservice\Dto\Response\System\SystemInfoMessage::getRawResponse(): ?string
 Polkurier\Webservice\Dto\Response\System\TicketLimitsMessage: final readonly class implements Polkurier\Webservice\Api\MessageInterface
 Polkurier\Webservice\Dto\Response\System\TicketLimitsMessage::$maxFileSize: readonly int
@@ -1993,12 +2006,14 @@ Polkurier\Webservice\Entity\BankAccount::FIELD_DEFAULT = 'default'
 Polkurier\Webservice\Entity\BankAccount::FIELD_ID = 'id'
 Polkurier\Webservice\Entity\BankAccount::FIELD_NAME = 'name'
 Polkurier\Webservice\Entity\BankAccount::FIELD_NUMBER = 'number'
-Polkurier\Webservice\Entity\BankAccount::__construct(name: string, number: string, id: ?string = null, default: bool = false, rawResponse: ?string = null)
+Polkurier\Webservice\Entity\BankAccount::FIELD_VERIFIED = 'verified'
+Polkurier\Webservice\Entity\BankAccount::__construct(name: string, number: string, id: ?string = null, default: bool = false, verified: ?bool = null, rawResponse: ?string = null)
 Polkurier\Webservice\Entity\BankAccount::getId(): ?string
 Polkurier\Webservice\Entity\BankAccount::getName(): string
 Polkurier\Webservice\Entity\BankAccount::getNumber(): string
 Polkurier\Webservice\Entity\BankAccount::getRawResponse(): ?string
 Polkurier\Webservice\Entity\BankAccount::isDefault(): bool
+Polkurier\Webservice\Entity\BankAccount::isVerified(): ?bool
 Polkurier\Webservice\Entity\BankAccount::setDefault(default: bool): static
 Polkurier\Webservice\Entity\BankAccount::setId(id: ?string): static
 Polkurier\Webservice\Entity\BankAccount::setName(name: string): static
@@ -2317,6 +2332,13 @@ Polkurier\Webservice\Enum\Courier\PointRequirementEnum::Optional = 'OPTIONAL'
 Polkurier\Webservice\Enum\Courier\PointRequirementEnum::Required = 'REQUIRED'
 Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum: enum implements BackedEnum, UnitEnum
 Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::AdditionalServiceUnavailable = 'ADDITIONAL_SERVICE_UNAVAILABLE'
+Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::BankAccountDefaultMoneyBoxPayout = 'BANK_ACCOUNT_DEFAULT_MONEY_BOX_PAYOUT'
+Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::BankAccountInUse = 'BANK_ACCOUNT_IN_USE'
+Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::BankAccountLastWithMoneyBoxFunds = 'BANK_ACCOUNT_LAST_WITH_MONEY_BOX_FUNDS'
+Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::BankAccountNotVerified = 'BANK_ACCOUNT_NOT_VERIFIED'
+Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::BankAccountOwnershipStatementRequired = 'BANK_ACCOUNT_OWNERSHIP_STATEMENT_REQUIRED'
+Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::BankAccountPendingPayout = 'BANK_ACCOUNT_PENDING_PAYOUT'
+Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::BankAccountRequired = 'BANK_ACCOUNT_REQUIRED'
 Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::CourierNameNotSet = 'COURIER_NAME_NOT_SET'
 Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::EmptyAuthData = 'EMPTY_AUTH_DATA'
 Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::EmptyLogin = 'EMPTY_LOGIN'
@@ -2333,6 +2355,7 @@ Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::InvalidOrderNumber = 'INVALID_O
 Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::JsonSyntaxError = 'JSON_SYNTAX_ERROR'
 Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::MaintenanceMode = 'MAINTENANCE_MODE'
 Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::MethodNotAllowed = 'METHOD_NOT_ALLOWED'
+Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::MoneyBoxPayoutInProgress = 'MONEY_BOX_PAYOUT_IN_PROGRESS'
 Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::NoInputObject = 'NO_INPUT_OBJECT'
 Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::NonLoggedUser = 'NON_LOGGED_USER'
 Polkurier\Webservice\Enum\Http\ApiErrorCodeEnum::NotFound = 'NOT_FOUND'

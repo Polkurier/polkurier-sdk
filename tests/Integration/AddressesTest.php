@@ -26,7 +26,7 @@ final class AddressesTest extends IntegrationTestCase
 
     public function testASenderIsSaved(): string
     {
-        self::requireSandbox();
+        self::requireDisposableData();
 
         $address = $this->sdk->addresses()->saveAddress(new Address(
             name: 'SDK sender ' . \bin2hex(\random_bytes(3)),

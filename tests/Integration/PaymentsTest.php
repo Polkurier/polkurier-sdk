@@ -25,7 +25,7 @@ final class PaymentsTest extends IntegrationTestCase
 
     public function testATopUpIsRegistered(): string
     {
-        self::requireSandbox();
+        self::requireDisposableData();
 
         $payment = $this->sdk->payments()->registerPayment(
             new RegisterPaymentMessage(mode: PaymentModeEnum::Prepaid, amount: 100.0),
